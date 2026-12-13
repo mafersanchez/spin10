@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Spin 10</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#141a2e;--line:#232b45;--ink:#eef1fa;--mute:#8d96b3;--l1:#4fc1c6;--l2:#f7e463;--l3:#f39c32;--l4:#e8452c;--ok:#5ad68a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:"Red Hat Display",system-ui,sans-serif;margin:0}
+button{font:600 16px "Red Hat Text",system-ui,sans-serif;min-height:48px;padding:0 20px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+button.on{border-color:var(--ok);color:var(--ok)}
+button.go{background:var(--ink);color:var(--bg);border:0;font-size:18px;padding:0 32px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:24px;font-weight:900}
+header nav{display:flex;flex-wrap:wrap;gap:8px}
+#warn{display:none;margin:12px 20px 0;padding:12px 16px;border-radius:12px;background:#3a1c1c;color:#ffd2c9}
+</style>
+<header>
+  <h1>Spin 10</h1>
+  <nav>
+    <button id="bCad">Conectar cadencia</button>
+    <button id="bHr">Conectar pulso</button>
+    <button id="bDemo">Modo demo</button>
+  </nav>
+</header>
+<div id="warn"></div>
+
+<style>
+main{padding:16px 20px 24px;display:grid;gap:16px;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+#seg{position:relative;overflow:hidden;border-width:0;border-left:10px solid var(--lc,var(--l1))}
+.lab{color:var(--mute);font-size:14px}
+#sName{font-size:clamp(20px,3vw,26px);font-weight:700;color:var(--lc)}
+#sLvl{font-size:clamp(40px,7vw,68px);font-weight:900;line-height:1.02;margin:4px 0}
+#sDesc{color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-end;margin-top:14px}
+#sTime{font-size:clamp(54px,10vw,104px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+#sTarget{font-size:clamp(24px,4vw,36px);font-weight:700}
+#next{margin-top:14px;padding-top:12px;border-top:1px solid var(--line);color:var(--mute)}
+#next b{color:var(--ink)}
+.gauge{position:relative;height:30px;margin-top:18px;border-radius:15px;background:#0b1020;overflow:hidden}
+.gauge .zone{position:absolute;top:0;bottom:0;background:color-mix(in srgb,var(--lc) 45%,transparent);border-left:2px solid var(--lc);border-right:2px solid var(--lc)}
+.gauge .ndl{position:absolute;top:-2px;bottom:-2px;width:6px;margin-left:-3px;border-radius:3px;background:var(--ink);transition:left .3s}
+.scale{display:flex;justify-content:space-between;color:var(--mute);font-size:13px;margin-top:4px}
+</style>
+<main>
+  <section class="card" id="seg">
+    <div id="sName">Listo para empezar</div>
+    <h2 id="sLvl">Nivel 1 · Sentada</h2>
+    <div id="sDesc">Conecta tus sensores (o usa el modo demo) y presiona Empezar.</div>
+    <div class="row">
+      <div><div class="lab">Tramo</div><div class="big" id="sTime">1:30</div></div>
+      <div><div class="lab">Objetivo</div><div class="big" id="sTarget">80–90 rpm</div></div>
+    </div>
+    <div class="gauge"><div class="zone" id="gZone"></div><div class="ndl" id="gNdl" style="left:0"></div></div>
+    <div class="scale"><span>0</span><span>40</span><span>80</span><span>120 rpm</span></div>
+    <div id="next">Siguiente: <b id="nTxt">—</b></div>
+  </section>
+
+<style>
+#live{display:grid;gap:16px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-content:start}
+.m .v{font-family:"Red Hat Display",sans-serif;font-weight:900;font-size:clamp(52px,9vw,96px);line-height:1;font-variant-numeric:tabular-nums}
+.m .u{color:var(--mute);font-size:15px}
+#mRpm .v{transition:color .3s}
+.wide{grid-column:1/-1}
+#ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#tTot{font-family:"Red Hat Display",system-ui,sans-serif;font-weight:700;font-size:22px;margin-left:auto;font-variant-numeric:tabular-nums}
+</style>
+  <section id="live">
+    <div class="card m" id="mRpm"><div class="lab">Cadencia</div><div class="v" id="vRpm">--</div><div class="u">rpm</div></div>
+    <div class="card m"><div class="lab">Pulso</div><div class="v" id="vHr">--</div><div class="u">lpm</div></div>
+    <div class="card m wide"><div class="lab">Tiempo en zona (sesión)</div><div class="v" id="vZone">--</div><div class="u" id="vBias">sesgo: --</div></div>
+    <div class="card wide" id="ctl">
+      <button class="go" id="bGo">Empezar</button>
+      <button id="bStop">Terminar</button>
+      <button id="bFs">Pantalla completa</button>
+      <span id="tTot">0:00 / 10:00</span>
+    </div>
+  </section>
+</main>
+
+<style>
+#tl{padding:0 20px 20px}
+#bars{position:relative;display:flex;gap:3px;height:64px;align-items:flex-end}
+#bars div{border-radius:6px 6px 2px 2px;opacity:.85;position:relative}
+#bars div.st::after{content:"";position:absolute;left:50%;top:-10px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:var(--ink)}
+#pos{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink);border-radius:2px;left:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px;color:var(--mute);font-size:13px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+</style>
+<section id="tl">
+  <div class="lab" style="margin-bottom:14px">Sesión de 10 minutos · altura = nivel · punto = de pie</div>
+  <div id="bars"></div>
+  <div class="legend" id="leg"></div>
+</section>
+
+<style>
+#sum{display:none;padding:0 20px 32px}
+#sum h2{font-size:32px;font-weight:900;margin-bottom:4px}
+.kpis{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:16px 0}
+.kpis .card{padding:16px}
+.kpis b{display:block;font:900 36px "Red Hat Display",system-ui,sans-serif}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+#hist{margin-top:20px;color:var(--mute)}
+</style>
+<section id="sum">
+  <h2>Resumen</h2>
+  <div class="lab" id="sumWhen"></div>
+  <div class="kpis" id="kpis"></div>
+  <div class="scroll"><table><thead><tr><th>Tramo</th><th>Nivel</th><th>Objetivo</th><th>Prom. rpm</th><th>En zona</th><th>Sesgo</th><th>Pulso prom./máx.</th></tr></thead><tbody id="sumRows"></tbody></table></div>
+  <div id="hist"></div>
+</section>
+
+<script>
+{
+const LV={1:{c:'var(--l1)',d:'Casi sin resistencia, piernas sueltas.'},2:{c:'var(--l2)',d:'Resistencia ligera, ritmo cómodo.'},3:{c:'var(--l3)',d:'Resistencia moderada, se siente el esfuerzo.'},4:{c:'var(--l4)',d:'Resistencia alta: 70–80 % de tu fuerza.'}};
+const W=[
+ {n:'Calentamiento',d:90,l:1,p:'Sentada',r:[78,90]},
+ {n:'Ritmo',d:90,l:2,p:'Sentada',r:[85,95]},
+ {n:'Subida',d:60,l:3,p:'Sentada',r:[75,85]},
+ {n:'Subida de pie',d:60,l:3,p:'De pie',r:[65,75]},
+ {n:'Recupera',d:45,l:1,p:'Sentada',r:[78,90]},
+ {n:'Escalada',d:60,l:4,p:'De pie',r:[55,65]},
+ {n:'Recuperación activa',d:45,l:2,p:'Sentada',r:[85,95]},
+ {n:'Fuerza',d:60,l:4,p:'Sentada',r:[62,72]},
+ {n:'Ataque',d:30,l:3,p:'De pie',r:[72,82]},
+ {n:'Vuelta a la calma',d:60,l:1,p:'Sentada',r:[70,85]}];
+const TOT=W.reduce((a,s)=>a+s.d,0), MAXR=120;
+let starts=[],acc=0;W.forEach(s=>{starts.push(acc);acc+=s.d});
+
+const $=id=>document.getElementById(id);
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const warn=t=>{$('warn').textContent=t;$('warn').style.display='block'};
+
+// ---- estado ----
+let rpm=null,hr=null,demo=false,running=false,done=false,el=0,last=0,cur=-1,lastSec=-1,lastBeep=-1,wake=null;
+let stats=W.map(()=>({n:0,inz:0,sr:0,shr:0,nhr:0,mhr:0}));
+
+// ---- línea de tiempo ----
+$('bars').innerHTML=W.map(s=>`<div class="${s.p==='De pie'?'st':''}" style="flex:${s.d};height:${25+s.l*18.75}%;background:${LV[s.l].c}" title="${s.n}"></div>`).join('')+'<span id="pos"></span>';
+$('leg').innerHTML=[1,2,3,4].map(l=>`<span><i style="background:${LV[l].c}"></i>Nivel ${l}</span>`).join('');
+
+// ---- Bluetooth ----
+const hasBT=!!navigator.bluetooth;
+if(!hasBT)warn('Este navegador no tiene Web Bluetooth. Abre la página en Chrome para Android (o Chrome/Edge en laptop) desde una dirección https. Mientras tanto puedes probar el modo demo.');
+let crank=null,lastMove=0;
+function onCSC(e){
+  const v=e.target.value;let f=v.getUint8(0),i=1;
+  if(f&1)i+=6;
+  if(!(f&2))return;
+  const revs=v.getUint16(i,true),t=v.getUint16(i+2,true),now=performance.now();
+  if(crank){
+    const dr=(revs-crank.r+65536)%65536,dt=(t-crank.t+65536)%65536;
+    if(dr>0&&dt>0){const x=dr/(dt/1024)*60;if(x<200){rpm=rpm==null?x:rpm*.4+x*.6;lastMove=now}}
+  }
+  crank={r:revs,t};
+}
+function onHR(e){const v=e.target.value,f=v.getUint8(0);hr=f&1?v.getUint16(1,true):v.getUint8(1)}
+async function connect(svc,chr,handler,btn,label){
+  if(!hasBT)return;
+  try{
+    const dev=await navigator.bluetooth.requestDevice({filters:[{services:[svc]}]});
+    btn.textContent='Conectando…';
+    const go=async()=>{const s=await dev.gatt.connect();const c=await (await s.getPrimaryService(svc)).getCharacteristic(chr);c.addEventListener('characteristicvaluechanged',handler);await c.startNotifications();btn.textContent=label+' ✓ '+(dev.name||'');btn.classList.add('on')};
+    dev.addEventListener('gattserverdisconnected',()=>{btn.textContent=label+': reconectando…';btn.classList.remove('on');setTimeout(()=>go().catch(()=>{btn.textContent='Conectar '+label.toLowerCase()}),1500)});
+    await go();
+  }catch(err){
+    btn.textContent='Conectar '+label.toLowerCase();
+    if(err.name!=='NotFoundError')warn('No se pudo conectar ('+err.message+'). Revisa que el sensor no esté tomado por la app de Wahoo y que esté despierto (gira la biela o ponte la banda).');
+  }
+}
+$('bCad').onclick=()=>connect('cycling_speed_and_cadence','csc_measurement',onCSC,$('bCad'),'Cadencia');
+$('bHr').onclick=()=>connect('heart_rate','heart_rate_measurement',onHR,$('bHr'),'Pulso');
+$('bDemo').onclick=()=>{demo=!demo;$('bDemo').classList.toggle('on',demo);$('bDemo').textContent=demo?'Demo activo':'Modo demo';if(!demo){rpm=null;hr=null}};
+
+// ---- audio y voz ----
+let ac=null;
+function beep(f=880,ms=140){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+const spoken=s=>`${s.n}. Nivel ${s.l}, ${s.p.toLowerCase()}. ${s.r[0]} a ${s.r[1]} r p m.`;
+
+// ---- render del tramo ----
+function showSeg(i){
+  const s=W[i],nx=W[i+1];
+  $('seg').style.setProperty('--lc',LV[s.l].c);
+  $('sName').textContent=`${i+1}/${W.length} · ${s.n}`;
+  $('sLvl').textContent=`Nivel ${s.l} · ${s.p}`;
+  $('sDesc').textContent=LV[s.l].d;
+  $('sTarget').textContent=`${s.r[0]}–${s.r[1]} rpm`;
+  $('gZone').style.left=s.r[0]/MAXR*100+'%';$('gZone').style.width=(s.r[1]-s.r[0])/MAXR*100+'%';
+  $('nTxt').textContent=nx?`${nx.n} · Nivel ${nx.l} · ${nx.p} · ${nx.r[0]}–${nx.r[1]} rpm`:'Fin de la sesión';
+}
+showSeg(0);$('sName').textContent='Listo para empezar';$('sTime').textContent=fmt(W[0].d);
+
+// ---- control ----
+async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')keepAwake()});
+$('bGo').onclick=()=>{
+  if(done)reset();
+  running=!running;
+  $('bGo').textContent=running?'Pausa':'Continuar';
+  if(running){last=performance.now();beep(660);keepAwake();if(cur<0){cur=0;showSeg(0);say('Empezamos. '+spoken(W[0]))}}
+  else{try{wake&&wake.release()}catch(e){};say('Pausa')}
+};
+$('bStop').onclick=()=>{if(cur>=0&&!done)finish()};
+$('bFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
+function reset(){el=0;cur=-1;lastSec=-1;done=false;stats=W.map(()=>({n:0,inz:0,sr:0,shr:0,nhr:0,mhr:0}));$('sum').style.display='none';showSeg(0);$('vZone').textContent='--';$('vBias').textContent='sesgo: --'}
+
+// ---- bucle ----
+function tick(now){
+  const dt=(now-last)/1000;last=now;
+  if(demo){
+    const s=W[Math.max(cur,0)],mid=(s.r[0]+s.r[1])/2+Math.sin(now/4000)*6;
+    rpm=(rpm??70)+(mid-(rpm??70))*.05+(Math.random()-.5)*2;
+    hr=Math.round((hr??95)+((95+s.l*18+(s.p==='De pie'?8:0))-(hr??95))*.01);
+  }else if(rpm!=null&&now-lastMove>2500)rpm=0;
+
+  if(running){
+    el+=dt;
+    if(el>=TOT){finish();}
+    else{
+      let i=0;while(i<W.length-1&&el>=starts[i+1])i++;
+      if(i!==cur){cur=i;showSeg(i);beep(990,250);say(spoken(W[i]));try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
+      const left=starts[i]+W[i].d-el,sec=Math.floor(el);
+      if(left<=3.05&&Math.ceil(left)!==lastBeep&&i<W.length-1){lastBeep=Math.ceil(left);beep(620,90)}
+      if(sec!==lastSec){lastSec=sec;const st=stats[i];
+        if(rpm!=null){st.n++;st.sr+=rpm;if(rpm>=W[i].r[0]&&rpm<=W[i].r[1])st.inz++}
+        if(hr){st.nhr++;st.shr+=hr;st.mhr=Math.max(st.mhr,hr)}}
+      $('sTime').textContent=fmt(left);
+    }
+  }
+  // en vivo
+  $('vRpm').textContent=rpm==null?'--':Math.round(rpm);
+  $('vHr').textContent=hr?hr:'--';
+  const s=W[Math.max(cur,0)];
+  if(rpm!=null){$('gNdl').style.left=Math.min(rpm,MAXR)/MAXR*100+'%';
+    $('vRpm').style.color=rpm<s.r[0]?'var(--l2)':rpm>s.r[1]?'var(--l4)':'var(--ok)'}
+  $('pos').style.left=`calc(${Math.min(el/TOT,1)*100}% - 1px)`;
+  $('tTot').textContent=fmt(el)+' / '+fmt(TOT);
+  const t=agg();if(t.n){$('vZone').textContent=Math.round(t.inz/t.n*100)+' %';$('vBias').textContent='sesgo: '+biasTxt(t.bias)}
+  requestAnimationFrame(tick);
+}
+function agg(){let n=0,inz=0,b=0;stats.forEach((st,i)=>{if(!st.n)return;n+=st.n;inz+=st.inz;b+=(st.sr/st.n-(W[i].r[0]+W[i].r[1])/2)*st.n});return{n,inz,bias:n?b/n:0}}
+function biasTxt(b){b=Math.round(b);return b===0?'0 rpm (centrada)':(b>0?'+':'')+b+' rpm '+(b>0?'(te pasas)':'(te quedas corta)')}
+requestAnimationFrame(t=>{last=t;tick(t)});
+
+// ---- resumen ----
+function finish(){
+  running=false;done=true;$('bGo').textContent='Repetir';try{wake&&wake.release()}catch(e){}
+  $('sTime').textContent='0:00';$('sName').textContent='Sesión terminada';beep(880,400);say('Sesión terminada. Buen trabajo.');
+  const t=agg(),hrs=stats.filter(s=>s.nhr),avgHr=hrs.length?Math.round(hrs.reduce((a,s)=>a+s.shr,0)/hrs.reduce((a,s)=>a+s.nhr,0)):null,maxHr=Math.max(0,...stats.map(s=>s.mhr));
+  const zone=t.n?Math.round(t.inz/t.n*100):0;
+  $('sumWhen').textContent=new Date().toLocaleString('es-EC',{dateStyle:'full',timeStyle:'short'})+' · '+fmt(el)+' pedaleados';
+  $('kpis').innerHTML=[['Tiempo en zona',zone+' %'],['Sesgo',t.n?(Math.round(t.bias)>0?'+':'')+Math.round(t.bias)+' rpm':'--'],['Pulso promedio',avgHr??'--'],['Pulso máximo',maxHr||'--']].map(k=>`<div class="card"><span class="lab">${k[0]}</span><b>${k[1]}</b></div>`).join('');
+  $('sumRows').innerHTML=W.map((s,i)=>{const st=stats[i],a=st.n?st.sr/st.n:null;return`<tr><td>${s.n}${s.p==='De pie'?' (de pie)':''}</td><td><span style="color:${LV[s.l].c};font-weight:700">${s.l}</span></td><td class="n">${s.r[0]}–${s.r[1]}</td><td class="n">${a==null?'--':Math.round(a)}</td><td class="n">${st.n?Math.round(st.inz/st.n*100)+' %':'--'}</td><td class="n">${a==null?'--':biasTxt(a-(s.r[0]+s.r[1])/2).replace(' (centrada)','')}</td><td class="n">${st.nhr?Math.round(st.shr/st.nhr)+' / '+st.mhr:'--'}</td></tr>`}).join('');
+  $('sum').style.display='block';
+  let h=[];try{h=JSON.parse(localStorage.getItem('spin10')||'[]')}catch(e){}
+  if(t.n&&!demo){h.unshift({d:Date.now(),zone,bias:Math.round(t.bias),avgHr,maxHr});h=h.slice(0,30);try{localStorage.setItem('spin10',JSON.stringify(h))}catch(e){}}
+  $('hist').innerHTML=h.length?'<b style="color:var(--ink)">Sesiones anteriores</b><br>'+h.slice(0,8).map(x=>`${new Date(x.d).toLocaleDateString('es-EC',{day:'numeric',month:'short'})}: ${x.zone} % en zona, sesgo ${x.bias>0?'+':''}${x.bias} rpm${x.avgHr?', pulso '+x.avgHr:''}`).join('<br>'):'';
+  $('sum').scrollIntoView({behavior:'smooth'});
+}
+}
+</script>
+</body>
+</html>
