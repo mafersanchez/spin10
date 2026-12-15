@@ -195,7 +195,9 @@ const RESPALDO=[{id:'spin10-calibrado',nombre:'Spin 10 · calibrado (respaldo)',
 /* Reglas por defecto (se pueden sobreescribir por tramo en el JSON) */
 const REGLAS={
   gracia:8,                                   // segundos al inicio de cada tramo que no cuentan para rpm
-  banda:t=>t.postura==='de pie'?9:t.nivel>=3?7:5, // ± rpm de la zona completa
+  graciaInicial:15,                           // el primer tramo de la sesión, para arrancar
+  ventana:5,                                  // el puntaje usa el promedio de los últimos N segundos (filtra el ruido de cada pedalada)
+  banda:t=>t.postura==='de pie'?9:t.nivel>=3?7:6, // ± rpm de la zona completa
   extra:5,                                    // rpm adicionales con puntaje parcial (50 %)
   sinSenal:3000                               // ms sin datos de cadencia = "sin señal"
 };
@@ -533,6 +535,7 @@ $('bGo').onclick=()=>{
 $('bStop').onclick=()=>{if(cur>=0&&!done)terminar()};
 $('bFs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(e){}};
 
+let vent=[],vTramo=-1; // ventana de rpm por segundo para el puntaje
 function puntaje(t,r){const d=Math.abs(r-t.objetivo.centro),b=banda(t);return d<=b?1:d<=b+REGLAS.extra?.5:0}
 function cumpl(i){const t=W[i],s=stats[i];
   if(t.objetivo.tipo==='rpm')return s.n?s.sc/s.n:null;
@@ -574,11 +577,13 @@ function tick(now){
       if(i!==cur){stats[cur].fin=revs;cur=i;stats[i].base=revs;mostrarTramo(i);beep(990,250);say(hablar(W[i]));try{navigator.vibrate&&navigator.vibrate(300)}catch(e){}}
       const tt=W[i],segEl=el-starts[i],left=tt.duracion-segEl,sec=Math.floor(el);
       if(left<=3.05&&Math.ceil(left)!==lastBeep&&i<W.length-1){lastBeep=Math.ceil(left);beep(620,90)}
-      const enGracia=tt.objetivo.tipo==='rpm'&&segEl<gracia(tt)&&i>0;
+      const enGracia=tt.objetivo.tipo==='rpm'&&segEl<(i===0?(tt.gracia??REGLAS.graciaInicial):gracia(tt));
       $('grace').style.display=enGracia?'block':'none';
       if(sec!==lastSec){lastSec=sec;const s=stats[i];
+        if(vTramo!==i){vTramo=i;vent=[]}
+        if(rpm!=null){vent.push(rpm);if(vent.length>REGLAS.ventana)vent.shift()}
         if(rpm==null){if(cadOn||demo)s.lost++}
-        else if(!enGracia&&tt.objetivo.tipo==='rpm'){s.n++;s.sr+=rpm;s.sc+=puntaje(tt,rpm)}
+        else if(!enGracia&&tt.objetivo.tipo==='rpm'){s.n++;s.sr+=rpm;s.sc+=puntaje(tt,vent.reduce((a,x)=>a+x,0)/vent.length)}
         if(hr[0]){s.nhr++;s.shr+=hr[0];s.mhr=Math.max(s.mhr,hr[0])}
         serie.push({t:sec,i,rpm:rpm==null?null:Math.round(rpm),h0:hr[0],h1:hr[1]});
       }

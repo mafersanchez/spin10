@@ -4,19 +4,19 @@
     {
       "id": "spin10-calibrado",
       "nombre": "Spin 10 · calibrado",
-      "descripcion": "10 minutos con 4 niveles. Objetivos calibrados con la sesión del 13 de diciembre: RPM sentada en N1–N3 y vueltas totales de pie y en N4. El circuito central (subida → ataque) es un bloque: al alargar la sesión se repite.",
+      "descripcion": "10 minutos con 4 niveles. Objetivos calibrados con las sesiones del 13 y 15 de diciembre: RPM sentada en N1–N3 y vueltas totales de pie y en N4. El circuito central (subida → ataque) es un bloque: al alargar la sesión se repite.",
       "tramos": [
-        { "nombre": "Calentamiento",       "duracion": 90, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 80 } },
+        { "nombre": "Calentamiento",       "duracion": 90, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 78 } },
         { "nombre": "Ritmo",               "duracion": 45, "nivel": 2, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 85 } },
         { "repetir": 1, "tramos": [
-          { "nombre": "Subida",              "duracion": 60, "nivel": 3, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 75 } },
-          { "nombre": "Subida de pie",       "duracion": 60, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 54 } },
+          { "nombre": "Subida",              "duracion": 60, "nivel": 3, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 72 } },
+          { "nombre": "Subida de pie",       "duracion": 60, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 56 } },
           { "nombre": "Recupera",            "duracion": 45, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 78 } },
-          { "nombre": "Escalada",            "duracion": 60, "nivel": 4, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 56 } },
-          { "nombre": "Recuperación activa", "duracion": 45, "nivel": 2, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 82 } },
-          { "nombre": "Fuerza",              "duracion": 60, "nivel": 4, "postura": "sentada", "objetivo": { "tipo": "vueltas", "ritmo": 59 } },
-          { "nombre": "Ataque",              "duracion": 30, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 56 } },
-          { "nombre": "Respira",             "duracion": 45, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 78 } }
+          { "nombre": "Escalada",            "duracion": 60, "nivel": 4, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 58 } },
+          { "nombre": "Recuperación activa", "duracion": 45, "nivel": 2, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 80 } },
+          { "nombre": "Fuerza",              "duracion": 60, "nivel": 4, "postura": "sentada", "objetivo": { "tipo": "vueltas", "ritmo": 55 } },
+          { "nombre": "Ataque",              "duracion": 30, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 60 } },
+          { "nombre": "Respira",             "duracion": 45, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 76 } }
         ] },
         { "nombre": "Vuelta a la calma",   "duracion": 60, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 75 } }
       ]
