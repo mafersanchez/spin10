@@ -1,6 +1,6 @@
 {
-  "version": 1,
-  "programas": [
+  "version": 2,
+  "sesiones": [
     {
       "id": "spin10-calibrado",
       "nombre": "Spin 10 · calibrado",
@@ -9,13 +9,26 @@
         { "nombre": "Calentamiento",       "duracion": 90, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 80 } },
         { "nombre": "Ritmo",               "duracion": 90, "nivel": 2, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 85 } },
         { "nombre": "Subida",              "duracion": 60, "nivel": 3, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 75 } },
-        { "nombre": "Subida de pie",       "duracion": 60, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "total": 54 } },
+        { "nombre": "Subida de pie",       "duracion": 60, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 54 } },
         { "nombre": "Recupera",            "duracion": 45, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 78 } },
-        { "nombre": "Escalada",            "duracion": 60, "nivel": 4, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "total": 56 } },
+        { "nombre": "Escalada",            "duracion": 60, "nivel": 4, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 56 } },
         { "nombre": "Recuperación activa", "duracion": 45, "nivel": 2, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 82 } },
-        { "nombre": "Fuerza",              "duracion": 60, "nivel": 4, "postura": "sentada", "objetivo": { "tipo": "vueltas", "total": 59 } },
-        { "nombre": "Ataque",              "duracion": 30, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "total": 28 } },
+        { "nombre": "Fuerza",              "duracion": 60, "nivel": 4, "postura": "sentada", "objetivo": { "tipo": "vueltas", "ritmo": 59 } },
+        { "nombre": "Ataque",              "duracion": 30, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 56 } },
         { "nombre": "Vuelta a la calma",   "duracion": 60, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 75 } }
+      ]
+    },
+    {
+      "id": "ataques-4x",
+      "nombre": "Ataques 4×",
+      "descripcion": "Ejemplo de bloque repetido: 4 ciclos de ataque de pie + recuperación sentada. Las vueltas se calculan por ritmo, así que al cambiar la duración se ajustan solas.",
+      "tramos": [
+        { "nombre": "Calentamiento", "duracion": 120, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 80 } },
+        { "repetir": 4, "tramos": [
+          { "nombre": "Ataque",   "duracion": 30, "nivel": 3, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 56 } },
+          { "nombre": "Recupera", "duracion": 45, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 78 } }
+        ] },
+        { "nombre": "Vuelta a la calma", "duracion": 90, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 75 } }
       ]
     },
     {

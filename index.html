@@ -42,8 +42,9 @@ header nav{display:flex;flex-wrap:wrap;gap:8px}
   </nav>
 </header>
 <div id="prog">
-  <select id="pSel" aria-label="Programa"></select>
-  <label class="btn" for="pFile">Cargar programa (.json)</label>
+  <select id="pSel" aria-label="Sesión"></select>
+  <select id="dSel" aria-label="Duración"></select>
+  <label class="btn" for="pFile">Cargar sesión (.json)</label>
   <input type="file" id="pFile" accept=".json,application/json" hidden>
   <span id="pDesc"></span>
 </div>
@@ -164,7 +165,7 @@ td.n{font-variant-numeric:tabular-nums}
 <script>
 {
 /* ================= Programas =================
-   Los programas viven en programas.json (mismo folder).
+   Las sesiones viven en sesiones.json (mismo folder).
    Si no se puede leer (p. ej. abriendo el archivo local), se usa este respaldo. */
 const RESPALDO=[{id:'spin10-calibrado',nombre:'Spin 10 · calibrado (respaldo)',descripcion:'Copia interna del programa base.',tramos:[
  {nombre:'Calentamiento',duracion:90,nivel:1,postura:'sentada',objetivo:{tipo:'rpm',centro:80}},
@@ -187,23 +188,55 @@ const REGLAS={
 };
 const LV={1:{c:'var(--l1)',d:'Casi sin resistencia, piernas sueltas.'},2:{c:'var(--l2)',d:'Resistencia ligera, ritmo cómodo.'},3:{c:'var(--l3)',d:'Resistencia moderada, se siente el esfuerzo.'},4:{c:'var(--l4)',d:'Resistencia alta: 70–80 % de tu fuerza.'}};
 
-function validar(p){
-  const e=[];
-  if(!p||typeof p!=='object')return['no es un objeto'];
-  if(!p.nombre)e.push('falta "nombre"');
-  if(!Array.isArray(p.tramos)||!p.tramos.length)e.push('falta "tramos"');
-  else p.tramos.forEach((t,i)=>{
-    const k=`tramo ${i+1}`;
+/* Una sesión es una lista de tramos y bloques. Un bloque repite sus tramos:
+   { "repetir": 4, "tramos": [ ...tramos o bloques... ] }
+   Objetivo de vueltas: "total" fijo, o "ritmo" (rpm) y la app calcula el total con la duración. */
+function validarItems(items,pre,e){
+  if(!Array.isArray(items)||!items.length){e.push((pre||'sesión')+': falta "tramos"');return}
+  items.forEach((t,i)=>{
+    const k=(pre?pre+' › ':'')+`tramo ${i+1}`;
+    if(t&&t.repetir!=null){
+      if(!(Number.isInteger(t.repetir)&&t.repetir>=1))e.push(k+': "repetir" debe ser un entero ≥ 1');
+      validarItems(t.tramos,k.replace(/tramo (\d+)$/,'bloque $1'),e);return;
+    }
+    if(!t||typeof t!=='object'){e.push(k+': no es un objeto');return}
     if(!(t.duracion>0))e.push(k+': "duracion" en segundos');
     if(![1,2,3,4].includes(t.nivel))e.push(k+': "nivel" de 1 a 4');
     if(!['sentada','de pie'].includes(t.postura))e.push(k+': "postura" sentada o de pie');
     const o=t.objetivo||{};
     if(o.tipo==='rpm'){if(!(o.centro>0))e.push(k+': "centro" de rpm')}
-    else if(o.tipo==='vueltas'){if(!(o.total>0))e.push(k+': "total" de vueltas')}
+    else if(o.tipo==='vueltas'){if(!(o.total>0||o.ritmo>0))e.push(k+': "total" o "ritmo" de vueltas')}
     else e.push(k+': objetivo.tipo "rpm" o "vueltas"');
   });
+}
+function validar(p){
+  const e=[];
+  if(!p||typeof p!=='object')return['no es un objeto'];
+  if(!p.nombre)e.push('falta "nombre"');
+  validarItems(p.tramos,'',e);
   return e;
 }
+/* Convierte la sesión en una lista plana de tramos: desarma los bloques,
+   aplica la escala de duración (factor) y calcula el total de vueltas. */
+function expandir(p,factor=1){
+  const out=[];
+  const walk=(items,suf)=>items.forEach(t=>{
+    if(t.repetir!=null){for(let r=1;r<=t.repetir;r++)walk(t.tramos,t.repetir>1?`${suf} ${r}/${t.repetir}`:suf);return}
+    const dur=factor===1?t.duracion:Math.max(10,Math.round(t.duracion*factor/5)*5);
+    const o={...t.objetivo};
+    if(o.tipo==='vueltas')o.total=o.ritmo>0?Math.round(o.ritmo*dur/60):Math.max(1,Math.round(o.total*dur/t.duracion));
+    out.push({...t,nombre:(t.nombre||'Tramo')+suf,duracion:dur,objetivo:o});
+  });
+  walk(p.tramos,'');
+  if(factor!==1&&out.length){ // el redondeo a 5 s puede dejar unos segundos de diferencia: se ajustan en el tramo más largo
+    const meta=Math.round(p.tramos&&durOrig(p)*factor),dif=meta-out.reduce((a,t)=>a+t.duracion,0);
+    const L=out.reduce((m,t)=>t.duracion>m.duracion?t:m);
+    if(dif&&L.duracion+dif>=10){const d0=L.duracion;L.duracion+=dif;if(L.objetivo.tipo==='vueltas')L.objetivo.total=L.objetivo.ritmo>0?Math.round(L.objetivo.ritmo*L.duracion/60):Math.max(1,Math.round(L.objetivo.total*L.duracion/d0))}
+  }
+  return out;
+}
+const durOrig=p=>{const f=it=>it.reduce((a,t)=>a+(t.repetir!=null?t.repetir*f(t.tramos):t.duracion),0);return f(p.tramos)};
+const durBase=durOrig;
 
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -215,7 +248,13 @@ let PROGS=[],P=null,W=[],starts=[],TOT=0;
 
 async function cargarProgramas(){
   let lista=[];
-  try{const r=await fetch('programas.json',{cache:'no-store'});if(r.ok){const j=await r.json();lista=(j.programas||j).filter(p=>!validar(p).length)}}catch(e){}
+  // sesiones.json es el archivo nuevo; programas.json se sigue leyendo por compatibilidad
+  // (solo lo que tenga "tramos": ahí vivirán después los programas que componen sesiones).
+  for(const f of ['sesiones.json','programas.json']){
+    try{const r=await fetch(f,{cache:'no-store'});if(r.ok){const j=await r.json();
+      const arr=j.sesiones||j.programas||(Array.isArray(j)?j:[]);
+      arr.filter(p=>p&&p.tramos&&!validar(p).length&&!lista.some(x=>x.id===p.id)).forEach(p=>lista.push(p))}}catch(e){}
+  }
   if(!lista.length)lista=RESPALDO.slice();
   store.get('spin10.custom',[]).forEach(p=>{if(!validar(p).length&&!lista.some(x=>x.id===p.id))lista.push({...p,nombre:p.nombre+' (cargado)'})});
   PROGS=lista;
@@ -224,18 +263,31 @@ async function cargarProgramas(){
   $('pSel').value=String(Math.max(0,last));
   elegir(+$('pSel').value);
 }
+let MIN=null; // minutos elegidos (null = duración original)
 function elegir(i){
-  P=PROGS[i];W=P.tramos;store.set('spin10.last',P.id);
-  starts=[];TOT=0;W.forEach(t=>{starts.push(TOT);TOT+=t.duracion});
+  P=PROGS[i];store.set('spin10.last',P.id);
+  const base=durBase(P),opts=[[null,'Original · '+fmt(base)]];
+  if(P.escalable!==false)[10,15,20,30,45,60].forEach(m=>{if(Math.abs(m*60-base)>=30)opts.push([m,m+' min'])});
+  $('dSel').innerHTML=opts.map(([m,l])=>`<option value="${m??''}">${l}</option>`).join('');
+  $('dSel').style.display=opts.length>1?'':'none';
+  const prev=store.get('spin10.dur.'+P.id,null);
+  MIN=opts.some(o=>o[0]===prev)?prev:null;$('dSel').value=MIN??'';
   $('pDesc').textContent=P.descripcion||'';
+  armar();
+}
+function armar(){
+  const base=durBase(P);
+  W=expandir(P,MIN?MIN*60/base:1);
+  starts=[];TOT=0;W.forEach(t=>{starts.push(TOT);TOT+=t.duracion});
   dibujarLinea();reset();
 }
+$('dSel').onchange=e=>{if(running){e.target.value=MIN??'';return}MIN=e.target.value?+e.target.value:null;store.set('spin10.dur.'+P.id,MIN);armar()};
 $('pSel').onchange=e=>{if(running){e.target.value=String(PROGS.indexOf(P));return}elegir(+e.target.value)};
 $('pFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    let j=JSON.parse(await f.text());const arr=j.programas||(Array.isArray(j)?j:[j]);
-    const errs=arr.flatMap((p,i)=>validar(p).map(x=>`Programa ${i+1}: ${x}`));
+    let j=JSON.parse(await f.text());const arr=j.sesiones||j.programas||(Array.isArray(j)?j:[j]);
+    const errs=arr.flatMap((p,i)=>validar(p).map(x=>`Sesión ${i+1}: ${x}`));
     if(errs.length){warn('No se pudo cargar: '+errs.slice(0,4).join(' · '));return}
     const cust=store.get('spin10.custom',[]).filter(c=>!arr.some(p=>p.id===c.id));
     arr.forEach(p=>{p.id=p.id||('p'+Date.now());cust.push(p)});
@@ -439,7 +491,7 @@ function terminar(){
   $('sum').style.display='block';
   grafico();
   let h=store.get('spin10',[]);
-  if(!demo&&g.c!=null){h.unshift({d:Date.now(),prog:P.id,c:Math.round(g.c*100),bias:g.bias==null?null:Math.round(g.bias),avgHr,maxHr,vueltas,
+  if(!demo&&g.c!=null){h.unshift({d:Date.now(),prog:P.id,min:MIN,c:Math.round(g.c*100),bias:g.bias==null?null:Math.round(g.bias),avgHr,maxHr,vueltas,
     tramos:W.map((t,i)=>{const s=stats[i];return{n:t.nombre,tipo:t.objetivo.tipo,rpm:s.n?Math.round(s.sr/s.n):null,v:s.base==null?null:Math.round((s.fin??revs)-s.base),hr:s.nhr?Math.round(s.shr/s.nhr):null}})});
     store.set('spin10',h.slice(0,60))}
   $('hist').innerHTML=h.length?'<b style="color:var(--ink)">Sesiones anteriores</b><br>'+h.slice(0,8).map(x=>`${new Date(x.d).toLocaleDateString('es-EC',{day:'numeric',month:'short'})}: ${x.c??x.zone} % cumplimiento${x.bias!=null?', sesgo '+(x.bias>0?'+':'')+x.bias+' rpm':''}${x.avgHr?', pulso '+x.avgHr:''}`).join('<br>'):'';
