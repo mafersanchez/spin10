@@ -314,12 +314,15 @@ function rpmActual(now){if(!pk.length||now-lastPkt>4000)return null;const p=pk.a
   if(!q)return p.n-pk[0].n>2500?0:null;const de=(p.e-q.e)/1024;if(de<=0)return null;const x=(p.r-q.r)/de*60;return x>200?null:x}
 const onHR=e=>{const v=e.target.value,f=v.getUint8(0);hrV=f&1?v.getUint16(1,true):v.getUint8(1);hrT=performance.now()};
 async function conectar(svc,chr,handler,btn,label){
-  if(!navigator.bluetooth){warn('Este navegador no tiene Web Bluetooth; la prueba de postura funciona igual sin sensores.');return}
+  btn.textContent='Buscando…';
+  if(!navigator.bluetooth){btn.textContent=label;warn('Este navegador no tiene Web Bluetooth (hace falta Chrome y una dirección https). La prueba de postura funciona igual sin sensores.');return}
+  try{if(navigator.bluetooth.getAvailability&&!(await navigator.bluetooth.getAvailability())){btn.textContent=label;warn('El Bluetooth de la tablet parece apagado. Enciéndelo (y la ubicación, si Android la pide) y vuelve a tocar el botón.');return}}catch(e){}
   try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[svc]}]});btn.textContent='Conectando…';
     const go=async()=>{const s=await dev.gatt.connect();const c=await (await s.getPrimaryService(svc)).getCharacteristic(chr);c.addEventListener('characteristicvaluechanged',handler);await c.startNotifications();btn.textContent=label+' ✓';btn.classList.add('on')};
     dev.addEventListener('gattserverdisconnected',()=>{btn.textContent=label+': reconectando…';btn.classList.remove('on');setTimeout(()=>go().catch(()=>{btn.textContent=label}),1500)});
     await go();
-  }catch(err){btn.textContent=label;if(err.name!=='NotFoundError')warn('No se pudo conectar ('+err.message+'). Revisa que el sensor no esté tomado por otra app.')}
+  }catch(err){btn.textContent=label;
+    warn(err.name==='NotFoundError'?`No se eligió ningún sensor de ${label.toLowerCase()} (${err.message}). Si la lista salió vacía: despierta el sensor (gira la biela o ponte la cinta), cierra Wahoo/Garmin Connect y la otra pestaña de Spin 10, y revisa que Chrome tenga permiso de "Dispositivos cercanos".`:`No se pudo conectar ${label.toLowerCase()} (${err.name}: ${err.message}).`)}
 }
 $('bCad').onclick=()=>conectar('cycling_speed_and_cadence','csc_measurement',onCSC,$('bCad'),'Cadencia');
 $('bHr').onclick=()=>conectar('heart_rate','heart_rate_measurement',onHR,$('bHr'),'Pulso');
