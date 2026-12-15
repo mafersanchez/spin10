@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Spin 10 · Prueba de control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#141a2e;--line:#232b45;--ink:#eef1fa;--mute:#8d96b3;--l1:#4fc1c6;--l2:#f7e463;--l3:#f39c32;--l4:#e8452c;--ok:#5ad68a;--h2:#b48cff;--disp:"Red Hat Display",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3,.big{font-family:var(--disp);margin:0}
+h2{font-size:20px;margin-bottom:8px}
+button{font:600 16px "Red Hat Text",system-ui,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+button.on{border-color:var(--ok);color:var(--ok)}
+button.go{background:var(--ink);color:var(--bg);border:0;font-size:18px;padding:0 32px}
+button:disabled{opacity:.45;cursor:default}
+.lab{color:var(--mute);font-size:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:20px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:22px;font-weight:900}
+#warn{display:none;margin:12px 20px;padding:12px 16px;border-radius:12px;background:#3a1d17;border:1px solid var(--l4)}
+main{padding:20px;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));max-width:1200px;margin:0 auto}
+#padView{display:grid;grid-template-columns:140px 1fr;gap:16px;align-items:center;margin-top:12px}
+#stickC{width:140px;height:140px;background:#0d1326;border-radius:50%;border:1px solid var(--line)}
+.pills{display:flex;flex-wrap:wrap;gap:6px}
+.pill{font:600 13px "Red Hat Text";padding:4px 9px;border-radius:999px;border:1px solid var(--line);color:var(--mute)}
+.pill.on{background:var(--ink);color:var(--bg)}
+#wiz{margin-top:12px;padding:14px;border-radius:12px;background:#0d1326;border:1px dashed var(--l1);display:none;font-size:18px}
+#plan{list-style:none;padding:0;margin:8px 0 16px;display:grid;gap:4px;font-size:15px}
+#plan li{display:grid;grid-template-columns:64px 1fr auto;gap:8px;padding:6px 10px;border-radius:8px;background:#0d1326}
+#plan b{font-weight:600}
+.tag{font-size:12px;padding:2px 8px;border-radius:999px;border:1px solid currentColor}
+/* sesión */
+#run{display:none;height:100vh;height:100dvh;grid-template-rows:auto 1fr auto;gap:10px;padding:10px 14px}
+#top{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#tNom{font-size:26px;font-weight:900;font-family:var(--disp)}
+#tIns{color:var(--mute);font-size:17px}
+#tRest{font:900 44px var(--disp);font-variant-numeric:tabular-nums}
+#mid{display:grid;grid-template-columns:1fr 260px;gap:14px;min-height:0}
+#arenaWrap{position:relative;min-height:0;display:flex;align-items:center;justify-content:center}
+#arena{background:#0d1326;border-radius:18px;border:1px solid var(--line)}
+#side{display:flex;flex-direction:column;gap:10px}
+#side .card{padding:14px}
+#rpm{font:900 64px/1 var(--disp);font-variant-numeric:tabular-nums}
+#overlay{position:absolute;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;background:rgba(11,16,32,.88);border-radius:18px;padding:20px}
+#overlay .big{font-size:96px;font-weight:900}
+#overlay p{font-size:24px;max-width:600px;margin:8px 0}
+#bottom{display:flex;gap:10px;align-items:center}
+#line{flex:1;height:18px;border-radius:9px;overflow:hidden;display:flex;position:relative;background:#0d1326}
+#line i{display:block;height:100%}
+#mark{position:absolute;top:0;bottom:0;width:3px;background:var(--ink)}
+#pBanner{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--l4);color:#fff;padding:6px 14px;border-radius:999px;font-weight:600;display:none}
+/* fin */
+#fin{display:none;padding:20px;max-width:1000px;margin:0 auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin:8px 0 18px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--mute);font-weight:600}
+td.n{font-variant-numeric:tabular-nums}
+@media (max-width:800px){#mid{grid-template-columns:1fr}#side{flex-direction:row;flex-wrap:wrap}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<div id="setup">
+<header>
+  <h1>Spin 10 · Prueba de control</h1>
+  <span class="lab">Página de prueba aparte · no cambia la app</span>
+</header>
+<div id="warn"></div>
+<main>
+  <section class="card">
+    <h2>1 · Sensores de la bici</h2>
+    <p class="lab">Cadencia y pulso, igual que en la app. Cierra la otra pestaña de Spin 10 antes: cada sensor solo se conecta a una pestaña.</p>
+    <div class="row">
+      <button id="bCad">Cadencia</button>
+      <button id="bHr">Pulso</button>
+      <button id="bDemo">Modo demo</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>2 · Control Bluetooth</h2>
+    <p class="lab">Empareja el control con la tablet en Ajustes → Bluetooth (en el 8BitDo: enciende con Home y mantén el botón de emparejar 3 s). Luego vuelve aquí y <b>pulsa cualquier botón</b>: Chrome solo muestra el control después de un toque.</p>
+    <div id="padEstado" style="font-weight:600">Esperando control… pulsa un botón.</div>
+    <div id="padInfo" class="lab"></div>
+    <div id="padView">
+      <canvas id="stickC" width="280" height="280" aria-label="Posición de la palanca"></canvas>
+      <div>
+        <div class="lab">Botones (índice crudo)</div>
+        <div id="btnPills" class="pills"></div>
+        <div class="lab" style="margin-top:8px">Ejes</div>
+        <div id="axTxt" style="font-variant-numeric:tabular-nums;font-size:14px"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button id="bWiz">Configurar control (1 min)</button>
+      <button id="bStd">Usar mapa estándar</button>
+    </div>
+    <div id="wiz" role="status" aria-live="polite"></div>
+    <div id="mapaTxt" class="lab" style="margin-top:8px"></div>
+  </section>
+
+  <section class="card" style="grid-column:1/-1">
+    <h2>3 · Sesión de prueba</h2>
+    <p class="lab" id="planResumen"></p>
+    <ul id="plan"></ul>
+    <div class="row">
+      <button class="go" id="bStart">Empezar</button>
+      <span class="lab" id="startHint"></span>
+    </div>
+    <p class="lab" id="ultimo"></p>
+  </section>
+</main>
+</div>
+
+<div id="run">
+  <div id="top">
+    <div>
+      <div id="tNom"></div>
+      <div id="tIns"></div>
+    </div>
+    <div style="text-align:right">
+      <div id="tRest">0:00</div>
+      <div class="lab" id="tTot"></div>
+    </div>
+  </div>
+  <div id="mid">
+    <div id="arenaWrap">
+      <canvas id="arena"></canvas>
+      <div id="pBanner">Control desconectado</div>
+      <div id="overlay"><div class="big" id="ovBig"></div><p id="ovTxt"></p></div>
+    </div>
+    <div id="side">
+      <div class="card"><div class="lab">Cadencia</div><div id="rpm">--</div><div class="lab" id="obj"></div></div>
+      <div class="card"><div class="lab">Pulso</div><div class="big" style="font-size:36px" id="hr">--</div></div>
+      <div class="card"><div class="lab">Nivel · postura</div><div class="big" style="font-size:24px" id="niv"></div></div>
+      <div class="card"><div class="lab" id="mLab">Control</div><div class="big" style="font-size:28px" id="met">--</div><div class="lab" id="met2"></div></div>
+    </div>
+  </div>
+  <div id="bottom">
+    <button id="bPausa">Pausa</button>
+    <div id="line"><span id="mark"></span></div>
+    <button id="bFin">Terminar</button>
+  </div>
+</div>
+
+<div id="fin">
+  <h1 style="font-size:28px">Resultados</h1>
+  <p class="lab" id="finMeta"></p>
+  <div class="row" style="margin:12px 0 20px">
+    <button class="go" id="bJson">Descargar JSON</button>
+    <button id="bCsv">Descargar CSV (muestras)</button>
+    <button id="bVolver">Volver</button>
+  </div>
+  <div id="finTablas"></div>
+</div>
+
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const RAPIDO=/rapido/.test(location.hash)?20:1;
+function warn(m){const w=$('warn');w.textContent=m;w.style.display='block'}
+
+/* ================= Sesión (se puede mover a sesiones.json más adelante) =================
+   Tramo = {id, bloque, nombre, dur (s), nivel, postura, obj, control, ins}
+   control: null | "seguimiento" | "seguimiento+botones" | "juego"                         */
+const B_SENT={tipo:'rpm',centro:72,banda:6}, B_PIE={tipo:'vueltas',ritmo:56};
+const SESION={id:'control-15',nombre:'Prueba de control · 16 min',tramos:[
+  {id:'A1',bloque:'A',nombre:'Solo palanca',dur:150,nivel:1,postura:'sentada',obj:{tipo:'rpm',centro:78,banda:6},control:'seguimiento',
+   ins:'Sigue el círculo con la palanca izquierda. El punto blanco es tu palanca.'},
+  {id:'A2',bloque:'A',nombre:'Palanca + botones',dur:150,nivel:1,postura:'sentada',obj:{tipo:'rpm',centro:78,banda:6},control:'seguimiento+botones',
+   ins:'Sigue el círculo y pulsa el botón que se ilumina.'},
+  {id:'T1',bloque:'T',nombre:'Transición',dur:30,nivel:3,postura:'sentada',obj:null,control:null,
+   ins:'Deja el control. Sube a nivel 3. Empiezas sentada.'},
+  ...Array.from({length:10},(_,i)=>i%2===0
+    ?{id:'B'+(i+1),bloque:'B',nombre:'Sentada',dur:30,nivel:3,postura:'sentada',obj:B_SENT,control:null,ins:'Sentada, nivel 3.'}
+    :{id:'B'+(i+1),bloque:'B',nombre:'De pie',dur:30,nivel:3,postura:'de pie',obj:B_PIE,control:null,ins:'De pie, nivel 3.'}),
+  {id:'T2',bloque:'T',nombre:'Transición',dur:30,nivel:2,postura:'sentada',obj:null,control:null,
+   ins:'Siéntate, baja a nivel 2 y toma el control.'},
+  {id:'C',bloque:'C',nombre:'Juego: Pasillo',dur:300,nivel:2,postura:'sentada',obj:{tipo:'rpm',centro:80,banda:6},control:'juego',
+   ins:'Pasa por los huecos con la palanca y pulsa el botón que se ilumina. En la banda de rpm los puntos valen doble.'},
+]};
+let acc=0;for(const t of SESION.tramos){t.ini=acc;acc+=t.dur;t.fin=acc;if(t.obj&&t.obj.tipo==='vueltas')t.total=Math.round(t.obj.ritmo*t.dur/60)}
+const TOTAL=acc, GRACIA=8; // s sin puntuar rpm al inicio de cada tramo
+const COL={A:'var(--l1)',T:'#39415e',B:'var(--l3)',C:'var(--h2)'};
+const BLOQUES={A:'Control a baja intensidad',B:'Intensidad de pie / sentada (sin control)',C:'Juego con control',T:'Transición'};
+
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const objTxt=t=>!t.obj?'—':t.obj.tipo==='rpm'?`${t.obj.centro-t.obj.banda}–${t.obj.centro+t.obj.banda} rpm`:`${t.total} vueltas`;
+function pintarPlanSetup(){
+  $('planResumen').textContent=`${fmt(TOTAL)} min en total: 5 min de control a baja intensidad, 30 s de transición, 5 min alternando sentada y de pie sin control, 30 s de transición y 5 min de juego con control.`;
+  $('plan').innerHTML=SESION.tramos.map(t=>`<li><span class="lab">${fmt(t.ini)}</span><span><b>${t.nombre}</b> · ${t.dur} s · N${t.nivel} ${t.postura} · ${objTxt(t)}</span><span class="tag" style="color:${COL[t.bloque]}">${t.control||(t.bloque==='T'?'pausa':'sin control')}</span></li>`).join('');
+  const u=localStorage.getItem('spin10.control.ultimo');
+  if(u)try{const j=JSON.parse(u);$('ultimo').innerHTML=`Última prueba: ${new Date(j.meta.fecha).toLocaleString('es')} · <button id="bUlt">Ver resultados</button>`;$('bUlt').onclick=()=>{RES=j;mostrarFin()}}catch(e){}
+}
+
+/* ================= Sensores BLE (mismo código que la app) ================= */
+const hasBT=!!navigator.bluetooth;
+if(!hasBT)warn('Este navegador no tiene Web Bluetooth para cadencia y pulso. Usa Chrome en la tablet. El control y el modo demo sí funcionan.');
+let crank=null,revs=0,evT=0,pk=[],lastPkt=0,cadOn=false,demo=false,huecosCad=0,enHueco=false;
+function onCSC(e){
+  const v=e.target.value,f=v.getUint8(0);let i=1;
+  if(f&1)i+=6;
+  if(!(f&2))return;
+  const r=v.getUint16(i,true),t=v.getUint16(i+2,true),now=performance.now();
+  if(crank){const dr=(r-crank.r+65536)%65536,dt=(t-crank.t+65536)%65536;if(dr<1500){revs+=dr;evT+=dt}}
+  crank={r,t};lastPkt=now;
+  pk.push({n:now,r:revs,e:evT});while(pk.length&&pk[0].n<now-6000)pk.shift();
+}
+let rpmPrev=null;
+function rpmActual(now){
+  if(!pk.length||now-lastPkt>3000)return null;
+  const p=pk[pk.length-1];let q=null;
+  for(const x of pk){if(x.n>=now-4500&&x.r<p.r){q=x;break}}
+  if(!q)return (p.n-pk[0].n>2500)?0:(rpmPrev??null);
+  const de=(p.e-q.e)/1024;if(de<=0)return rpmPrev??null;
+  const x=(p.r-q.r)/de*60;return x>200?(rpmPrev??null):x;
+}
+const HR={v:null,t:0,name:''};
+const onHR=e=>{const v=e.target.value,f=v.getUint8(0);HR.v=f&1?v.getUint16(1,true):v.getUint8(1);HR.t=performance.now()};
+async function conectar(svc,chr,handler,btn,label,onOk){
+  if(!hasBT)return;
+  try{
+    const dev=await navigator.bluetooth.requestDevice({filters:[{services:[svc]}]});
+    btn.textContent='Conectando…';
+    const go=async()=>{const s=await dev.gatt.connect();const c=await (await s.getPrimaryService(svc)).getCharacteristic(chr);c.addEventListener('characteristicvaluechanged',handler);await c.startNotifications();btn.textContent=label+' ✓';btn.classList.add('on');onOk&&onOk(dev.name||label)};
+    dev.addEventListener('gattserverdisconnected',()=>{log('sensor_desconectado',{sensor:label});btn.textContent=label+': reconectando…';btn.classList.remove('on');setTimeout(()=>go().catch(()=>{btn.textContent=label}),1500)});
+    await go();
+  }catch(err){
+    btn.textContent=label;
+    if(err.name!=='NotFoundError')warn('No se pudo conectar ('+err.message+'). Revisa que el sensor no esté tomado por otra app o pestaña.');
+  }
+}
+$('bCad').onclick=()=>conectar('cycling_speed_and_cadence','csc_measurement',onCSC,$('bCad'),'Cadencia',()=>{cadOn=true});
+$('bHr').onclick=()=>conectar('heart_rate','heart_rate_measurement',onHR,$('bHr'),'Pulso',n=>{HR.name=n});
+$('bDemo').onclick=()=>{demo=!demo;$('bDemo').classList.toggle('on',demo);$('bDemo').textContent=demo?'Demo activo':'Modo demo';actualizarStart()};
+
+/* ================= Control (Gamepad API) =================
+   Suposición: en Android el 8BitDo Ultimate C se empareja como mando de Switch (Pro Controller)
+   y Chrome lo expone por la Gamepad API. Si no trae mapping "standard", el asistente aprende
+   qué eje es la palanca y qué índice es cada botón. Los botones se nombran por POSICIÓN
+   (arriba / derecha / abajo / izquierda), porque las letras de Nintendo y Xbox están cruzadas. */
+const POS=['abajo','derecha','izquierda','arriba'];
+const POSCOL={abajo:'#5ad68a',derecha:'#e8452c',izquierda:'#4fc1c6',arriba:'#f7e463'};
+const POSXY={abajo:[0,1],derecha:[1,0],izquierda:[-1,0],arriba:[0,-1]};
+let padIdx=null,padId='',padMapping='',padAxes=0,padBtns=0;
+let MAPA=JSON.parse(localStorage.getItem('spin10.control.mapa')||'null')||{ax:0,ay:1,sx:1,sy:1,btn:{abajo:0,derecha:1,izquierda:2,arriba:3},fuente:'estándar'};
+let ZM=MAPA.zonaMuerta??0.12, REPOSO=MAPA.reposo??null;
+const PADLOG=[]; // conexiones / desconexiones
+window.addEventListener('gamepadconnected',e=>{padIdx=e.gamepad.index;padId=e.gamepad.id;padMapping=e.gamepad.mapping||'(sin mapping)';padAxes=e.gamepad.axes.length;padBtns=e.gamepad.buttons.length;
+  PADLOG.push({t:performance.now(),tipo:'conectado',id:padId});log('control_conectado',{id:padId});mostrarPad();$('pBanner').style.display='none';actualizarStart()});
+window.addEventListener('gamepaddisconnected',e=>{if(e.gamepad.index!==padIdx)return;padIdx=null;PADLOG.push({t:performance.now(),tipo:'desconectado'});log('control_desconectado',{});mostrarPad();if(running)$('pBanner').style.display='block';actualizarStart()});
+function getPad(){if(padIdx==null)return null;const ps=navigator.getGamepads?navigator.getGamepads():[];return ps[padIdx]||null}
+function mostrarPad(){
+  if(padIdx==null){$('padEstado').textContent='Esperando control… pulsa un botón.';$('padInfo').textContent='';return}
+  $('padEstado').textContent='Control detectado ✓';
+  $('padInfo').textContent=`${padId} · mapping: ${padMapping} · ${padAxes} ejes · ${padBtns} botones`;
+  $('btnPills').innerHTML=Array.from({length:padBtns},(_,i)=>`<span class="pill" id="pb${i}">${i}</span>`).join('');
+}
+function mostrarMapa(){
+  const b=MAPA.btn;$('mapaTxt').textContent=`Mapa (${MAPA.fuente}): palanca = ejes ${MAPA.ax}/${MAPA.ay}${MAPA.sx<0||MAPA.sy<0?' (invertidos)':''} · botones arriba ${b.arriba}, derecha ${b.derecha}, abajo ${b.abajo}, izquierda ${b.izquierda} · zona muerta ${ZM.toFixed(2)}${REPOSO!=null?` · deriva en reposo ${REPOSO.toFixed(3)}`:''}`;
+}
+// teclado como respaldo para probar en la compu: flechas = palanca; W/D/S/A = botones arriba/derecha/abajo/izquierda
+const KEYS={};addEventListener('keydown',e=>{KEYS[e.key.toLowerCase()]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});addEventListener('keyup',e=>{KEYS[e.key.toLowerCase()]=false});
+const KBTN={w:'arriba',d:'derecha',s:'abajo',a:'izquierda'};
+
+// lectura unificada: {x,y (con zona muerta), rx,ry (crudo), b:{pos:bool}, otros:n, fuente}
+function leerEntrada(){
+  const p=getPad();
+  if(p){
+    const rx=(p.axes[MAPA.ax]||0)*MAPA.sx, ry=(p.axes[MAPA.ay]||0)*MAPA.sy;
+    const b={};for(const k of POS)b[k]=!!(p.buttons[MAPA.btn[k]]&&p.buttons[MAPA.btn[k]].pressed);
+    let otros=0;p.buttons.forEach((x,i)=>{if(x.pressed&&!Object.values(MAPA.btn).includes(i))otros++});
+    return {...zona(rx,ry),rx,ry,b,otros,fuente:'control'};
+  }
+  const kx=(KEYS.arrowright?1:0)-(KEYS.arrowleft?1:0), ky=(KEYS.arrowdown?1:0)-(KEYS.arrowup?1:0);
+  const b={};for(const k in KBTN)b[KBTN[k]]=!!KEYS[k];
+  if(kx||ky||Object.values(b).some(Boolean)||!demo)return {...zona(kx,ky),rx:kx,ry:ky,b,otros:0,fuente:'teclado'};
+  return null; // demo sin control: lo maneja el bot
+}
+function zona(x,y){const m=Math.hypot(x,y);if(m<ZM)return {x:0,y:0};const k=Math.min(1,(m-ZM)/(1-ZM))/m;return {x:x*k,y:y*k}}
+
+// vista en vivo en la configuración
+const sc=$('stickC').getContext('2d');
+function pintarStick(){
+  const p=getPad();sc.clearRect(0,0,280,280);
+  sc.strokeStyle='#232b45';sc.lineWidth=2;sc.beginPath();sc.arc(140,140,120,0,7);sc.stroke();
+  sc.beginPath();sc.arc(140,140,120*ZM,0,7);sc.stroke();
+  if(p){
+    const rx=(p.axes[MAPA.ax]||0)*MAPA.sx, ry=(p.axes[MAPA.ay]||0)*MAPA.sy;
+    sc.fillStyle='#eef1fa';sc.beginPath();sc.arc(140+rx*120,140+ry*120,14,0,7);sc.fill();
+    p.buttons.forEach((x,i)=>{const el=$('pb'+i);if(el)el.classList.toggle('on',x.pressed)});
+    $('axTxt').textContent=p.axes.map((v,i)=>`${i}: ${v.toFixed(2)}`).join('   ');
+    for(const k of POS){const i=MAPA.btn[k];if(p.buttons[i]&&p.buttons[i].pressed){sc.fillStyle=POSCOL[k];const [dx,dy]=POSXY[k];sc.beginPath();sc.arc(140+dx*120,140+dy*120,12,0,7);sc.fill()}}
+  }
+}
+
+// asistente: aprende ejes, signos, botones y la deriva en reposo
+let WIZ=null;
+$('bWiz').onclick=()=>{if(padIdx==null){warn('Primero pulsa un botón del control para que Chrome lo detecte.');return}
+  WIZ={paso:0,tmp:{btn:{}},hold:0,prev:null,reposo:[],t0:performance.now()};$('wiz').style.display='block'};
+$('bStd').onclick=()=>{MAPA={ax:0,ay:1,sx:1,sy:1,btn:{abajo:0,derecha:1,izquierda:2,arriba:3},fuente:'estándar',zonaMuerta:0.12};ZM=0.12;REPOSO=null;localStorage.setItem('spin10.control.mapa',JSON.stringify(MAPA));mostrarMapa()};
+const WPASOS=['No toques nada (2 s)…','Empuja la palanca IZQUIERDA hacia la DERECHA y mantén','Empuja la palanca IZQUIERDA hacia ABAJO y mantén','Suelta la palanca. Pulsa el botón de ARRIBA (de los 4 de la derecha)','Pulsa el botón de la DERECHA','Pulsa el botón de ABAJO','Pulsa el botón de la IZQUIERDA','Suelta todo otra vez (3 s) para medir la deriva de la palanca…'];
+function pasoWiz(now){
+  const p=getPad();if(!WIZ||!p)return;
+  const N=WPASOS.length;
+  if(!WIZ.msg)$('wiz').textContent=`Paso ${WIZ.paso+1}/${N} · ${WPASOS[WIZ.paso]}`;
+  if(WIZ.paso===0){ // reposo de todos los ejes (los gatillos analógicos pueden reposar en -1)
+    WIZ.base=WIZ.base||p.axes.map(()=>0);WIZ.n=(WIZ.n||0)+1;p.axes.forEach((v,i)=>WIZ.base[i]+=(v-WIZ.base[i])/WIZ.n);
+    if(now-WIZ.t0>2000){WIZ.paso=1;WIZ.hold=0}
+  }else if(WIZ.paso<=2){ // ejes: el que más se aleja de su reposo
+    let bi=-1,bv=0;p.axes.forEach((v,i)=>{if(WIZ.paso===2&&i===WIZ.tmp.ax)return;const d=v-WIZ.base[i];if(Math.abs(d)>Math.abs(bv)){bv=d;bi=i}});
+    if(Math.abs(bv)>0.7){WIZ.hold++;if(WIZ.hold>20){if(WIZ.paso===1){WIZ.tmp.ax=bi;WIZ.tmp.sx=bv>0?1:-1}else{WIZ.tmp.ay=bi;WIZ.tmp.sy=bv>0?1:-1}WIZ.paso++;WIZ.hold=0;beep(660,80)}}else WIZ.hold=0;
+  }else if(WIZ.paso<=6){ // botones, por flanco
+    const pr=p.buttons.map(b=>b.pressed);
+    const quieta=Math.hypot(p.axes[WIZ.tmp.ax]||0,p.axes[WIZ.tmp.ay]||0)<0.5;
+    if(WIZ.prev&&quieta){const i=pr.findIndex((x,j)=>x&&!WIZ.prev[j]);
+      if(i>=0){const k=['arriba','derecha','abajo','izquierda'][WIZ.paso-3];
+        if(Object.values(WIZ.tmp.btn).includes(i)){WIZ.msg=1;$('wiz').textContent='Ese botón ya está asignado, prueba otro.';setTimeout(()=>{if(WIZ)WIZ.msg=0},1200)}
+        else{WIZ.tmp.btn[k]=i;WIZ.paso++;beep(660,80);if(WIZ.paso===7){WIZ.t1=now;WIZ.rep=[]}}}}
+    WIZ.prev=pr;
+  }else{ // deriva de la palanca en reposo → zona muerta
+    WIZ.rep.push(Math.hypot(p.axes[WIZ.tmp.ax]||0,p.axes[WIZ.tmp.ay]||0));
+    if(now-WIZ.t1>3000){const mx=Math.max(...WIZ.rep);
+      MAPA={...WIZ.tmp,reposo:mx,zonaMuerta:Math.max(0.08,Math.min(0.3,mx*1.5+0.04)),fuente:'asistente'};ZM=MAPA.zonaMuerta;REPOSO=MAPA.reposo;
+      localStorage.setItem('spin10.control.mapa',JSON.stringify(MAPA));
+      $('wiz').textContent='Listo ✓ Mueve la palanca y pulsa botones para comprobar el dibujo.';WIZ=null;mostrarMapa();log('mapa',{mapa:MAPA})}
+  }
+}
+
+function actualizarStart(){
+  const ok=(cadOn||demo);
+  $('bStart').disabled=!ok;
+  $('startHint').textContent=!ok?'Conecta la cadencia o activa el modo demo.':padIdx==null?(demo?'Sin control: en demo lo maneja un bot (o usa flechas + W/A/S/D).':'Sin control detectado: puedes usar flechas + W/A/S/D.'):'Todo listo.';
+}
+
+/* ================= Audio, voz, pantalla ================= */
+let ac=null,wake=null;
+function beep(f=880,ms=140){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(running&&document.visibilityState==='visible')keepAwake()});
+
+/* ================= Estado de la sesión ================= */
+let running=false,paused=false,tS=-5,ti=-1,lastNow=0,lastSample=-1;
+let EV=[],MU=[],ST={},RES=null;
+const rnd=(a,b)=>a+Math.random()*(b-a);
+function log(tipo,d){if(running)EV.push({t:+tS.toFixed(3),tramo:SESION.tramos[ti]?.id??null,tipo,...d})}
+function acum(k){return ST[k]||(ST[k]={T:0,on:0,err:0,rpmT:0,rpmIn:0,rpmSum:0,rpmN:0,hrSum:0,hrN:0,revs0:null,revs1:null,prompts:0,ok:0,mal:0,omis:0,falsas:0,rt:[],puertas:0,pasa:0,toques:0,otros:0,pasaIn:0,puertasIn:0})}
+
+// ---- tarea de seguimiento ----
+const SEG={phi:0,tx:0,ty:0,cx:0,cy:0,R:0.16};
+const velSeg=t=>t.id==='A2'?0.8:(tS-t.ini<50?0.5:tS-t.ini<100?0.8:1.2);
+const subSeg=t=>t.id==='A2'?'A2':'A1-'+(tS-t.ini<50?'lenta':tS-t.ini<100?'media':'rápida');
+// ---- botones ----
+let PROMPT=null,nextPrompt=0,prevB={},demoPress=null;
+// ---- juego ----
+const G={px:0,gates:[],next:0,score:0,racha:0,flash:0,ultimo:0};
+
+/* ================= Bucle ================= */
+function iniciar(){
+  running=true;paused=false;tS=-5;ti=-1;EV=[];MU=[];ST={};lastSample=-1;PROMPT=null;demoRevs=0;
+  Object.assign(G,{px:0,gates:[],next:0,score:0,racha:0,flash:0});
+  log('inicio',{rapido:RAPIDO,demo});
+  $('setup').style.display='none';$('run').style.display='grid';
+  $('line').innerHTML='<span id="mark"></span>'+SESION.tramos.map(t=>`<i style="width:${t.dur/TOTAL*100}%;background:${COL[t.bloque]};opacity:.55;border-right:1px solid var(--bg)"></i>`).join('');
+  keepAwake();say('Prueba de control. Empezamos en cinco segundos. Nivel 1, sentada, toma el control.');resize();
+}
+$('bStart').onclick=iniciar;
+$('bPausa').onclick=()=>{paused=!paused;$('bPausa').textContent=paused?'Seguir':'Pausa';log(paused?'pausa':'sigue',{})};
+let finArmado=0;
+$('bFin').onclick=()=>{const n=Date.now();if(n-finArmado<4000){terminar()}else{finArmado=n;$('bFin').textContent='Toca otra vez';setTimeout(()=>$('bFin').textContent='Terminar',4000)}};
+
+let cuenta=null,demoRevs=0,demoRpm=75,demoHr=95;
+function loop(now){
+  const dtR=Math.min(0.1,(now-(lastNow||now))/1000);lastNow=now;
+  if(!running){pintarStick();pasoWiz(now);requestAnimationFrame(loop);return}
+  const dt=paused?0:dtR*RAPIDO;
+  const prevT=tS;tS+=dt;
+  // tramo actual
+  let idx=SESION.tramos.findIndex(t=>tS>=t.ini&&tS<t.fin);
+  if(tS>=TOTAL){terminar();return}
+  if(idx!==ti&&idx>=0)cambiarTramo(idx);
+  const t=SESION.tramos[ti];
+  if(t){const c=Math.ceil(t.fin-tS);if(c<=3&&c!==cuenta){cuenta=c;beep(660,90)}else if(c>3)cuenta=null}
+  // sensores
+  let rpm,hr;
+  if(demo&&!cadOn){const tgt=!t?70:t.obj?.tipo==='rpm'?t.obj.centro:t.obj?.tipo==='vueltas'?t.obj.ritmo:70;demoRpm+=(tgt+Math.sin(tS/3)*4-demoRpm)*Math.min(1,dt*.8)+rnd(-1,1)*dt*3;rpm=demoRpm;demoRevs+=rpm/60*dt}
+  else rpm=rpmActual(now);
+  if(rpm!=null)rpmPrev=rpm;
+  if(demo&&HR.v==null){demoHr+=((t?92+t.nivel*14:90)-demoHr)*Math.min(1,dt*.05);hr=Math.round(demoHr)}else hr=(now-HR.t<5000)?HR.v:null;
+  const revsNow=(demo&&!cadOn)?demoRevs:revs;
+  const gap=!demo&&cadOn&&now-lastPkt>3000;if(gap&&!enHueco){huecosCad++;log('hueco_cadencia',{})}enHueco=gap;
+  // entrada
+  let inp=leerEntrada();
+  if(!inp&&t)inp=botDemo(t,dt);
+  if(!inp)inp={x:0,y:0,rx:0,ry:0,b:{},otros:0,fuente:'ninguna'};
+  if(t&&dt>0){
+    const s=acum(t.id),sb=acum(t.bloque);
+    // rpm / vueltas
+    if(s.revs0==null)s.revs0=revsNow;s.revs1=revsNow;
+    if(rpm!=null&&tS-t.ini>=GRACIA){for(const a of [s,sb]){a.rpmSum+=rpm*dt;a.rpmN+=dt;if(t.obj?.tipo==='rpm'){a.rpmT+=dt;if(Math.abs(rpm-t.obj.centro)<=t.obj.banda)a.rpmIn+=dt}}}
+    if(hr!=null){s.hrSum+=hr*dt;s.hrN+=dt}
+    const enBanda=rpm!=null&&t.obj?.tipo==='rpm'&&Math.abs(rpm-t.obj.centro)<=t.obj.banda;
+    // pulsaciones (flanco)
+    const presses=POS.filter(k=>inp.b[k]&&!prevB[k]);
+    if(!t.control&&t.bloque==='B'){if(presses.length||Math.hypot(inp.rx,inp.ry)>0.5){if(!s._toc){s.toques++;sb.toques++;s._toc=true}}else s._toc=false}
+    if(t.control==='seguimiento'||t.control==='seguimiento+botones'){
+      SEG.phi+=velSeg(t)*dt;SEG.tx=0.62*Math.sin(SEG.phi);SEG.ty=0.62*Math.sin(SEG.phi*1.37+0.6);
+      SEG.cx=inp.x*0.9;SEG.cy=inp.y*0.9;
+      const err=Math.hypot(SEG.cx-SEG.tx,SEG.cy-SEG.ty),on=err<=SEG.R;
+      for(const k of [subSeg(t),t.id,t.bloque,'v'+Math.floor(tS/30)]){const a=acum(k);a.T+=dt;a.err+=err*dt;if(on)a.on+=dt}
+      SEG.on=on;SEG.err=err;
+    }
+    if(t.control==='seguimiento+botones'||t.control==='juego')botones(t,presses,[...new Set([s,sb,acum('v'+Math.floor(tS/30))])],t.control==='juego'?1.6:2.0,t.control==='juego'?[3,5]:[2.5,4]);
+    else if(presses.length&&t.control){for(const p of presses)log('pulsacion',{boton:p,sin_aviso:true})}
+    if(t.control==='juego')juego(t,inp,dt,enBanda,s,presses);
+    if(inp.otros&&!s._otro){s.otros++;s._otro=true}else if(!inp.otros)s._otro=false;
+    // muestras 4 Hz
+    const q=Math.floor(tS*4);
+    if(q!==lastSample){lastSample=q;MU.push([+tS.toFixed(2),t.id,t.bloque,rpm==null?'':+rpm.toFixed(1),hr??'',+inp.rx.toFixed(3),+inp.ry.toFixed(3),
+      t.control?.startsWith('seg')?+SEG.cx.toFixed(3):t.control==='juego'?+G.px.toFixed(3):'',t.control?.startsWith('seg')?+SEG.cy.toFixed(3):'',
+      t.control?.startsWith('seg')?+SEG.tx.toFixed(3):'',t.control?.startsWith('seg')?+SEG.ty.toFixed(3):'',t.control?.startsWith('seg')?+SEG.err.toFixed(3):'',t.control?.startsWith('seg')?(SEG.on?1:0):'',
+      PROMPT?PROMPT.k:'',POS.filter(k=>inp.b[k]).join('+'),padIdx==null?0:1,inp.fuente,Math.round(revsNow-(s.revs0??revsNow))])}
+  }
+  prevB={...inp.b};
+  pintarRun(t,rpm,hr,revsNow);
+  requestAnimationFrame(loop);
+}
+
+function cambiarTramo(i){
+  ti=i;const t=SESION.tramos[i];PROMPT=null;nextPrompt=t.ini+rnd(2,3);
+  if(t.control==='juego'){G.next=t.ini+2;G.gates=[];G.px=0}
+  if(t.control==='seguimiento')SEG.phi=0;
+  log('tramo',{nombre:t.nombre});
+  beep(t.bloque==='T'?520:880,200);
+  const voz=t.bloque==='B'?`${t.postura}. ${t.obj.tipo==='rpm'?objTxt(t).replace('–',' a '):t.total+' vueltas'}`:`${t.nombre}. ${t.ins}`;
+  say(voz);
+}
+
+function botones(t,presses,accs,ventana,cada){
+  if(PROMPT&&tS-PROMPT.t0>ventana){for(const a of accs){a.prompts++;a.omis++}log('omision',{boton:PROMPT.k});PROMPT=null;nextPrompt=tS+rnd(...cada)}
+  if(!PROMPT&&tS>=nextPrompt&&tS<t.fin-2){PROMPT={k:POS[Math.floor(Math.random()*4)],t0:tS};log('aviso',{boton:PROMPT.k})}
+  for(const p of presses){
+    if(!PROMPT){for(const a of accs)a.falsas++;log('pulsacion',{boton:p,falsa:true});continue}
+    const rt=tS-PROMPT.t0,ok=p===PROMPT.k;
+    for(const a of accs){a.prompts++;if(ok){a.ok++;a.rt.push(rt)}else a.mal++}
+    log('pulsacion',{boton:p,esperado:PROMPT.k,correcto:ok,rt:+rt.toFixed(3)});
+    if(t.control==='juego'&&ok){G.score+=5*(G.x2?2:1);G.flash=0.25}
+    beep(ok?990:220,70);PROMPT=null;nextPrompt=tS+rnd(...cada);
+  }
+}
+
+function juego(t,inp,dt,enBanda,s,presses){
+  const p=(tS-t.ini)/t.dur; // 0..1 dificultad
+  G.x2=enBanda;
+  G.px=Math.max(-0.95,Math.min(0.95,G.px+inp.x*1.7*dt));
+  const vel=0.85, intervalo=2.6-0.8*p, ancho=0.55-0.25*p, PY=0.78;
+  if(tS>=G.next&&tS<t.fin-2.5){
+    const prev=G.gates.length?G.gates[G.gates.length-1].c:G.ultimo||0, alc=1.7*intervalo*0.75;
+    let c=Math.max(-0.95+ancho/2,Math.min(0.95-ancho/2,prev+rnd(-alc,alc)));
+    G.gates.push({y:-1.1,c,w:ancho,res:null});G.ultimo=c;G.next=tS+intervalo;
+  }
+  const v=acum('v'+Math.floor(tS/30));
+  for(const g of G.gates){const y0=g.y;g.y+=vel*dt;
+    if(g.res==null&&y0<PY&&g.y>=PY){const off=G.px-g.c,ok=Math.abs(off)<=g.w/2-0.05;g.res=ok;
+      for(const a of new Set([s,acum('C'),v])){a.puertas++;if(ok)a.pasa++;if(enBanda){a.puertasIn++;if(ok)a.pasaIn++}}
+      if(ok){G.racha++;G.score+=10*(enBanda?2:1)}else{G.racha=0;beep(160,120)}
+      log('puerta',{paso:ok,desvio:+off.toFixed(3),ancho:+g.w.toFixed(3),rpm_en_banda:enBanda})}}
+  G.gates=G.gates.filter(g=>g.y<1.3);
+  if(G.flash>0)G.flash-=dt;
+}
+
+// bot del modo demo (para probar sin control): sigue con retraso y ruido, reacciona a los avisos
+let botS={x:0,y:0};
+function botDemo(t,dt){
+  let tx=0,ty=0;
+  if(t.control?.startsWith('seg')){tx=SEG.tx/0.9;ty=SEG.ty/0.9}
+  else if(t.control==='juego'){const g=G.gates.find(g=>g.res==null);if(g)tx=Math.max(-1,Math.min(1,(g.c-G.px)*3))}
+  const k=1-Math.exp(-dt*5);botS.x+=(tx-botS.x)*k+rnd(-.03,.03);botS.y+=(ty-botS.y)*k+rnd(-.03,.03);
+  const b={};
+  if(PROMPT&&(!demoPress||demoPress.t0!==PROMPT.t0))demoPress={t0:PROMPT.t0,at:PROMPT.t0+rnd(.35,.9),k:Math.random()<.9?PROMPT.k:POS[Math.floor(Math.random()*4)]};
+  if(demoPress&&tS>=demoPress.at&&tS<demoPress.at+0.4)b[demoPress.k]=true;
+  return {...zona(botS.x,botS.y),rx:botS.x,ry:botS.y,b,otros:0,fuente:'bot demo'};
+}
+
+/* ================= Dibujo ================= */
+const cv=$('arena'),cx=cv.getContext('2d');let S=400,DPR=1;
+function resize(){const w=$('arenaWrap');S=Math.max(200,Math.min(w.clientWidth,w.clientHeight)-4);DPR=devicePixelRatio||1;cv.width=S*DPR;cv.height=S*DPR;cv.style.width=cv.style.height=S+'px'}
+addEventListener('resize',()=>{if(running)resize()});
+const P=v=>(v+1)/2*S; // -1..1 → px
+function pintarRun(t,rpm,hr,revsNow){
+  cx.setTransform(DPR,0,0,DPR,0,0);cx.clearRect(0,0,S,S);
+  const ov=$('overlay');
+  if(tS<0){ov.style.display='flex';$('ovBig').textContent=Math.ceil(-tS);$('ovTxt').textContent='Nivel 1, sentada. Toma el control.';$('tNom').textContent='Prepárate';$('tIns').textContent='';$('tRest').textContent=fmt(-tS);return}
+  if(!t)return;
+  $('tNom').textContent=t.nombre;$('tNom').style.color=COL[t.bloque];
+  $('tIns').textContent=BLOQUES[t.bloque]+' · '+t.ins;
+  $('tRest').textContent=fmt(t.fin-tS);$('tTot').textContent='Quedan '+fmt(TOTAL-tS)+(RAPIDO>1?' · ×'+RAPIDO:'');
+  $('mark').style.left=(tS/TOTAL*100)+'%';
+  // panel
+  $('rpm').textContent=rpm==null?'--':Math.round(rpm);
+  const enB=rpm!=null&&t.obj?.tipo==='rpm'&&Math.abs(rpm-t.obj.centro)<=t.obj.banda;
+  $('rpm').style.color=t.obj?.tipo==='rpm'?(enB?'var(--ok)':'var(--l3)'):'var(--ink)';
+  const s=ST[t.id]||{};
+  $('obj').textContent=t.obj?.tipo==='vueltas'?`Vueltas ${Math.round(revsNow-(s.revs0??revsNow))} / ${t.total}`:'Objetivo '+objTxt(t);
+  $('hr').textContent=hr??'--';$('niv').textContent=`N${t.nivel} · ${t.postura}`;
+  const fin=t.fin-tS;
+  if(t.bloque==='T'){ov.style.display='flex';$('ovBig').textContent=Math.ceil(fin);$('ovTxt').textContent=t.bloque==='T'?t.ins:'Siguiente: '+(SESION.tramos[ti+1]?.nombre||'fin')}
+  else ov.style.display='none';
+  if(t.control?.startsWith('seg')){const a=ST[t.id]||{};$('mLab').textContent='En el círculo';$('met').textContent=a.T?Math.round(a.on/a.T*100)+' %':'--';
+    $('met2').textContent=t.control==='seguimiento'?'Velocidad '+subSeg(t).split('-')[1]:(a.prompts?`Botones ${a.ok}/${a.prompts}`:'');pintarSeg()}
+  else if(t.control==='juego'){const a=ST.C||{};$('mLab').textContent='Puntos';$('met').textContent=G.score;$('met2').textContent=`Huecos ${a.pasa||0}/${a.puertas||0} · botones ${a.ok||0}/${a.prompts||0}${G.x2?' · ×2':''}`;pintarJuego()}
+  else{$('mLab').textContent='Control';$('met').textContent='—';$('met2').textContent='Sin control en este bloque';pintarBici(t,rpm,revsNow)}
+  if(PROMPT)pintarPrompt();
+}
+function pintarSeg(){
+  cx.strokeStyle='#232b45';cx.lineWidth=1;cx.beginPath();cx.moveTo(S/2,0);cx.lineTo(S/2,S);cx.moveTo(0,S/2);cx.lineTo(S,S/2);cx.stroke();
+  cx.fillStyle=SEG.on?'rgba(90,214,138,.35)':'rgba(79,193,198,.18)';cx.strokeStyle=SEG.on?'#5ad68a':'#4fc1c6';cx.lineWidth=3;
+  cx.beginPath();cx.arc(P(SEG.tx),P(SEG.ty),SEG.R/2*S,0,7);cx.fill();cx.stroke();
+  cx.fillStyle='#eef1fa';cx.beginPath();cx.arc(P(SEG.cx),P(SEG.cy),S*0.022,0,7);cx.fill();
+}
+function pintarJuego(){
+  const PY=0.78;
+  if(G.flash>0){cx.fillStyle='rgba(90,214,138,.12)';cx.fillRect(0,0,S,S)}
+  cx.fillStyle=G.x2?'rgba(180,140,255,.08)':'transparent';cx.fillRect(0,0,S,S);
+  for(const g of G.gates){const y=P(g.y),h=S*0.035;cx.fillStyle=g.res===false?'#e8452c':g.res?'#5ad68a':'#b48cff';
+    cx.fillRect(0,y-h/2,P(g.c-g.w/2),h);cx.fillRect(P(g.c+g.w/2),y-h/2,S-P(g.c+g.w/2),h)}
+  cx.fillStyle='#eef1fa';cx.beginPath();const x=P(G.px),y=P(PY);cx.moveTo(x,y-S*.035);cx.lineTo(x+S*.035,y+S*.03);cx.lineTo(x-S*.035,y+S*.03);cx.closePath();cx.fill();
+  cx.fillStyle='#8d96b3';cx.font=`600 ${S*.04}px Red Hat Text`;cx.fillText('Racha '+G.racha,S*.03,S*.06);
+}
+function pintarBici(t,rpm,revsNow){
+  cx.textAlign='center';cx.fillStyle=COL[t.bloque];cx.font=`900 ${S*.16}px Red Hat Display`;
+  cx.fillText(t.postura==='de pie'?'DE PIE':'SENTADA',S/2,S*.42);
+  cx.fillStyle='#eef1fa';cx.font=`900 ${S*.1}px Red Hat Display`;
+  if(t.obj?.tipo==='vueltas'){const v=Math.round(revsNow-(ST[t.id]?.revs0??revsNow));cx.fillText(`${v} / ${t.total} vueltas`,S/2,S*.62);
+    cx.fillStyle='#232b45';cx.fillRect(S*.1,S*.7,S*.8,S*.04);cx.fillStyle='#f39c32';cx.fillRect(S*.1,S*.7,S*.8*Math.min(1,v/t.total),S*.04)}
+  else if(t.obj)cx.fillText(objTxt(t),S/2,S*.62);
+  cx.textAlign='start';
+}
+function pintarPrompt(){
+  const cxp=S*.85,cyp=S*.15,r=S*.07,d=S*.085,pr=Math.min(1,(tS-PROMPT.t0)/(SESION.tramos[ti].control==='juego'?1.6:2.0));
+  for(const k of POS){const [dx,dy]=POSXY[k];const on=k===PROMPT.k;
+    cx.globalAlpha=on?1:.25;cx.fillStyle=on?POSCOL[k]:'#232b45';cx.beginPath();cx.arc(cxp+dx*d,cyp+dy*d,on?r*.7:r*.4,0,7);cx.fill()}
+  cx.globalAlpha=1;cx.strokeStyle=POSCOL[PROMPT.k];cx.lineWidth=4;cx.beginPath();const [dx,dy]=POSXY[PROMPT.k];cx.arc(cxp+dx*d,cyp+dy*d,r*.85,-Math.PI/2,-Math.PI/2+2*Math.PI*(1-pr));cx.stroke();
+}
+
+/* ================= Resultados ================= */
+const pct=(a,b)=>b?Math.round(a/b*1000)/10:null;
+const r1=x=>x==null?null:Math.round(x*10)/10;
+const med=a=>{if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=s.length>>1;return s.length%2?s[m]:(s[m-1]+s[m])/2};
+const ms=x=>x==null?null:Math.round(x*1000); // tiempo de sesión (con #rapido no es tiempo real)
+function resBotones(a){return a&&a.prompts!=null?{avisos:a.prompts,aciertos:a.ok,equivocados:a.mal,omitidos:a.omis,sin_aviso:a.falsas,acierto_pct:pct(a.ok,a.prompts),rt_media_ms:a.rt.length?ms(a.rt.reduce((x,y)=>x+y,0)/a.rt.length):null,rt_mediana_ms:ms(med(a.rt))}:null}
+function resSeg(a){return a&&a.T?{en_circulo_pct:pct(a.on,a.T),error_medio:r1(a.err/a.T*100)/100,segundos:Math.round(a.T)}:null}
+function resRpm(a){return {rpm_media:a?.rpmN?r1(a.rpmSum/a.rpmN):null,en_banda_pct:a?.rpmT?pct(a.rpmIn,a.rpmT):null,pulso_medio:a?.hrN?Math.round(a.hrSum/a.hrN):null}}
+function terminar(){
+  if(!running)return;
+  log('fin',{t_final:+tS.toFixed(1),completa:tS>=TOTAL});
+  running=false;try{wake&&wake.release()}catch(e){}
+  speechSynthesis.cancel();say('Prueba terminada.');
+  const g=k=>ST[k];
+  const desc=PADLOG.filter(x=>x.tipo==='desconectado').length;
+  RES={formato:'spin10-control-v1',
+    meta:{fecha:new Date().toISOString(),navegador:navigator.userAgent,rapido:RAPIDO,demo,completa:tS>=TOTAL,duracion_s:Math.round(Math.min(tS,TOTAL)),
+      control:{id:padId||null,mapping:padMapping||null,ejes:padAxes,botones:padBtns,mapa:MAPA,zona_muerta:ZM,deriva_reposo:REPOSO,desconexiones:desc},
+      sensores:{cadencia:cadOn,pulso:HR.name||null,huecos_cadencia:huecosCad},
+      supuestos:['Botones por posición (arriba/derecha/abajo/izquierda), no por letra.','Palanca en control de posición en el bloque A y de velocidad en el juego.','RPM no puntúa los primeros '+GRACIA+' s de cada tramo.','En el juego la velocidad no depende de la cadencia (para comparar); la banda de rpm solo dobla puntos.']},
+    plan:SESION.tramos.map(({id,bloque,nombre,dur,nivel,postura,obj,control,total})=>({id,bloque,nombre,dur,nivel,postura,obj,control,total})),
+    resumen:{
+      A:{seguimiento_solo_palanca:{lenta:resSeg(g('A1-lenta')),media:resSeg(g('A1-media')),rapida:resSeg(g('A1-rápida')),total:resSeg(g('A1'))},
+         seguimiento_con_botones:resSeg(g('A2')),
+         costo_doble_tarea_pts:(g('A1-media')?.T&&g('A2')?.T)?r1(pct(g('A1-media').on,g('A1-media').T)-pct(g('A2').on,g('A2').T)):null,
+         botones:resBotones(g('A2')),A1:resRpm(g('A1')),A2:resRpm(g('A2'))},
+      B:{tramos:SESION.tramos.filter(t=>t.bloque==='B').map(t=>{const a=g(t.id);return {id:t.id,postura:t.postura,...resRpm(a),vueltas:a&&a.revs0!=null?Math.round(a.revs1-a.revs0):null,vueltas_objetivo:t.total??null}}),
+         sentada_en_banda_pct:(()=>{let i=0,n=0;for(const t of SESION.tramos)if(t.bloque==='B'&&t.obj.tipo==='rpm'&&g(t.id)){i+=g(t.id).rpmIn;n+=g(t.id).rpmT}return pct(i,n)})(),
+         toques_de_control:g('B')?.toques??0},
+      C:{huecos:{total:g('C')?.puertas??0,pasados:g('C')?.pasa??0,pct:pct(g('C')?.pasa,g('C')?.puertas),
+           con_rpm_en_banda_pct:pct(g('C')?.pasaIn,g('C')?.puertasIn),con_rpm_fuera_pct:pct((g('C')?.pasa||0)-(g('C')?.pasaIn||0),(g('C')?.puertas||0)-(g('C')?.puertasIn||0))},
+         botones:resBotones(g('C')),puntos:G.score,...resRpm(g('C'))},
+      ventanas_30s:Object.keys(ST).filter(k=>/^v\d+$/.test(k)).sort((a,b)=>+a.slice(1)-+b.slice(1)).map(k=>{const a=ST[k],t0=+k.slice(1)*30;return {desde_s:t0,tramo:SESION.tramos.find(t=>t0>=t.ini&&t0<t.fin)?.id,en_circulo_pct:a.T?pct(a.on,a.T):null,botones:a.prompts?`${a.ok}/${a.prompts}`:null,huecos:a.puertas?`${a.pasa}/${a.puertas}`:null}})
+    },
+    eventos:EV,
+    muestras_columnas:['t','tramo','bloque','rpm','pulso','palanca_x','palanca_y','cursor_x','cursor_y','objetivo_x','objetivo_y','error','en_circulo','aviso','botones','control_conectado','fuente','vueltas_tramo'],
+    muestras:MU};
+  try{localStorage.setItem('spin10.control.ultimo',JSON.stringify({...RES,muestras:[],eventos:[]}))}catch(e){}
+  mostrarFin();
+}
+function fila(c){return '<tr>'+c.map((x,i)=>`<td class="${i?'n':''}">${x??'—'}</td>`).join('')+'</tr>'}
+function mostrarFin(){
+  $('setup').style.display='none';$('run').style.display='none';$('fin').style.display='block';
+  const R=RES.resumen,m=RES.meta,A=R.A,C=R.C,bA=A.botones||{},bC=C.botones||{};
+  const p=x=>x==null?null:x+' %';
+  $('finMeta').textContent=`${new Date(m.fecha).toLocaleString('es')} · ${fmt(m.duracion_s)} ${m.completa?'(completa)':'(cortada)'} · control: ${m.control.id||'sin control'} · desconexiones del control: ${m.control.desconexiones} · huecos de cadencia: ${m.sensores.huecos_cadencia}${m.demo?' · DEMO':''}${m.rapido>1?' · ×'+m.rapido:''}`;
+  const S=A.seguimiento_solo_palanca;
+  $('finTablas').innerHTML=`
+  <h2>A · Control a baja intensidad</h2>
+  <table><tr><th>Ejercicio</th><th>En el círculo</th><th>Error medio</th><th>RPM media</th><th>En banda rpm</th></tr>
+  ${fila(['Solo palanca · lenta',p(S.lenta?.en_circulo_pct),S.lenta?.error_medio,'',''])}
+  ${fila(['Solo palanca · media',p(S.media?.en_circulo_pct),S.media?.error_medio,'',''])}
+  ${fila(['Solo palanca · rápida',p(S.rapida?.en_circulo_pct),S.rapida?.error_medio,'',''])}
+  ${fila(['Solo palanca · total',p(S.total?.en_circulo_pct),S.total?.error_medio,A.A1.rpm_media,p(A.A1.en_banda_pct)])}
+  ${fila(['Palanca + botones (vel. media)',p(A.seguimiento_con_botones?.en_circulo_pct),A.seguimiento_con_botones?.error_medio,A.A2.rpm_media,p(A.A2.en_banda_pct)])}
+  </table>
+  <p class="lab">Costo de sumar botones (media sin botones − con botones): <b>${A.costo_doble_tarea_pts??'—'} puntos</b>. Botones: ${bA.aciertos??0}/${bA.avisos??0} aciertos (${p(bA.acierto_pct)??'—'}), ${bA.equivocados??0} equivocados, ${bA.omitidos??0} omitidos, ${bA.sin_aviso??0} sin aviso · tiempo de reacción mediano ${bA.rt_mediana_ms??'—'} ms.</p>
+  <h2>B · De pie / sentada sin control</h2>
+  <table><tr><th>Tramo</th><th>Postura</th><th>RPM media</th><th>En banda</th><th>Vueltas</th><th>Pulso</th></tr>
+  ${R.B.tramos.map(t=>fila([t.id,t.postura,t.rpm_media,p(t.en_banda_pct),t.vueltas_objetivo?`${t.vueltas??'—'} / ${t.vueltas_objetivo}`:'',t.pulso_medio])).join('')}</table>
+  <p class="lab">Sentada en banda: ${p(R.B.sentada_en_banda_pct)??'—'} · veces que se tocó el control: ${R.B.toques_de_control}</p>
+  <h2>C · Juego con control</h2>
+  <table><tr><th>Medida</th><th>Valor</th></tr>
+  ${fila(['Huecos pasados',`${C.huecos.pasados}/${C.huecos.total} (${p(C.huecos.pct)??'—'})`])}
+  ${fila(['… con rpm en banda',p(C.huecos.con_rpm_en_banda_pct)])}
+  ${fila(['… con rpm fuera de banda',p(C.huecos.con_rpm_fuera_pct)])}
+  ${fila(['Botones',`${bC.aciertos??0}/${bC.avisos??0} (${p(bC.acierto_pct)??'—'}) · mediana ${bC.rt_mediana_ms??'—'} ms`])}
+  ${fila(['RPM media / en banda',`${C.rpm_media??'—'} / ${p(C.en_banda_pct)??'—'}`])}
+  ${fila(['Pulso medio',C.pulso_medio])}
+  ${fila(['Puntos',C.puntos])}</table>
+  <h2>Cada 30 s</h2>
+  <table><tr><th>Desde</th><th>Tramo</th><th>En el círculo</th><th>Botones</th><th>Huecos</th></tr>
+  ${R.ventanas_30s.map(v=>fila([fmt(v.desde_s),v.tramo,p(v.en_circulo_pct),v.botones,v.huecos])).join('')}</table>`;
+  window.scrollTo(0,0);
+}
+function bajar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+const stamp=()=>(RES.meta.fecha||'').slice(0,16).replace(/[:T]/g,'-');
+$('bJson').onclick=()=>bajar(`control-${stamp()}.json`,JSON.stringify(RES,null,1),'application/json');
+$('bCsv').onclick=()=>{if(!RES.muestras.length){warn('Las muestras solo se guardan en la descarga justo al terminar. La copia guardada tiene el resumen.');return}
+  bajar(`control-${stamp()}.csv`,[RES.muestras_columnas.join(','),...RES.muestras.map(r=>r.join(','))].join('\n'),'text/csv')};
+$('bVolver').onclick=()=>{$('fin').style.display='none';$('setup').style.display='block';pintarPlanSetup();actualizarStart()};
+
+pintarPlanSetup();mostrarMapa();actualizarStart();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
