@@ -30,6 +30,17 @@ header nav{display:flex;flex-wrap:wrap;gap:8px}
 #prog{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
 #prog select{max-width:100%}
 #pDesc{color:var(--mute);font-size:14px;flex:1 1 280px}
+#plan{display:none;padding:14px 20px;border-bottom:1px solid var(--line)}
+#plan .ph{display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;justify-content:space-between;margin-bottom:10px}
+#plan .ph b{font-size:18px}#plan .ph span{color:var(--mute);font-size:14px}
+#plan .ph button{min-height:36px;font-size:14px;padding:0 12px}
+#pasos{display:flex;flex-wrap:wrap;gap:10px}
+.paso{flex:1 1 200px;max-width:320px;text-align:left;display:block;min-height:0;padding:12px 14px;border-radius:14px;line-height:1.35}
+.paso small{display:block;color:var(--mute);font-weight:400;font-size:13px;margin-top:4px}
+.paso.hecho{border-color:var(--ok)}.paso.hecho::before{content:"✓ ";color:var(--ok)}
+.paso.bloq{opacity:.45;cursor:not-allowed}.paso.bloq::before{content:"🔒 "}
+.paso.act{outline:3px solid var(--l1);outline-offset:1px}
+#planRes{margin-top:10px;font-weight:600}
 #warn{display:none;margin:12px 20px 0;padding:12px 16px;border-radius:12px;background:#3a1c1c;color:#ffd2c9}
 </style>
 <header>
@@ -42,12 +53,14 @@ header nav{display:flex;flex-wrap:wrap;gap:8px}
   </nav>
 </header>
 <div id="prog">
+  <select id="gSel" aria-label="Programa"></select>
   <select id="pSel" aria-label="Sesión"></select>
   <select id="dSel" aria-label="Duración"></select>
-  <label class="btn" for="pFile">Cargar sesión (.json)</label>
+  <label class="btn" for="pFile">Cargar archivo (.json)</label>
   <input type="file" id="pFile" accept=".json,application/json" hidden>
   <span id="pDesc"></span>
 </div>
+<div id="plan"></div>
 <div id="warn"></div>
 
 <style>
@@ -262,15 +275,17 @@ const warn=t=>{$('warn').textContent=t;$('warn').style.display='block'};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 
 let PROGS=[],P=null,W=[],starts=[],TOT=0;
+let PLANES=[],PG=null,PASO=null; // programas (composición de sesiones), programa activo y paso activo
 
 async function cargarProgramas(){
-  let lista=[];
+  let lista=[],planesRepo=[];
   // sesiones.json es el archivo nuevo; programas.json se sigue leyendo por compatibilidad
   // (solo lo que tenga "tramos": ahí vivirán después los programas que componen sesiones).
   for(const f of ['sesiones.json','programas.json']){
     try{const r=await fetch(f,{cache:'no-store'});if(r.ok){const j=await r.json();
-      const arr=j.sesiones||j.programas||(Array.isArray(j)?j:[]);
-      arr.filter(p=>p&&p.tramos&&!validar(p).length&&!lista.some(x=>x.id===p.id)).forEach(p=>lista.push(p))}}catch(e){}
+      const arr=[...(j.sesiones||[]),...(j.programas||(Array.isArray(j)?j:[]))];
+      arr.filter(p=>p&&p.tramos&&!validar(p).length&&!lista.some(x=>x.id===p.id)).forEach(p=>lista.push(p));
+      if(f==='programas.json')planesRepo=arr.filter(p=>p&&p.pasos)}}catch(e){}
   }
   if(!lista.length)lista=RESPALDO.slice();
   store.get('spin10.custom',[]).forEach(p=>{if(!validar(p).length&&!lista.some(x=>x.id===p.id))lista.push({...p,nombre:p.nombre+' (cargado)'})});
@@ -278,17 +293,30 @@ async function cargarProgramas(){
   $('pSel').innerHTML=PROGS.map((p,i)=>`<option value="${i}">${esc(p.nombre)}</option>`).join('');
   const last=PROGS.findIndex(p=>p.id===store.get('spin10.last',''));
   $('pSel').value=String(Math.max(0,last));
-  elegir(+$('pSel').value);
+  // Programas: los del repo y los cargados desde archivo; los inválidos se avisan y se omiten
+  PLANES=[];const malos=[];
+  const addPlan=(g,suf)=>{const e=validarPlan(g);if(e.length){malos.push(`"${g.nombre||g.id||'?'}": ${e[0]}`);return}if(!PLANES.some(x=>x.id===g.id))PLANES.push(suf?{...g,nombre:g.nombre+suf}:g)};
+  planesRepo.forEach(g=>addPlan(g,''));
+  store.get('spin10.customProg',[]).forEach(g=>addPlan(g,' (cargado)'));
+  if(malos.length)warn('Programas con errores (no se muestran): '+malos.slice(0,3).join(' · '));
+  $('gSel').innerHTML='<option value="">Sesión libre</option>'+PLANES.map((g,i)=>`<option value="${i}">Programa: ${esc(g.nombre)}</option>`).join('');
+  $('gSel').style.display=PLANES.length?'':'none';
+  const gi=PLANES.findIndex(g=>g.id===store.get('spin10.plan',''));
+  $('gSel').value=gi<0?'':String(gi);
+  if(gi<0){PG=null;elegir(+$('pSel').value)}else elegirPlan(gi);
 }
 let MIN=null; // minutos elegidos (null = duración original)
-function elegir(i){
-  P=PROGS[i];store.set('spin10.last',P.id);
+function elegir(i){store.set('spin10.last',PROGS[i].id);elegirSesion(PROGS[i])}
+function elegirSesion(s,fijo){ // fijo = minutos impuestos por el paso de un programa
+  P=s;
   const base=durBase(P),opts=[[null,'Original · '+fmt(base)]];
   if(P.escalable!==false)[10,15,20,30,45,60].forEach(m=>{if(Math.abs(m*60-base)>=30)opts.push([m,m+' min'])});
   $('dSel').innerHTML=opts.map(([m,l])=>`<option value="${m??''}">${l}</option>`).join('');
   $('dSel').style.display=opts.length>1?'':'none';
   const prev=store.get('spin10.dur.'+P.id,null);
-  MIN=opts.some(o=>o[0]===prev)?prev:null;$('dSel').value=MIN??'';
+  MIN=opts.some(o=>o[0]===prev)?prev:null;
+  if(fijo){MIN=fijo;$('dSel').innerHTML=`<option value="${fijo}">${fijo} min</option>`}
+  $('dSel').disabled=!!fijo;$('dSel').value=MIN??'';
   $('pDesc').textContent=P.descripcion||'';
   armar();
 }
@@ -300,15 +328,102 @@ function armar(){
 }
 $('dSel').onchange=e=>{if(running){e.target.value=MIN??'';return}MIN=e.target.value?+e.target.value:null;store.set('spin10.dur.'+P.id,MIN);armar()};
 $('pSel').onchange=e=>{if(running){e.target.value=String(PROGS.indexOf(P));return}elegir(+e.target.value)};
+
+/* ================= Programas =================
+   Un programa compone sesiones en pasos con dependencias. Se arma fuera de la app
+   (programas.json o un archivo cargado); la app solo lo recorre y guarda el progreso.
+   { "id", "nombre", "descripcion",
+     "sesiones": [ ...sesiones propias, opcional... ],
+     "pasos": [ { "id", "sesion", "nombre"?, "requiere"?: [ids, todos], "alguno"?: [ids, basta uno],
+                  "condicion"?: { "cumplimiento": 70 }, "veces"?: 2, "minutos"?: 20 } ] } */
+const sesionDe=(g,id)=>(g.sesiones||[]).find(s=>s.id===id)||PROGS.find(s=>s.id===id);
+function validarPlan(g){
+  const e=[];
+  if(!g||typeof g!=='object')return['no es un objeto'];
+  if(!g.id)e.push('falta "id"');if(!g.nombre)e.push('falta "nombre"');
+  (g.sesiones||[]).forEach((s,i)=>validar(s).forEach(x=>e.push(`sesión propia ${i+1}: ${x}`)));
+  if(!Array.isArray(g.pasos)||!g.pasos.length){e.push('falta "pasos"');return e}
+  const ids=g.pasos.map(x=>x&&x.id);
+  g.pasos.forEach((x,i)=>{
+    const k=`paso ${x&&x.id||i+1}`;
+    if(!x||!x.id){e.push(`paso ${i+1}: falta "id"`);return}
+    if(ids.indexOf(x.id)!==i)e.push(k+': "id" repetido');
+    if(!sesionDe(g,x.sesion))e.push(k+`: no existe la sesión "${x.sesion}"`);
+    ['requiere','alguno'].forEach(c=>{if(x[c]!=null&&(!Array.isArray(x[c])||x[c].some(r=>!ids.includes(r)||r===x.id)))e.push(k+`: "${c}" debe ser una lista de ids de otros pasos`)});
+    if(x.veces!=null&&!(Number.isInteger(x.veces)&&x.veces>=1))e.push(k+': "veces" entero ≥ 1');
+    if(x.minutos!=null&&!(x.minutos>0))e.push(k+': "minutos" > 0');
+    if(x.condicion!=null&&!(x.condicion.cumplimiento>=0&&x.condicion.cumplimiento<=100))e.push(k+': condicion.cumplimiento de 0 a 100');
+  });
+  if(!e.length){ // dependencias circulares
+    const dep=Object.fromEntries(g.pasos.map(x=>[x.id,[...(x.requiere||[]),...(x.alguno||[])]])),st={};
+    const ciclo=id=>{if(st[id]===1)return true;if(st[id]===2)return false;st[id]=1;const r=dep[id].some(ciclo);st[id]=2;return r};
+    if(ids.some(ciclo))e.push('hay dependencias circulares entre pasos');
+  }
+  return e;
+}
+const progreso=g=>store.get('spin10.prog.'+g.id,{});
+function estadoPlan(g){
+  const pr=progreso(g),est={};
+  g.pasos.forEach(x=>{const min=x.condicion?.cumplimiento??0,ok=(pr[x.id]||[]).filter(a=>a.c>=min).length;est[x.id]={ok,veces:x.veces||1,hecho:ok>=(x.veces||1),intentos:(pr[x.id]||[]).length}});
+  g.pasos.forEach(x=>{const r=x.requiere||[],a=x.alguno||[];est[x.id].libre=r.every(i=>est[i].hecho)&&(!a.length||a.some(i=>est[i].hecho))});
+  return est;
+}
+function pintarPlan(msg){
+  if(!PG){$('plan').style.display='none';return}
+  const est=estadoPlan(PG),n=PG.pasos.filter(x=>est[x.id].hecho).length;
+  const nom=x=>{const s=sesionDe(PG,x.sesion);return x.nombre||s.nombre};
+  const pasos=PG.pasos.map(x=>{const e=est[x.id],s=sesionDe(PG,x.sesion);
+    const det=[x.minutos?x.minutos+' min':fmt(durBase(s)),x.condicion?`≥ ${x.condicion.cumplimiento} % de cumplimiento`:null,e.veces>1?`${e.ok}/${e.veces} veces`:null].filter(Boolean).join(' · ');
+    const falta=e.libre?'':'Requiere: '+[...(x.requiere||[]).filter(i=>!est[i].hecho).map(i=>nom(PG.pasos.find(p=>p.id===i))),...((x.alguno||[]).length&&!(x.alguno||[]).some(i=>est[i].hecho)?['uno de '+x.alguno.map(i=>nom(PG.pasos.find(p=>p.id===i))).join(' / ')]:[])].join(', ');
+    return`<button class="paso ${e.hecho?'hecho':''} ${e.libre?'':'bloq'} ${PASO===x.id?'act':''}" data-p="${esc(x.id)}" ${e.libre?'':'aria-disabled="true"'}>${esc(nom(x))}<small>${esc(det)}${falta?'<br>'+esc(falta):''}</small></button>`}).join('');
+  $('plan').innerHTML=`<div class="ph"><div><b>${esc(PG.nombre)}</b> <span>${n} de ${PG.pasos.length} pasos completados${n===PG.pasos.length?' · ¡programa terminado!':''}</span></div><button id="bReset">Reiniciar progreso</button></div>${PG.descripcion?`<div style="color:var(--mute);font-size:14px;margin-bottom:10px">${esc(PG.descripcion)}</div>`:''}<div id="pasos">${pasos}</div>${msg?`<div id="planRes">${msg}</div>`:''}`;
+  $('plan').style.display='block';
+  $('pasos').onclick=e=>{const b=e.target.closest('.paso');if(!b||b.classList.contains('bloq')||running)return;elegirPaso(b.dataset.p)};
+  $('bReset').onclick=()=>{if(running)return;if(confirmar())(store.set('spin10.prog.'+PG.id,{}),pintarPlan())};
+}
+let confirmarArmado=0; // dos toques en 4 s para reiniciar (sin diálogos del navegador)
+function confirmar(){const now=Date.now();if(now-confirmarArmado<4000){confirmarArmado=0;return true}confirmarArmado=now;$('bReset').textContent='Toca otra vez para borrar';setTimeout(()=>{const b=$('bReset');if(b)b.textContent='Reiniciar progreso'},4000);return false}
+function elegirPaso(id){
+  const x=PG.pasos.find(p=>p.id===id);PASO=id;store.set('spin10.paso.'+PG.id,id);
+  elegirSesion(sesionDe(PG,x.sesion),x.minutos||null);pintarPlan();
+}
+function elegirPlan(i){
+  PG=PLANES[i];store.set('spin10.plan',PG.id);$('pSel').style.display='none';
+  const est=estadoPlan(PG),prev=store.get('spin10.paso.'+PG.id,null);
+  const x=PG.pasos.find(p=>p.id===prev&&est[p.id].libre)||PG.pasos.find(p=>est[p.id].libre&&!est[p.id].hecho)||PG.pasos.find(p=>est[p.id].libre)||PG.pasos[0];
+  elegirPaso(x.id);
+}
+$('gSel').onchange=e=>{
+  if(running){e.target.value=PG?String(PLANES.indexOf(PG)):'';return}
+  if(e.target.value===''){PG=null;PASO=null;store.set('spin10.plan','');$('pSel').style.display='';pintarPlan();elegir(+$('pSel').value)}
+  else elegirPlan(+e.target.value);
+};
+function registrarPaso(c){ // al terminar una sesión dentro de un programa
+  if(!PG||!PASO)return'';
+  const x=PG.pasos.find(p=>p.id===PASO),antes=estadoPlan(PG)[PASO].hecho;
+  const pr=progreso(PG);(pr[PASO]=pr[PASO]||[]).push({d:Date.now(),c});store.set('spin10.prog.'+PG.id,pr);
+  const est=estadoPlan(PG),e=est[PASO],min=x.condicion?.cumplimiento;
+  const nuevos=PG.pasos.filter(p=>p.id!==PASO&&est[p.id].libre&&!est[p.id].hecho&&[...(p.requiere||[]),...(p.alguno||[])].includes(PASO));
+  let m=min!=null&&c<min?`Este intento (${c} %) no llegó al ${min} % que pide el paso.`:e.hecho?(antes?'Paso repetido.':'¡Paso completado!'):`Llevas ${e.ok} de ${e.veces}.`;
+  if(!antes&&e.hecho&&nuevos.length)m+=' Se desbloqueó: '+nuevos.map(p=>p.nombre||sesionDe(PG,p.sesion).nombre).join(', ')+'.';
+  pintarPlan(esc(m));return m;
+}
 $('pFile').onchange=async e=>{
   const f=e.target.files[0];if(!f)return;
   try{
-    let j=JSON.parse(await f.text());const arr=j.sesiones||j.programas||(Array.isArray(j)?j:[j]);
-    const errs=arr.flatMap((p,i)=>validar(p).map(x=>`Sesión ${i+1}: ${x}`));
+    const j=JSON.parse(await f.text());
+    const todo=[...(j.sesiones||[]),...(j.programas||(Array.isArray(j)?j:(j.sesiones?[]:[j])))];
+    const ses=todo.filter(p=>p&&!p.pasos),plan=todo.filter(p=>p&&p.pasos);
+    if(!ses.length&&!plan.length){warn('El archivo no trae sesiones ni programas.');return}
+    const errs=ses.flatMap((p,i)=>validar(p).map(x=>`Sesión ${p.nombre||i+1}: ${x}`));
     if(errs.length){warn('No se pudo cargar: '+errs.slice(0,4).join(' · '));return}
-    const cust=store.get('spin10.custom',[]).filter(c=>!arr.some(p=>p.id===c.id));
-    arr.forEach(p=>{p.id=p.id||('p'+Date.now());cust.push(p)});
-    store.set('spin10.custom',cust);store.set('spin10.last',arr[0].id);
+    ses.forEach(p=>{p.id=p.id||('s'+Date.now()+Math.random().toString(36).slice(2,6))});
+    const prevProgs=PROGS;PROGS=[...PROGS.filter(x=>!ses.some(p=>p.id===x.id)),...ses];
+    const errP=plan.flatMap(g=>validarPlan(g).map(x=>`Programa ${g.nombre||g.id||'?'}: ${x}`));PROGS=prevProgs;
+    if(errP.length){warn('No se pudo cargar: '+errP.slice(0,4).join(' · '));return}
+    if(ses.length){const cust=store.get('spin10.custom',[]).filter(c=>!ses.some(p=>p.id===c.id));store.set('spin10.custom',[...cust,...ses]);store.set('spin10.last',ses[0].id)}
+    if(plan.length){const cp=store.get('spin10.customProg',[]).filter(c=>!plan.some(g=>g.id===c.id));store.set('spin10.customProg',[...cp,...plan]);store.set('spin10.plan',plan[0].id)}
+    else store.set('spin10.plan','');
     $('warn').style.display='none';await cargarProgramas();
   }catch(err){warn('El archivo no es un JSON válido: '+err.message)}
   e.target.value='';
@@ -498,7 +613,7 @@ function terminar(){
   $('sTime').textContent='0:00';$('sName').textContent='Sesión terminada';beep(880,400);say('Sesión terminada. Buen trabajo.');
   const g=global(),hs=stats.filter(s=>s.nhr),avgHr=hs.length?Math.round(hs.reduce((a,s)=>a+s.shr,0)/hs.reduce((a,s)=>a+s.nhr,0)):null,maxHr=Math.max(0,...stats.map(s=>s.mhr))||null;
   const vueltas=Math.round(stats.reduce((a,s)=>a+(s.base==null?0:(s.fin??revs)-s.base),0)),lost=stats.reduce((a,s)=>a+s.lost,0);
-  $('sumWhen').textContent=`${P.nombre} · `+new Date().toLocaleString('es-EC',{dateStyle:'full',timeStyle:'short'})+' · '+fmt(el)+' pedaleados';
+  $('sumWhen').textContent=(PG?PG.nombre+' › ':'')+`${P.nombre} · `+new Date().toLocaleString('es-EC',{dateStyle:'full',timeStyle:'short'})+' · '+fmt(el)+' pedaleados';
   $('kpis').innerHTML=[['Cumplimiento',g.c==null?'--':Math.round(g.c*100)+' %'],['Sesgo (rpm)',g.bias==null?'--':(Math.round(g.bias)>0?'+':'')+Math.round(g.bias)],['Vueltas totales',vueltas],['Pulso prom. / máx.',avgHr?avgHr+' / '+maxHr:'--'],['Sin señal',lost+' s']]
     .map(k=>`<div class="card"><span class="lab">${k[0]}</span><b>${k[1]}</b></div>`).join('');
   $('sumRows').innerHTML=W.map((t,i)=>{const s=stats[i],c=cumpl(i);let res='--',ses='--';
@@ -511,6 +626,7 @@ function terminar(){
   if(!demo&&g.c!=null){h.unshift({d:Date.now(),prog:P.id,min:MIN,c:Math.round(g.c*100),bias:g.bias==null?null:Math.round(g.bias),avgHr,maxHr,vueltas,
     tramos:W.map((t,i)=>{const s=stats[i];return{n:t.nombre,tipo:t.objetivo.tipo,rpm:s.n?Math.round(s.sr/s.n):null,v:s.base==null?null:Math.round((s.fin??revs)-s.base),hr:s.nhr?Math.round(s.shr/s.nhr):null}})});
     store.set('spin10',h.slice(0,60))}
+  if(g.c!=null&&(!demo||VEL>1))registrarPaso(Math.round(g.c*100)); // en demo solo cuenta en modo de prueba (#rapido)
   $('hist').innerHTML=h.length?'<b style="color:var(--ink)">Sesiones anteriores</b><br>'+h.slice(0,8).map(x=>`${new Date(x.d).toLocaleDateString('es-EC',{day:'numeric',month:'short'})}: ${x.c??x.zone} % cumplimiento${x.bias!=null?', sesgo '+(x.bias>0?'+':'')+x.bias+' rpm':''}${x.avgHr?', pulso '+x.avgHr:''}`).join('<br>'):'';
   $('sum').scrollIntoView({behavior:'smooth'});
 }

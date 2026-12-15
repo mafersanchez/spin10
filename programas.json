@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "programas": [
+    {
+      "id": "semana-base",
+      "nombre": "Semana base",
+      "descripcion": "Programa de ejemplo: base calibrada, intervalos y un reto final. La prueba de pulso es libre y se puede hacer en cualquier momento.",
+      "sesiones": [
+        {
+          "id": "reto-fuerza",
+          "nombre": "Reto de fuerza",
+          "descripcion": "Sesión propia del programa: tres bloques de fuerza sentada y una escalada final.",
+          "tramos": [
+            { "nombre": "Calentamiento", "duracion": 120, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 80 } },
+            { "repetir": 3, "tramos": [
+              { "nombre": "Fuerza",   "duracion": 60, "nivel": 4, "postura": "sentada", "objetivo": { "tipo": "vueltas", "ritmo": 59 } },
+              { "nombre": "Recupera", "duracion": 60, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 78 } }
+            ] },
+            { "nombre": "Escalada final",    "duracion": 60,  "nivel": 4, "postura": "de pie",  "objetivo": { "tipo": "vueltas", "ritmo": 56 } },
+            { "nombre": "Vuelta a la calma", "duracion": 120, "nivel": 1, "postura": "sentada", "objetivo": { "tipo": "rpm", "centro": 75 } }
+          ]
+        }
+      ],
+      "pasos": [
+        { "id": "base",     "nombre": "Día 1 · Base",            "sesion": "spin10-calibrado" },
+        { "id": "pulso",    "nombre": "Comparar pulsómetros",    "sesion": "prueba-pulso" },
+        { "id": "ataques",  "nombre": "Intervalos de ataque",    "sesion": "ataques-4x",       "requiere": ["base"], "condicion": { "cumplimiento": 70 } },
+        { "id": "base-20",  "nombre": "Base larga",              "sesion": "spin10-calibrado", "requiere": ["ataques"], "minutos": 20, "veces": 2 },
+        { "id": "reto",     "nombre": "Reto final",              "sesion": "reto-fuerza",      "requiere": ["base-20"] }
+      ]
+    }
+  ]
+}
