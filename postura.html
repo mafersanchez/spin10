@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0b1020">
+<title>Spin 10 · Prueba de postura</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;900&family=Red+Hat+Text:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b1020;--panel:#141a2e;--line:#232b45;--ink:#eef1fa;--mute:#8d96b3;--l1:#4fc1c6;--l2:#f7e463;--l3:#f39c32;--l4:#e8452c;--ok:#5ad68a;--disp:"Red Hat Display",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Red Hat Text",system-ui,sans-serif;-webkit-tap-highlight-color:transparent}
+h1,h2,.big{font-family:var(--disp);margin:0}
+button,select{font:600 16px "Red Hat Text",system-ui,sans-serif;min-height:48px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:disabled{opacity:.4;cursor:default}
+button.on{border-color:var(--ok);color:var(--ok)}
+button.go{background:var(--ink);color:var(--bg);border:0}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid var(--line)}
+header h1{font-size:22px;font-weight:900}
+header a{color:var(--mute);font-size:14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 20px;border-bottom:1px solid var(--line)}
+main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:16px 20px}
+@media (max-width:820px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:16px}
+#stage{position:relative;aspect-ratio:4/3;background:#000;border-radius:16px;overflow:hidden}
+#stage video,#stage canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#stage.mirror video,#stage.mirror canvas{transform:scaleX(-1)}
+#vacio{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);text-align:center;padding:20px}
+.lab{color:var(--mute);font-size:14px}
+.estado{display:flex;gap:12px;flex-wrap:wrap}
+.estado>div{flex:1 1 140px;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 14px}
+.estado .big{font-size:30px;font-weight:900;line-height:1.1}
+.sentada{color:var(--l1)}.depie{color:var(--l3)}.nada{color:var(--mute)}
+#tramo{margin-top:14px;padding:14px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+#tramo .big{font-size:36px}
+#medidor{position:relative;height:22px;margin-top:12px;border-radius:11px;background:var(--bg);border:1px solid var(--line);overflow:hidden}
+#medidor i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink)}
+#medidor b{position:absolute;top:0;bottom:0;width:2px;background:var(--l2)}
+#medidor span{position:absolute;top:2px;font-size:12px;color:var(--mute)}
+#res table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+#res td,#res th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
+#res th{color:var(--mute);font-weight:600}
+#warn{display:none;margin:12px 20px 0;padding:12px 14px;border-radius:12px;border:1px solid var(--l4);color:#ffd6cf}
+ol{padding-left:20px;margin:8px 0;color:var(--mute);font-size:14px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Prueba de postura</h1>
+  <a href="./">← Volver a Spin 10</a>
+</header>
+<div class="bar">
+  <button id="bCam" class="go">Encender cámara</button>
+  <select id="selCam" aria-label="Cámara"><option value="user">Cámara frontal</option><option value="environment">Cámara trasera</option></select>
+  <button id="bCad">Cadencia</button>
+  <button id="bHr">Pulso</button>
+</div>
+<div id="warn"></div>
+<main>
+  <section>
+    <div id="stage" class="mirror">
+      <video id="vid" playsinline muted></video>
+      <canvas id="cv"></canvas>
+      <div id="vacio">Pon la tablet donde quedará durante la sesión, enciende la cámara y comprueba que se vean cabeza, hombros y, si se puede, caderas.<br>No se graba video: solo se guardan números.</div>
+    </div>
+    <div id="medidor" title="Altura medida frente al umbral"><span style="left:6px">sentada</span><span style="right:6px">de pie</span><b id="umb" style="display:none"></b><i id="aguja" style="left:0;display:none"></i></div>
+    <p class="lab" id="info">Modelo: sin cargar</p>
+  </section>
+  <section>
+    <div class="card">
+      <div class="estado">
+        <div><div class="lab">Detectada</div><div class="big nada" id="det">—</div><div class="lab" id="conf">&nbsp;</div></div>
+        <div><div class="lab">Cadencia</div><div class="big" id="rpm">—</div><div class="lab">rpm</div></div>
+        <div><div class="lab">Pulso</div><div class="big" id="hr">—</div><div class="lab">lpm</div></div>
+      </div>
+      <div id="tramo">
+        <div class="lab" id="tLab">Prueba guiada (≈5 min)</div>
+        <div class="big" id="tNom">Lista para empezar</div>
+        <div class="lab" id="tSig">Primero calibra 20 s sentada y 20 s de pie; luego alterna posturas mientras pedaleas normal.</div>
+      </div>
+      <div class="bar" style="padding:12px 0 0;border:0">
+        <button id="bGo" class="go" disabled>Empezar prueba guiada</button>
+        <button id="bLibre" disabled>Modo libre</button>
+        <button id="bStop" disabled>Terminar</button>
+      </div>
+      <ol>
+        <li>Pedalea normal en cada tramo; cambia de postura cuando la voz lo pida.</li>
+        <li>Al terminar, descarga o comparte el archivo y súbelo al proyecto.</li>
+      </ol>
+    </div>
+    <div class="card" id="res" style="margin-top:16px;display:none">
+      <h2 style="font-size:20px">Resultado</h2>
+      <p class="lab" id="resumen"></p>
+      <table><thead><tr><th>Tramo</th><th>Pedida</th><th>Acierto</th><th>Reacción</th><th>rpm</th><th>lpm</th></tr></thead><tbody id="tb"></tbody></table>
+      <div class="bar" style="padding:12px 0 0;border:0">
+        <button id="bShare" class="go">Compartir archivo</button>
+        <button id="bJson">Descargar JSON</button>
+        <button id="bCsv">Descargar CSV</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script type="module">
+const $=id=>document.getElementById(id);
+const MP_VER='1.4.0';
+const MP_URL=`https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MP_VER}`;
+const MODEL='https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_lite/float16/1/pose_landmarker_lite.task';
+const warn=m=>{$('warn').textContent=m;$('warn').style.display='block'};
+
+/* ---------- Protocolo guiado: lo que se pide en cada tramo (segundos) ---------- */
+const CAL=[{nombre:'Calibración sentada',pedida:'sentada',dur:20,cal:'sentada'},{nombre:'Calibración de pie',pedida:'de pie',dur:20,cal:'de pie'}];
+const PRUEBA=[
+  {nombre:'Sentada',pedida:'sentada',dur:40},{nombre:'De pie',pedida:'de pie',dur:30},
+  {nombre:'Sentada',pedida:'sentada',dur:30},{nombre:'De pie corto',pedida:'de pie',dur:15},
+  {nombre:'Sentada',pedida:'sentada',dur:30},{nombre:'De pie',pedida:'de pie',dur:40},
+  {nombre:'Sentada',pedida:'sentada',dur:20},{nombre:'De pie corto',pedida:'de pie',dur:15},
+  {nombre:'Sentada final',pedida:'sentada',dur:30}];
+const RAPIDO=location.hash.includes('rapido')?0.25:1; // #rapido acorta los tramos para probar
+const GRACIA=3; // s al inicio de cada tramo que no cuentan para el acierto (tiempo de cambiar)
+
+/* ---------- Señales por cuadro ---------- */
+// MediaPipe Pose: 0 nariz, 11/12 hombros, 23/24 caderas, 25/26 rodillas. y: 0 arriba, 1 abajo.
+const FEAT=['hombros','nariz','caderas','anchoHombros'];
+function rasgos(L){
+  const v=i=>L[i].visibility??1,mid=(a,b)=>({x:(L[a].x+L[b].x)/2,y:(L[a].y+L[b].y)/2,v:Math.min(v(a),v(b))});
+  const sh=mid(11,12),hp=mid(23,24);
+  return {
+    hombros:sh.v>.5?1-sh.y:null,         // altura de hombros (más alto = más arriba)
+    nariz:v(0)>.5?1-L[0].y:null,
+    caderas:hp.v>.5?1-hp.y:null,
+    anchoHombros:sh.v>.5?Math.hypot(L[11].x-L[12].x,L[11].y-L[12].y):null, // cambia si se acerca a la cámara
+    vis:+((v(0)+v(11)+v(12)+v(23)+v(24))/5).toFixed(2)
+  };
+}
+
+/* ---------- Estado ---------- */
+let pose=null,stream=null,corriendo=false,modo=null,t0=0,plan=[],iT=-1,tIni=0,lastVid=-1,fpsN=0,fpsT=0,fps=0;
+let calib=null,muestras=[],ultimaMuestra=0,ventana=[],detect=null,score=null,lastF=null;
+const calBuf={'sentada':[],'de pie':[]};
+
+/* ---------- Cámara + modelo ---------- */
+$('bCam').onclick=async()=>{
+  try{
+    if(stream)stream.getTracks().forEach(t=>t.stop());
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:$('selCam').value,width:{ideal:640},height:{ideal:480}},audio:false});
+    $('vid').srcObject=stream;await $('vid').play();
+    $('stage').classList.toggle('mirror',$('selCam').value==='user');
+    $('vacio').style.display='none';$('bCam').textContent='Cámara encendida';$('bCam').classList.add('on');
+    if(!pose)await cargarModelo();
+    $('bGo').disabled=$('bLibre').disabled=false;
+    requestAnimationFrame(loop);
+  }catch(e){warn('No se pudo abrir la cámara: '+e.message+'. Revisa el permiso de cámara de Chrome para este sitio.')}
+};
+$('selCam').onchange=()=>{if(stream)$('bCam').onclick()};
+async function cargarModelo(){
+  $('info').textContent='Cargando modelo de postura…';
+  const {FilesetResolver,PoseLandmarker}=await import(MP_URL+'/vision_bundle.mjs');
+  const fs=await FilesetResolver.forVisionTasks(MP_URL+'/wasm');
+  const opts=d=>({baseOptions:{modelAssetPath:MODEL,delegate:d},runningMode:'VIDEO',numPoses:1});
+  try{pose=await PoseLandmarker.createFromOptions(fs,opts('GPU'))}catch(e){pose=await PoseLandmarker.createFromOptions(fs,opts('CPU'))}
+  window.DRAW={PoseLandmarker};
+  $('info').textContent='Modelo listo';
+}
+
+function loop(now){
+  if(!stream)return;
+  const v=$('vid');
+  if(pose&&v.readyState>=2&&v.currentTime!==lastVid){
+    lastVid=v.currentTime;
+    const r=pose.detectForVideo(v,now);
+    const L=r.landmarks?.[0];
+    lastF=L?rasgos(L):null;
+    dibujar(L);
+    clasificar(now);
+    fpsN++;if(now-fpsT>1000){fps=fpsN*1000/(now-fpsT);fpsN=0;fpsT=now;$('info').textContent=`Modelo listo · ${fps.toFixed(0)} cuadros/s · ${lastF?'persona detectada (visibilidad '+lastF.vis+')':'no se ve a nadie'}`+(calib?` · señal: ${calib.feat}`:'')}
+  }
+  if(corriendo)paso(now);
+  pintarEstado(now);
+  requestAnimationFrame(loop);
+}
+
+function dibujar(L){
+  const c=$('cv'),v=$('vid');c.width=v.videoWidth||640;c.height=v.videoHeight||480;
+  const g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);if(!L)return;
+  const P=i=>[L[i].x*c.width,L[i].y*c.height];
+  g.lineWidth=4;g.strokeStyle='#4fc1c6';
+  for(const {start,end} of window.DRAW.PoseLandmarker.POSE_CONNECTIONS){if(start<11||(L[start].visibility??1)<.5||(L[end].visibility??1)<.5)continue;g.beginPath();g.moveTo(...P(start));g.lineTo(...P(end));g.stroke()}
+  g.fillStyle='#f7e463';for(const i of [0,11,12,23,24]){if((L[i].visibility??1)<.5)continue;g.beginPath();g.arc(...P(i),7,0,7);g.fill()}
+}
+
+/* ---------- Clasificación: umbral entre las dos calibraciones, con histéresis ---------- */
+const media=a=>a.reduce((s,x)=>s+x,0)/a.length;
+const desv=a=>{const m=media(a);return Math.sqrt(media(a.map(x=>(x-m)**2)))};
+function calibrar(){
+  const S=calBuf['sentada'],D=calBuf['de pie'],out={};let best=null;
+  for(const f of FEAT){
+    const s=S.map(x=>x[f]).filter(x=>x!=null),d=D.map(x=>x[f]).filter(x=>x!=null);
+    if(s.length<10||d.length<10)continue;
+    const ms=media(s),md=media(d),sep=Math.abs(md-ms)/(desv(s)+desv(d)+1e-4); // separación / ruido
+    out[f]={sentada:+ms.toFixed(4),dePie:+md.toFixed(4),sdSentada:+desv(s).toFixed(4),sdDePie:+desv(d).toFixed(4),separacion:+sep.toFixed(2),cobertura:+(Math.min(s.length/S.length,d.length/D.length)).toFixed(2)};
+    if(!best||sep>out[best].separacion)best=f;
+  }
+  if(!best){warn('La calibración no vio bien a la persona. Ajusta la tablet para que se vean cabeza y hombros y vuelve a empezar.');return null}
+  const c=out[best];
+  return {feat:best,sentada:c.sentada,dePie:c.dePie,umbral:+((c.sentada+c.dePie)/2).toFixed(4),separacion:c.separacion,rasgos:out};
+}
+function clasificar(now){
+  if(!calib){detect=null;score=null;return}
+  const x=lastF?.[calib.feat];
+  ventana.push({n:now,x});while(ventana.length&&ventana[0].n<now-500)ventana.shift(); // mediana de 0,5 s
+  const xs=ventana.map(w=>w.x).filter(v=>v!=null).sort((a,b)=>a-b);
+  if(!xs.length){detect=null;score=null;return}
+  const m=xs[xs.length>>1];
+  score=(m-calib.sentada)/(calib.dePie-calib.sentada); // 0 = como sentada, 1 = como de pie
+  if(detect==null)detect=score>=.5?'de pie':'sentada';
+  else if(detect==='sentada'&&score>.6)detect='de pie';
+  else if(detect==='de pie'&&score<.4)detect='sentada';
+}
+
+/* ---------- Sesión de prueba ---------- */
+$('bGo').onclick=()=>iniciar('guiada');
+$('bLibre').onclick=()=>iniciar('libre');
+$('bStop').onclick=()=>terminar();
+function iniciar(m){
+  modo=m;calBuf['sentada']=[];calBuf['de pie']=[];
+  if(m==='guiada'||!calib){calib=null;detect=null}
+  plan=(m==='guiada'?[...CAL,...PRUEBA]:(calib?[]:[...CAL])).map(t=>({...t,dur:Math.round(t.dur*RAPIDO)}));
+  if(m==='libre')plan.push({nombre:'Libre',pedida:null,dur:Infinity});
+  muestras=[];ultimaMuestra=0;corriendo=true;t0=performance.now();iT=-1;
+  $('res').style.display='none';$('bGo').disabled=$('bLibre').disabled=true;$('bStop').disabled=false;
+  keepAwake();siguiente(t0);
+}
+function siguiente(now){
+  if(iT>=0&&plan[iT].cal==='de pie'){calib=calibrar();if(!calib){terminar();return}}
+  iT++;if(iT>=plan.length){terminar();return}
+  tIni=now;const t=plan[iT];
+  beep(t.pedida==='de pie'?660:880);say(t.cal?t.nombre+'. Quédate así y pedalea normal':(t.pedida?(t.pedida==='de pie'?'De pie':'Sentada'):'Modo libre'));
+}
+function paso(now){
+  const t=plan[iT],el=(now-tIni)/1000;
+  if(t.cal&&lastF&&el>Math.min(5,t.dur/3))calBuf[t.cal].push(lastF); // descarta los primeros 5 s
+  if(now-ultimaMuestra>=200){ultimaMuestra=now;
+    const f=lastF||{};
+    muestras.push([+((now-t0)/1000).toFixed(2),iT,t.pedida??'',detect??'',score==null?'':+score.toFixed(3),
+      ...FEAT.map(k=>f[k]==null?'':+f[k].toFixed(4)),f.vis??'',rpmVal??'',hrVal??'']);
+  }
+  if(el>=t.dur)siguiente(now);
+}
+function pintarEstado(now){
+  $('det').textContent=detect??(calib?'sin ver':'—');$('det').className='big '+(detect==='de pie'?'depie':detect==='sentada'?'sentada':'nada');
+  $('conf').textContent=score==null?(calib?'':'calibra primero'):`índice ${score.toFixed(2)} (0 sentada · 1 de pie)`;
+  if(calib&&score!=null){$('aguja').style.display=$('umb').style.display='';$('aguja').style.left=Math.max(0,Math.min(100,(score+.25)/1.5*100))+'%';$('umb').style.left=(.75/1.5*100)+'%'}
+  rpmVal=rpmActual(now);$('rpm').textContent=rpmVal==null?'—':Math.round(rpmVal);
+  hrVal=hrV&&now-hrT<5000?hrV:null;$('hr').textContent=hrVal??'—';
+  if(!corriendo)return;
+  const t=plan[iT],el=(now-tIni)/1000;
+  $('tLab').textContent=t.cal?'Calibración':modo==='libre'?'Modo libre':`Tramo ${iT-1} de ${plan.length-2}`;
+  $('tNom').textContent=t.pedida?(t.pedida==='de pie'?'De pie':'Sentada'):'Libre';$('tNom').className='big '+(t.pedida==='de pie'?'depie':t.pedida?'sentada':'');
+  $('tSig').textContent=t.dur===Infinity?`${Math.floor(el)} s registrados`:`${Math.ceil(t.dur-el)} s · `+(plan[iT+1]?'luego: '+(plan[iT+1].pedida??'libre'):'último tramo');
+}
+
+/* ---------- Resultado y exportación ---------- */
+let datos=null;
+function terminar(){
+  corriendo=false;$('bGo').disabled=$('bLibre').disabled=!pose;$('bStop').disabled=true;wake?.release?.();
+  $('tNom').textContent='Terminado';$('tNom').className='big';$('tSig').textContent='';
+  if(!muestras.length)return;
+  const tramos=plan.slice(0,iT+1).map((t,i)=>{
+    const M=muestras.filter(m=>m[1]===i);if(!M.length)return null;
+    const ini=M[0][0],eval_=M.filter(m=>m[0]-ini>=GRACIA&&m[3]);
+    const ok=eval_.filter(m=>m[3]===m[2]).length;
+    const prim=M.find(m=>m[3]===t.pedida),rpm=M.map(m=>m[10]).filter(x=>x!==''),hr=M.map(m=>m[11]).filter(x=>x!=='');
+    return {tramo:i,nombre:t.nombre,pedida:t.pedida,calibracion:!!t.cal,segundos:+(M.at(-1)[0]-ini+.2).toFixed(1),
+      acierto:t.pedida&&eval_.length?+(ok/eval_.length).toFixed(3):null,
+      sinDeteccion:+(M.filter(m=>!m[3]).length/M.length).toFixed(3),
+      reaccionSeg:t.pedida&&prim?+(prim[0]-ini).toFixed(1):null,
+      deteccionMayoritaria:moda(M.map(m=>m[3]).filter(Boolean)),
+      rpmMedia:rpm.length?Math.round(media(rpm)):null,lpmMedia:hr.length?Math.round(media(hr)):null};
+  }).filter(Boolean);
+  const ev=tramos.filter(t=>!t.calibracion&&t.acierto!=null);
+  const aciertoGlobal=ev.length?+(media(ev.map(t=>t.acierto))).toFixed(3):null;
+  datos={formato:'spin10-postura-v1',fecha:new Date().toISOString(),modo,
+    dispositivo:{navegador:navigator.userAgent,camara:$('selCam').value,resolucion:`${$('vid').videoWidth}x${$('vid').videoHeight}`,cuadrosPorSeg:+fps.toFixed(1),modelo:'pose_landmarker_lite',mediapipe:MP_VER},
+    calibracion:calib,reglas:{graciaSeg:GRACIA,medianaMs:500,histeresis:[.4,.6],muestreoMs:200},
+    resumen:{aciertoGlobal,tramosEvaluados:ev.length,duracionSeg:muestras.at(-1)[0]},
+    tramos,
+    columnas:['t','tramo','pedida','detectada','indice',...FEAT,'visibilidad','rpm','lpm'],
+    muestras};
+  $('res').style.display='';
+  $('resumen').textContent=(aciertoGlobal!=null?`Acierto promedio ${Math.round(aciertoGlobal*100)} % en ${ev.length} tramos. `:'')+(calib?`Señal elegida: ${calib.feat} (separación ${calib.separacion}).`:'');
+  $('tb').innerHTML=tramos.map(t=>`<tr><td>${t.nombre}</td><td>${t.pedida??'—'}</td><td>${t.acierto==null?(t.calibracion?'calibra':'—'):Math.round(t.acierto*100)+' %'}</td><td>${t.reaccionSeg==null?'—':t.reaccionSeg+' s'}</td><td>${t.rpmMedia??'—'}</td><td>${t.lpmMedia??'—'}</td></tr>`).join('');
+  say(aciertoGlobal!=null?`Prueba terminada. Acierto ${Math.round(aciertoGlobal*100)} por ciento`:'Prueba terminada');
+}
+const moda=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]??null};
+const nombreArch=ext=>`spin10-postura-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.${ext}`;
+const aJson=()=>new File([JSON.stringify(datos)],nombreArch('json'),{type:'application/json'});
+const aCsv=()=>new File([[datos.columnas.join(','),...datos.muestras.map(m=>m.join(','))].join('\n')],nombreArch('csv'),{type:'text/csv'});
+function bajar(f){const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+$('bJson').onclick=()=>bajar(aJson());
+$('bCsv').onclick=()=>bajar(aCsv());
+$('bShare').onclick=async()=>{const f=aJson();
+  if(navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'Spin 10 · prueba de postura'})}catch(e){}}else bajar(f)};
+
+/* ---------- Sensores BLE (opcionales) ---------- */
+let crank=null,revs=0,evT=0,pk=[],lastPkt=0,rpmVal=null,hrV=null,hrT=0,hrVal=null;
+function onCSC(e){const v=e.target.value,f=v.getUint8(0);let i=1;if(f&1)i+=6;if(!(f&2))return;
+  const r=v.getUint16(i,true),t=v.getUint16(i+2,true),now=performance.now();
+  if(crank){const dr=(r-crank.r+65536)%65536,dt=(t-crank.t+65536)%65536;if(dr<1500){revs+=dr;evT+=dt}}
+  crank={r,t};lastPkt=now;pk.push({n:now,r:revs,e:evT});while(pk.length&&pk[0].n<now-6000)pk.shift()}
+function rpmActual(now){if(!pk.length||now-lastPkt>4000)return null;const p=pk.at(-1);let q=null;
+  for(const x of pk){if(x.n>=now-4500&&x.r<p.r){q=x;break}}
+  if(!q)return p.n-pk[0].n>2500?0:null;const de=(p.e-q.e)/1024;if(de<=0)return null;const x=(p.r-q.r)/de*60;return x>200?null:x}
+const onHR=e=>{const v=e.target.value,f=v.getUint8(0);hrV=f&1?v.getUint16(1,true):v.getUint8(1);hrT=performance.now()};
+async function conectar(svc,chr,handler,btn,label){
+  if(!navigator.bluetooth){warn('Este navegador no tiene Web Bluetooth; la prueba de postura funciona igual sin sensores.');return}
+  try{const dev=await navigator.bluetooth.requestDevice({filters:[{services:[svc]}]});btn.textContent='Conectando…';
+    const go=async()=>{const s=await dev.gatt.connect();const c=await (await s.getPrimaryService(svc)).getCharacteristic(chr);c.addEventListener('characteristicvaluechanged',handler);await c.startNotifications();btn.textContent=label+' ✓';btn.classList.add('on')};
+    dev.addEventListener('gattserverdisconnected',()=>{btn.textContent=label+': reconectando…';btn.classList.remove('on');setTimeout(()=>go().catch(()=>{btn.textContent=label}),1500)});
+    await go();
+  }catch(err){btn.textContent=label;if(err.name!=='NotFoundError')warn('No se pudo conectar ('+err.message+'). Revisa que el sensor no esté tomado por otra app.')}
+}
+$('bCad').onclick=()=>conectar('cycling_speed_and_cadence','csc_measurement',onCSC,$('bCad'),'Cadencia');
+$('bHr').onclick=()=>conectar('heart_rate','heart_rate_measurement',onHR,$('bHr'),'Pulso');
+
+/* ---------- Voz, pitido, pantalla encendida ---------- */
+let ac=null,wake=null;
+function beep(f=880,ms=140){try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+ms/1000)}catch(e){}}
+function say(t){try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=1.05;speechSynthesis.speak(u)}catch(e){}}
+async function keepAwake(){try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+if(!navigator.mediaDevices?.getUserMedia)warn('Este navegador no permite usar la cámara aquí. Abre la página en Chrome desde la dirección https de Vercel.');
+</script>
+</body>
+</html>
