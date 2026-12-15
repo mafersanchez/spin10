@@ -203,17 +203,21 @@ function calibrar(){
     if(!best||sep>out[best].separacion)best=f;
   }
   if(!best){warn('La calibración no vio bien a la persona. Ajusta la tablet para que se vean cabeza y hombros y vuelve a empezar.');return null}
-  const c=out[best];
-  return {feat:best,sentada:c.sentada,dePie:c.dePie,umbral:+((c.sentada+c.dePie)/2).toFixed(4),separacion:c.separacion,rasgos:out};
+  // Prueba del 15-dic: el ancho de hombros cambia si la persona se aleja del volante, así que
+  // se clasifica por ALTURA (nariz y hombros) y el ancho queda solo como respaldo.
+  let usadas=['nariz','hombros'].filter(f=>out[f]&&out[f].separacion>=1.5);
+  if(!usadas.length)usadas=[best];
+  return {feat:usadas.join('+'),usadas,separacion:Math.max(...usadas.map(f=>out[f].separacion)),rasgos:out};
 }
 function clasificar(now){
   if(!calib){detect=null;score=null;return}
-  const x=lastF?.[calib.feat];
+  const sc=calib.usadas.map(f=>{const x=lastF?.[f],c=calib.rasgos[f];return x==null?null:(x-c.sentada)/(c.dePie-c.sentada)}).filter(v=>v!=null);
+  const x=sc.length?media(sc):null; // índice ya normalizado: 0 sentada, 1 de pie
   ventana.push({n:now,x});while(ventana.length&&ventana[0].n<now-500)ventana.shift(); // mediana de 0,5 s
   const xs=ventana.map(w=>w.x).filter(v=>v!=null).sort((a,b)=>a-b);
   if(!xs.length){detect=null;score=null;return}
   const m=xs[xs.length>>1];
-  score=(m-calib.sentada)/(calib.dePie-calib.sentada); // 0 = como sentada, 1 = como de pie
+  score=m; // 0 = como sentada, 1 = como de pie
   if(detect==null)detect=score>=.5?'de pie':'sentada';
   else if(detect==='sentada'&&score>.6)detect='de pie';
   else if(detect==='de pie'&&score<.4)detect='sentada';
