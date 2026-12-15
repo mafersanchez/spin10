@@ -217,25 +217,42 @@ function validar(p){
   return e;
 }
 /* Convierte la sesión en una lista plana de tramos: desarma los bloques,
-   aplica la escala de duración (factor) y calcula el total de vueltas. */
-function expandir(p,factor=1){
-  const out=[];
-  const walk=(items,suf)=>items.forEach(t=>{
-    if(t.repetir!=null){for(let r=1;r<=t.repetir;r++)walk(t.tramos,t.repetir>1?`${suf} ${r}/${t.repetir}`:suf);return}
-    const dur=factor===1?t.duracion:Math.max(10,Math.round(t.duracion*factor/5)*5);
-    const o={...t.objetivo};
-    if(o.tipo==='vueltas')o.total=o.ritmo>0?Math.round(o.ritmo*dur/60):Math.max(1,Math.round(o.total*dur/t.duracion));
-    out.push({...t,nombre:(t.nombre||'Tramo')+suf,duracion:dur,objetivo:o});
-  });
-  walk(p.tramos,'');
-  if(factor!==1&&out.length){ // el redondeo a 5 s puede dejar unos segundos de diferencia: se ajustan en el tramo más largo
-    const meta=Math.round(p.tramos&&durOrig(p)*factor),dif=meta-out.reduce((a,t)=>a+t.duracion,0);
-    const L=out.reduce((m,t)=>t.duracion>m.duracion?t:m);
-    if(dif&&L.duracion+dif>=10){const d0=L.duracion;L.duracion+=dif;if(L.objetivo.tipo==='vueltas')L.objetivo.total=L.objetivo.ritmo>0?Math.round(L.objetivo.ritmo*L.duracion/60):Math.max(1,Math.round(L.objetivo.total*L.duracion/d0))}
+   ajusta la duración a "meta" (segundos) y calcula el total de vueltas.
+   Para cambiar la duración, primero se suman o quitan repeticiones de los bloques
+   (los tramos dentro de un bloque no se estiran) y el resto se reparte en los tramos
+   sueltos (calentamiento, vuelta a la calma…). Sin bloques, todo se escala en proporción. */
+const durOrig=p=>{const f=it=>it.reduce((a,t)=>a+(t.repetir!=null?t.repetir*f(t.tramos):t.duracion),0);return f(p.tramos)};
+const vueltasDe=(o,dur,dur0)=>o.ritmo>0?Math.round(o.ritmo*dur/60):Math.max(1,Math.round(o.total*dur/dur0));
+function expandir(p,meta=null){
+  const top=p.tramos,reps=top.map(t=>t.repetir??null),dur=top.map(t=>t.repetir!=null?null:t.duracion);
+  const ciclo=top.map(t=>t.repetir!=null?durOrig({tramos:t.tramos}):0),bl=top.map((t,i)=>i).filter(i=>reps[i]!=null);
+  const O=durOrig(p);
+  if(meta&&Math.abs(meta-O)>=5){
+    let total=O;
+    if(bl.length){
+      for(let cambio=true;cambio;){cambio=false;
+        for(const i of bl){const c=ciclo[i];
+          if(meta>total&&total+c<=meta+c/2){reps[i]++;total+=c;cambio=true}
+          else if(meta<total&&reps[i]>1&&total-c>=meta-c/2){reps[i]--;total-=c;cambio=true}}}
+    }
+    const sueltos=top.map((t,i)=>i).filter(i=>reps[i]==null),libre=sueltos.reduce((a,i)=>a+dur[i],0),resto=meta-total;
+    if(libre>0&&resto){
+      const f=Math.max(0,(libre+resto)/libre);
+      sueltos.forEach(i=>dur[i]=Math.max(10,Math.round(top[i].duracion*f/5)*5));
+      const dif=meta-total-sueltos.reduce((a,i)=>a-top[i].duracion+dur[i],0);
+      const L=sueltos.reduce((m,i)=>dur[i]>dur[m]?i:m,sueltos[0]);
+      if(dif&&dur[L]+dif>=10)dur[L]+=dif;
+    }
   }
+  const out=[];
+  const push=(t,d,suf)=>{const o={...t.objetivo};if(o.tipo==='vueltas')o.total=vueltasDe(o,d,t.duracion);out.push({...t,nombre:(t.nombre||'Tramo')+suf,duracion:d,objetivo:o})};
+  const walk=(items,suf,rTop)=>items.forEach((t,i)=>{
+    if(t.repetir!=null){const n=rTop?rTop[i]:t.repetir;for(let r=1;r<=n;r++)walk(t.tramos,n>1?`${suf} ${r}/${n}`:suf);return}
+    push(t,rTop&&dur[i]!=null?dur[i]:t.duracion,suf);
+  });
+  walk(top,'',reps.map((r,i)=>r));
   return out;
 }
-const durOrig=p=>{const f=it=>it.reduce((a,t)=>a+(t.repetir!=null?t.repetir*f(t.tramos):t.duracion),0);return f(p.tramos)};
 const durBase=durOrig;
 
 const $=id=>document.getElementById(id);
@@ -277,7 +294,7 @@ function elegir(i){
 }
 function armar(){
   const base=durBase(P);
-  W=expandir(P,MIN?MIN*60/base:1);
+  W=expandir(P,MIN?MIN*60:null);
   starts=[];TOT=0;W.forEach(t=>{starts.push(TOT);TOT+=t.duracion});
   dibujarLinea();reset();
 }
