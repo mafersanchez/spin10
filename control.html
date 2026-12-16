@@ -182,19 +182,21 @@ const SESION={id:'control-15',nombre:'Prueba de control · 16 min',tramos:[
     ?{id:'B'+(i+1),bloque:'B',nombre:'Sentada',dur:30,nivel:3,postura:'sentada',obj:B_SENT,control:null,ins:'Sentada, nivel 3.'}
     :{id:'B'+(i+1),bloque:'B',nombre:'De pie',dur:30,nivel:3,postura:'de pie',obj:B_PIE,control:null,ins:'De pie, nivel 3.'}),
   {id:'T2',bloque:'T',nombre:'Transición',dur:30,nivel:2,postura:'sentada',obj:null,control:null,
-   ins:'Siéntate, baja a nivel 2 y toma el control.'},
-  {id:'C',bloque:'C',nombre:'Juego: Pasillo',dur:300,nivel:2,postura:'sentada',obj:{tipo:'rpm',centro:80,banda:6},control:'juego',
-   ins:'Pasa por los huecos con la palanca y pulsa el botón que se ilumina. En la banda de rpm los puntos valen doble.'},
+   ins:'Siéntate, baja a nivel 1 y toma el control. Repetimos la prueba del inicio.'},
+  {id:'C1',bloque:'C',nombre:'Solo palanca (con fatiga)',dur:150,nivel:1,postura:'sentada',obj:{tipo:'rpm',centro:78,banda:6},control:'seguimiento',
+   ins:'Lo mismo que al inicio: sigue el círculo con la palanca izquierda.'},
+  {id:'C2',bloque:'C',nombre:'Palanca + botones (con fatiga)',dur:150,nivel:1,postura:'sentada',obj:{tipo:'rpm',centro:78,banda:6},control:'seguimiento+botones',
+   ins:'Sigue el círculo y pulsa el botón que se ilumina.'},
 ]};
 let acc=0;for(const t of SESION.tramos){t.ini=acc;acc+=t.dur;t.fin=acc;if(t.obj&&t.obj.tipo==='vueltas')t.total=Math.round(t.obj.ritmo*t.dur/60)}
 const TOTAL=acc, GRACIA=8; // s sin puntuar rpm al inicio de cada tramo
 const COL={A:'var(--l1)',T:'#39415e',B:'var(--l3)',C:'var(--h2)'};
-const BLOQUES={A:'Control a baja intensidad',B:'Intensidad de pie / sentada (sin control)',C:'Juego con control',T:'Transición'};
+const BLOQUES={A:'Control a baja intensidad',B:'Intensidad de pie / sentada (sin control)',C:'Control con fatiga (igual que A)',T:'Transición'};
 
 const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
 const objTxt=t=>!t.obj?'—':t.obj.tipo==='rpm'?`${t.obj.centro-t.obj.banda}–${t.obj.centro+t.obj.banda} rpm`:`${t.total} vueltas`;
 function pintarPlanSetup(){
-  $('planResumen').textContent=`${fmt(TOTAL)} min en total: 5 min de control a baja intensidad, 30 s de transición, 5 min alternando sentada y de pie sin control, 30 s de transición y 5 min de juego con control.`;
+  $('planResumen').textContent=`${fmt(TOTAL)} min en total: 5 min de control a baja intensidad, 30 s de transición, 5 min alternando sentada y de pie sin control, 30 s de transición y la misma prueba de control del inicio, ya con fatiga, para comparar.`;
   $('plan').innerHTML=SESION.tramos.map(t=>`<li><span class="lab">${fmt(t.ini)}</span><span><b>${t.nombre}</b> · ${t.dur} s · N${t.nivel} ${t.postura} · ${objTxt(t)}</span><span class="tag" style="color:${COL[t.bloque]}">${t.control||(t.bloque==='T'?'pausa':'sin control')}</span></li>`).join('');
   const u=localStorage.getItem('spin10.control.ultimo');
   if(u)try{const j=JSON.parse(u);$('ultimo').innerHTML=`Última prueba: ${new Date(j.meta.fecha).toLocaleString('es')} · <button id="bUlt">Ver resultados</button>`;$('bUlt').onclick=()=>{RES=j;mostrarFin()}}catch(e){}
@@ -351,13 +353,14 @@ document.addEventListener('visibilitychange',()=>{if(running&&document.visibilit
 let running=false,paused=false,tS=-5,ti=-1,lastNow=0,lastSample=-1;
 let EV=[],MU=[],ST={},RES=null;
 const rnd=(a,b)=>a+Math.random()*(b-a);
+let semilla=1;const prng=()=>{semilla=(semilla*16807)%2147483647;return (semilla-1)/2147483646};const rndS=(a,b)=>a+prng()*(b-a); // avisos con la misma secuencia antes y después
 function log(tipo,d){if(running)EV.push({t:+tS.toFixed(3),tramo:SESION.tramos[ti]?.id??null,tipo,...d})}
 function acum(k){return ST[k]||(ST[k]={T:0,on:0,err:0,rpmT:0,rpmIn:0,rpmSum:0,rpmN:0,hrSum:0,hrN:0,revs0:null,revs1:null,prompts:0,ok:0,mal:0,omis:0,falsas:0,rt:[],puertas:0,pasa:0,toques:0,otros:0,pasaIn:0,puertasIn:0})}
 
 // ---- tarea de seguimiento ----
 const SEG={phi:0,tx:0,ty:0,cx:0,cy:0,R:0.16};
-const velSeg=t=>t.id==='A2'?0.8:(tS-t.ini<50?0.5:tS-t.ini<100?0.8:1.2);
-const subSeg=t=>t.id==='A2'?'A2':'A1-'+(tS-t.ini<50?'lenta':tS-t.ini<100?'media':'rápida');
+const velSeg=t=>t.control==='seguimiento+botones'?0.8:(tS-t.ini<50?0.5:tS-t.ini<100?0.8:1.2);
+const subSeg=t=>t.control==='seguimiento+botones'?t.id:t.id+'-'+(tS-t.ini<50?'lenta':tS-t.ini<100?'media':'rápida');
 // ---- botones ----
 let PROMPT=null,nextPrompt=0,prevB={},demoPress=null;
 // ---- juego ----
@@ -435,7 +438,7 @@ function loop(now){
 }
 
 function cambiarTramo(i){
-  ti=i;const t=SESION.tramos[i];PROMPT=null;nextPrompt=t.ini+rnd(2,3);
+  ti=i;const t=SESION.tramos[i];PROMPT=null;semilla=12345;nextPrompt=t.ini+rndS(2,3);
   if(t.control==='juego'){G.next=t.ini+2;G.gates=[];G.px=0}
   if(t.control==='seguimiento')SEG.phi=0;
   log('tramo',{nombre:t.nombre});
@@ -445,15 +448,15 @@ function cambiarTramo(i){
 }
 
 function botones(t,presses,accs,ventana,cada){
-  if(PROMPT&&tS-PROMPT.t0>ventana){for(const a of accs){a.prompts++;a.omis++}log('omision',{boton:PROMPT.k});PROMPT=null;nextPrompt=tS+rnd(...cada)}
-  if(!PROMPT&&tS>=nextPrompt&&tS<t.fin-2){PROMPT={k:POS[Math.floor(Math.random()*4)],t0:tS};log('aviso',{boton:PROMPT.k})}
+  if(PROMPT&&tS-PROMPT.t0>ventana){for(const a of accs){a.prompts++;a.omis++}log('omision',{boton:PROMPT.k});PROMPT=null;nextPrompt=tS+rndS(...cada)}
+  if(!PROMPT&&tS>=nextPrompt&&tS<t.fin-2){PROMPT={k:POS[Math.floor(prng()*4)],t0:tS};log('aviso',{boton:PROMPT.k})}
   for(const p of presses){
     if(!PROMPT){for(const a of accs)a.falsas++;log('pulsacion',{boton:p,falsa:true});continue}
     const rt=tS-PROMPT.t0,ok=p===PROMPT.k;
     for(const a of accs){a.prompts++;if(ok){a.ok++;a.rt.push(rt)}else a.mal++}
     log('pulsacion',{boton:p,esperado:PROMPT.k,correcto:ok,rt:+rt.toFixed(3)});
     if(t.control==='juego'&&ok){G.score+=5*(G.x2?2:1);G.flash=0.25}
-    beep(ok?990:220,70);PROMPT=null;nextPrompt=tS+rnd(...cada);
+    beep(ok?990:220,70);PROMPT=null;nextPrompt=tS+rndS(...cada);
   }
 }
 
@@ -559,6 +562,11 @@ const ms=x=>x==null?null:Math.round(x*1000); // tiempo de sesión (con #rapido n
 function resBotones(a){return a&&a.prompts!=null?{avisos:a.prompts,aciertos:a.ok,equivocados:a.mal,omitidos:a.omis,sin_aviso:a.falsas,acierto_pct:pct(a.ok,a.prompts),rt_media_ms:a.rt.length?ms(a.rt.reduce((x,y)=>x+y,0)/a.rt.length):null,rt_mediana_ms:ms(med(a.rt))}:null}
 function resSeg(a){return a&&a.T?{en_circulo_pct:pct(a.on,a.T),error_medio:r1(a.err/a.T*100)/100,segundos:Math.round(a.T)}:null}
 function resRpm(a){return {rpm_media:a?.rpmN?r1(a.rpmSum/a.rpmN):null,en_banda_pct:a?.rpmT?pct(a.rpmIn,a.rpmT):null,pulso_medio:a?.hrN?Math.round(a.hrSum/a.hrN):null}}
+function resControl(X){const g=k=>ST[k],k1=X+'1',k2=X+'2',m=k1+'-media';
+  return {seguimiento_solo_palanca:{lenta:resSeg(g(k1+'-lenta')),media:resSeg(g(m)),rapida:resSeg(g(k1+'-rápida')),total:resSeg(g(k1))},
+    seguimiento_con_botones:resSeg(g(k2)),
+    costo_doble_tarea_pts:(g(m)?.T&&g(k2)?.T)?r1(pct(g(m).on,g(m).T)-pct(g(k2).on,g(k2).T)):null,
+    botones:resBotones(g(k2)),1:resRpm(g(k1)),2:resRpm(g(k2))}}
 function terminar(){
   if(!running)return;
   log('fin',{t_final:+tS.toFixed(1),completa:tS>=TOTAL});
@@ -570,19 +578,17 @@ function terminar(){
     meta:{fecha:new Date().toISOString(),navegador:navigator.userAgent,rapido:RAPIDO,demo,completa:tS>=TOTAL,duracion_s:Math.round(Math.min(tS,TOTAL)),
       control:{id:padId||null,mapping:padMapping||null,ejes:padAxes,botones:padBtns,mapa:MAPA,zona_muerta:ZM,deriva_reposo:REPOSO,desconexiones:desc},
       sensores:{cadencia:cadOn,pulso:HR.name||null,huecos_cadencia:huecosCad},
-      supuestos:['Botones por posición (arriba/derecha/abajo/izquierda), no por letra.','Palanca en control de posición en el bloque A y de velocidad en el juego.','RPM no puntúa los primeros '+GRACIA+' s de cada tramo.','En el juego la velocidad no depende de la cadencia (para comparar); la banda de rpm solo dobla puntos.']},
+      supuestos:['Botones por posición (arriba/derecha/abajo/izquierda), no por letra.','Palanca en control de posición (el punto es la palanca). Misma trayectoria y misma secuencia de avisos en A y C.','RPM no puntúa los primeros '+GRACIA+' s de cada tramo.','A y C a nivel 1 sentada con la misma banda de rpm: lo único que cambia es la fatiga del bloque B.']},
     plan:SESION.tramos.map(({id,bloque,nombre,dur,nivel,postura,obj,control,total})=>({id,bloque,nombre,dur,nivel,postura,obj,control,total})),
     resumen:{
-      A:{seguimiento_solo_palanca:{lenta:resSeg(g('A1-lenta')),media:resSeg(g('A1-media')),rapida:resSeg(g('A1-rápida')),total:resSeg(g('A1'))},
-         seguimiento_con_botones:resSeg(g('A2')),
-         costo_doble_tarea_pts:(g('A1-media')?.T&&g('A2')?.T)?r1(pct(g('A1-media').on,g('A1-media').T)-pct(g('A2').on,g('A2').T)):null,
-         botones:resBotones(g('A2')),A1:resRpm(g('A1')),A2:resRpm(g('A2'))},
+      A:resControl('A'),
       B:{tramos:SESION.tramos.filter(t=>t.bloque==='B').map(t=>{const a=g(t.id);return {id:t.id,postura:t.postura,...resRpm(a),vueltas:a&&a.revs0!=null?Math.round(a.revs1-a.revs0):null,vueltas_objetivo:t.total??null}}),
          sentada_en_banda_pct:(()=>{let i=0,n=0;for(const t of SESION.tramos)if(t.bloque==='B'&&t.obj.tipo==='rpm'&&g(t.id)){i+=g(t.id).rpmIn;n+=g(t.id).rpmT}return pct(i,n)})(),
          toques_de_control:g('B')?.toques??0},
-      C:{huecos:{total:g('C')?.puertas??0,pasados:g('C')?.pasa??0,pct:pct(g('C')?.pasa,g('C')?.puertas),
-           con_rpm_en_banda_pct:pct(g('C')?.pasaIn,g('C')?.puertasIn),con_rpm_fuera_pct:pct((g('C')?.pasa||0)-(g('C')?.pasaIn||0),(g('C')?.puertas||0)-(g('C')?.puertasIn||0))},
-         botones:resBotones(g('C')),puntos:G.score,...resRpm(g('C'))},
+      C:resControl('C'),
+      fatiga_C_menos_A:(()=>{const A=resControl('A'),C=resControl('C'),d=(x,y)=>x==null||y==null?null:r1(y-x),q=A.seguimiento_solo_palanca,w=C.seguimiento_solo_palanca;
+        return {en_circulo_pts:{lenta:d(q.lenta?.en_circulo_pct,w.lenta?.en_circulo_pct),media:d(q.media?.en_circulo_pct,w.media?.en_circulo_pct),rapida:d(q.rapida?.en_circulo_pct,w.rapida?.en_circulo_pct),con_botones:d(A.seguimiento_con_botones?.en_circulo_pct,C.seguimiento_con_botones?.en_circulo_pct)},
+          botones_acierto_pts:d(A.botones?.acierto_pct,C.botones?.acierto_pct),rt_mediana_ms:d(A.botones?.rt_mediana_ms,C.botones?.rt_mediana_ms),pulso:d(A[1]?.pulso_medio,C[1]?.pulso_medio)}})(),
       ventanas_30s:Object.keys(ST).filter(k=>/^v\d+$/.test(k)).sort((a,b)=>+a.slice(1)-+b.slice(1)).map(k=>{const a=ST[k],t0=+k.slice(1)*30;return {desde_s:t0,tramo:SESION.tramos.find(t=>t0>=t.ini&&t0<t.fin)?.id,en_circulo_pct:a.T?pct(a.on,a.T):null,botones:a.prompts?`${a.ok}/${a.prompts}`:null,huecos:a.puertas?`${a.pasa}/${a.puertas}`:null}})
     },
     eventos:EV,
@@ -594,36 +600,38 @@ function terminar(){
 function fila(c){return '<tr>'+c.map((x,i)=>`<td class="${i?'n':''}">${x??'—'}</td>`).join('')+'</tr>'}
 function mostrarFin(){
   $('setup').style.display='none';$('run').style.display='none';$('fin').style.display='block';
-  const R=RES.resumen,m=RES.meta,A=R.A,C=R.C,bA=A.botones||{},bC=C.botones||{};
+  const R=RES.resumen,m=RES.meta,A=R.A,C=R.C;
   const p=x=>x==null?null:x+' %';
   $('finMeta').textContent=`${new Date(m.fecha).toLocaleString('es')} · ${fmt(m.duracion_s)} ${m.completa?'(completa)':'(cortada)'} · control: ${m.control.id||'sin control'} · desconexiones del control: ${m.control.desconexiones} · huecos de cadencia: ${m.sensores.huecos_cadencia}${m.demo?' · DEMO':''}${m.rapido>1?' · ×'+m.rapido:''}`;
-  const S=A.seguimiento_solo_palanca;
-  $('finTablas').innerHTML=`
-  <h2>A · Control a baja intensidad</h2>
-  <table><tr><th>Ejercicio</th><th>En el círculo</th><th>Error medio</th><th>RPM media</th><th>En banda rpm</th></tr>
-  ${fila(['Solo palanca · lenta',p(S.lenta?.en_circulo_pct),S.lenta?.error_medio,'',''])}
-  ${fila(['Solo palanca · media',p(S.media?.en_circulo_pct),S.media?.error_medio,'',''])}
-  ${fila(['Solo palanca · rápida',p(S.rapida?.en_circulo_pct),S.rapida?.error_medio,'',''])}
-  ${fila(['Solo palanca · total',p(S.total?.en_circulo_pct),S.total?.error_medio,A.A1.rpm_media,p(A.A1.en_banda_pct)])}
-  ${fila(['Palanca + botones (vel. media)',p(A.seguimiento_con_botones?.en_circulo_pct),A.seguimiento_con_botones?.error_medio,A.A2.rpm_media,p(A.A2.en_banda_pct)])}
+  const tabla=(X,Z)=>{const S=Z.seguimiento_solo_palanca,b=Z.botones||{};return `
+  <table><tr><th>Ejercicio</th><th>En el círculo</th><th>Error medio</th><th>RPM media</th><th>En banda rpm</th><th>Pulso</th></tr>
+  ${fila(['Solo palanca · lenta',p(S.lenta?.en_circulo_pct),S.lenta?.error_medio,'','',''])}
+  ${fila(['Solo palanca · media',p(S.media?.en_circulo_pct),S.media?.error_medio,'','',''])}
+  ${fila(['Solo palanca · rápida',p(S.rapida?.en_circulo_pct),S.rapida?.error_medio,'','',''])}
+  ${fila(['Solo palanca · total',p(S.total?.en_circulo_pct),S.total?.error_medio,Z[1].rpm_media,p(Z[1].en_banda_pct),Z[1].pulso_medio])}
+  ${fila(['Palanca + botones (vel. media)',p(Z.seguimiento_con_botones?.en_circulo_pct),Z.seguimiento_con_botones?.error_medio,Z[2].rpm_media,p(Z[2].en_banda_pct),Z[2].pulso_medio])}
   </table>
-  <p class="lab">Costo de sumar botones (media sin botones − con botones): <b>${A.costo_doble_tarea_pts??'—'} puntos</b>. Botones: ${bA.aciertos??0}/${bA.avisos??0} aciertos (${p(bA.acierto_pct)??'—'}), ${bA.equivocados??0} equivocados, ${bA.omitidos??0} omitidos, ${bA.sin_aviso??0} sin aviso · tiempo de reacción mediano ${bA.rt_mediana_ms??'—'} ms.</p>
+  <p class="lab">Costo de sumar botones (media sin botones − con botones): <b>${Z.costo_doble_tarea_pts??'—'} puntos</b>. Botones: ${b.aciertos??0}/${b.avisos??0} aciertos (${p(b.acierto_pct)??'—'}), ${b.equivocados??0} equivocados, ${b.omitidos??0} omitidos, ${b.sin_aviso??0} sin aviso · tiempo de reacción mediano ${b.rt_mediana_ms??'—'} ms.</p>`};
+  const F=R.fatiga_C_menos_A,sg=x=>x==null?'—':(x>0?'+':'')+x;
+  $('finTablas').innerHTML=`
+  <h2>Fatiga: después (C) − antes (A)</h2>
+  <table><tr><th>Medida</th><th>Cambio</th></tr>
+  ${fila(['En el círculo · lenta',sg(F.en_circulo_pts.lenta)+' pts'])}
+  ${fila(['En el círculo · media',sg(F.en_circulo_pts.media)+' pts'])}
+  ${fila(['En el círculo · rápida',sg(F.en_circulo_pts.rapida)+' pts'])}
+  ${fila(['En el círculo · con botones',sg(F.en_circulo_pts.con_botones)+' pts'])}
+  ${fila(['Acierto de botones',sg(F.botones_acierto_pts)+' pts'])}
+  ${fila(['Tiempo de reacción mediano',sg(F.rt_mediana_ms)+' ms'])}
+  ${fila(['Pulso medio',sg(F.pulso)+' lpm'])}</table>
+  <h2>A · Control antes de la intensidad</h2>${tabla('A',A)}
   <h2>B · De pie / sentada sin control</h2>
   <table><tr><th>Tramo</th><th>Postura</th><th>RPM media</th><th>En banda</th><th>Vueltas</th><th>Pulso</th></tr>
   ${R.B.tramos.map(t=>fila([t.id,t.postura,t.rpm_media,p(t.en_banda_pct),t.vueltas_objetivo?`${t.vueltas??'—'} / ${t.vueltas_objetivo}`:'',t.pulso_medio])).join('')}</table>
   <p class="lab">Sentada en banda: ${p(R.B.sentada_en_banda_pct)??'—'} · veces que se tocó el control: ${R.B.toques_de_control}</p>
-  <h2>C · Juego con control</h2>
-  <table><tr><th>Medida</th><th>Valor</th></tr>
-  ${fila(['Huecos pasados',`${C.huecos.pasados}/${C.huecos.total} (${p(C.huecos.pct)??'—'})`])}
-  ${fila(['… con rpm en banda',p(C.huecos.con_rpm_en_banda_pct)])}
-  ${fila(['… con rpm fuera de banda',p(C.huecos.con_rpm_fuera_pct)])}
-  ${fila(['Botones',`${bC.aciertos??0}/${bC.avisos??0} (${p(bC.acierto_pct)??'—'}) · mediana ${bC.rt_mediana_ms??'—'} ms`])}
-  ${fila(['RPM media / en banda',`${C.rpm_media??'—'} / ${p(C.en_banda_pct)??'—'}`])}
-  ${fila(['Pulso medio',C.pulso_medio])}
-  ${fila(['Puntos',C.puntos])}</table>
+  <h2>C · Control después de la intensidad</h2>${tabla('C',C)}
   <h2>Cada 30 s</h2>
-  <table><tr><th>Desde</th><th>Tramo</th><th>En el círculo</th><th>Botones</th><th>Huecos</th></tr>
-  ${R.ventanas_30s.map(v=>fila([fmt(v.desde_s),v.tramo,p(v.en_circulo_pct),v.botones,v.huecos])).join('')}</table>`;
+  <table><tr><th>Desde</th><th>Tramo</th><th>En el círculo</th><th>Botones</th></tr>
+  ${R.ventanas_30s.map(v=>fila([fmt(v.desde_s),v.tramo,p(v.en_circulo_pct),v.botones])).join('')}</table>`;
   window.scrollTo(0,0);
 }
 function bajar(nombre,txt,tipo){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nombre;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
