@@ -73,26 +73,29 @@ ol{padding-left:20px;margin:8px 0;color:var(--mute);font-size:14px}
         <div><div class="lab">Detectada</div><div class="big nada" id="det">—</div><div class="lab" id="conf">&nbsp;</div></div>
         <div><div class="lab">Cadencia</div><div class="big" id="rpm">—</div><div class="lab">rpm</div></div>
         <div><div class="lab">Pulso</div><div class="big" id="hr">—</div><div class="lab">lpm</div></div>
+        <div><div class="lab">Giro (hombros)</div><div class="big" id="giro">—</div><div class="lab" id="giroLab">grados · + derecha</div></div>
       </div>
       <div id="tramo">
-        <div class="lab" id="tLab">Prueba guiada (≈5 min)</div>
+        <div class="lab" id="tLab">Prueba guiada (≈7 min)</div>
         <div class="big" id="tNom">Lista para empezar</div>
-        <div class="lab" id="tSig">Primero calibra 20 s sentada y 20 s de pie; luego alterna posturas mientras pedaleas normal.</div>
+        <div class="lab" id="tSig">Primero calibra 20 s sentada y 20 s de pie; luego alterna posturas y al final, sentada, gira los hombros a cada lado con tres intensidades.</div>
       </div>
       <div class="bar" style="padding:12px 0 0;border:0">
         <button id="bGo" class="go" disabled>Empezar prueba guiada</button>
+        <button id="bGiro" disabled>Solo giro (2 min)</button>
         <button id="bLibre" disabled>Modo libre</button>
         <button id="bStop" disabled>Terminar</button>
       </div>
       <ol>
         <li>Pedalea normal en cada tramo; cambia de postura cuando la voz lo pida.</li>
+        <li>Giro: sentada, inclina los hombros como si tomaras una curva. Suave, media y fuerte; vuelve al centro cuando lo pida.</li>
         <li>Al terminar, descarga o comparte el archivo y súbelo al proyecto.</li>
       </ol>
     </div>
     <div class="card" id="res" style="margin-top:16px;display:none">
       <h2 style="font-size:20px">Resultado</h2>
       <p class="lab" id="resumen"></p>
-      <table><thead><tr><th>Tramo</th><th>Pedida</th><th>Acierto</th><th>Reacción</th><th>rpm</th><th>lpm</th></tr></thead><tbody id="tb"></tbody></table>
+      <table><thead><tr><th>Tramo</th><th>Pedida</th><th>Acierto</th><th>Reacción</th><th>Giro</th><th>rpm</th><th>lpm</th></tr></thead><tbody id="tb"></tbody></table>
       <div class="bar" style="padding:12px 0 0;border:0">
         <button id="bShare" class="go">Compartir archivo</button>
         <button id="bJson">Descargar JSON</button>
@@ -117,12 +120,18 @@ const PRUEBA=[
   {nombre:'Sentada',pedida:'sentada',dur:30},{nombre:'De pie',pedida:'de pie',dur:40},
   {nombre:'Sentada',pedida:'sentada',dur:20},{nombre:'De pie corto',pedida:'de pie',dur:15},
   {nombre:'Sentada final',pedida:'sentada',dur:30}];
+// Giro (sentada): inclinar los hombros a cada lado con 3 intensidades, para un posible juego de carreras
+const G=(lado,nivel,dur)=>({nombre:lado==='centro'?'Centro':`${['','Suave','Media','Fuerte'][nivel]} ${lado==='izq'?'izquierda':'derecha'}`,pedida:'sentada',dur,giro:{lado,nivel}});
+const GIRO=[G('centro',0,10),
+  ...[1,2,3].flatMap(n=>[G('izq',n,8),G('centro',0,5),G('der',n,8),G('centro',0,5)]),
+  G('izq',2,4),G('der',2,4),G('izq',2,4),G('der',2,4),G('izq',2,4),G('der',2,4),G('centro',0,6)];
 const RAPIDO=location.hash.includes('rapido')?0.25:1; // #rapido acorta los tramos para probar
 const GRACIA=3; // s al inicio de cada tramo que no cuentan para el acierto (tiempo de cambiar)
 
 /* ---------- Señales por cuadro ---------- */
 // MediaPipe Pose: 0 nariz, 11/12 hombros, 23/24 caderas, 25/26 rodillas. y: 0 arriba, 1 abajo.
 const FEAT=['hombros','nariz','caderas','anchoHombros'];
+let ASP=4/3; // ancho/alto del video, para medir ángulos reales
 function rasgos(L){
   const v=i=>L[i].visibility??1,mid=(a,b)=>({x:(L[a].x+L[b].x)/2,y:(L[a].y+L[b].y)/2,v:Math.min(v(a),v(b))});
   const sh=mid(11,12),hp=mid(23,24);
@@ -131,13 +140,17 @@ function rasgos(L){
     nariz:v(0)>.5?1-L[0].y:null,
     caderas:hp.v>.5?1-hp.y:null,
     anchoHombros:sh.v>.5?Math.hypot(L[11].x-L[12].x,L[11].y-L[12].y):null, // cambia si se acerca a la cámara
+    // inclinación de la línea de hombros en grados (+ = baja el hombro derecho = gira a la derecha)
+    giro:sh.v>.5?Math.atan2((L[12].y-L[11].y)/ASP,L[11].x-L[12].x)*180/Math.PI:null,
+    // cabeza respecto al centro de los hombros, en anchos de hombro (+ = hacia la derecha)
+    cabezaX:sh.v>.5&&v(0)>.5?(sh.x-L[0].x)/Math.max(.01,Math.abs(L[11].x-L[12].x)):null,
     vis:+((v(0)+v(11)+v(12)+v(23)+v(24))/5).toFixed(2)
   };
 }
 
 /* ---------- Estado ---------- */
 let pose=null,stream=null,corriendo=false,modo=null,t0=0,plan=[],iT=-1,tIni=0,lastVid=-1,fpsN=0,fpsT=0,fps=0;
-let calib=null,muestras=[],ultimaMuestra=0,ventana=[],detect=null,score=null,lastF=null;
+let giroBase=null,giroCentro=[],calib=null,muestras=[],ultimaMuestra=0,ventana=[],detect=null,score=null,lastF=null;
 const calBuf={'sentada':[],'de pie':[]};
 
 /* ---------- Cámara + modelo ---------- */
@@ -149,7 +162,7 @@ $('bCam').onclick=async()=>{
     $('stage').classList.toggle('mirror',$('selCam').value==='user');
     $('vacio').style.display='none';$('bCam').textContent='Cámara encendida';$('bCam').classList.add('on');
     if(!pose)await cargarModelo();
-    $('bGo').disabled=$('bLibre').disabled=false;
+    $('bGo').disabled=$('bLibre').disabled=$('bGiro').disabled=false;
     requestAnimationFrame(loop);
   }catch(e){warn('No se pudo abrir la cámara: '+e.message+'. Revisa el permiso de cámara de Chrome para este sitio.')}
 };
@@ -171,6 +184,7 @@ function loop(now){
     lastVid=v.currentTime;
     const r=pose.detectForVideo(v,now);
     const L=r.landmarks?.[0];
+    if(v.videoHeight)ASP=v.videoWidth/v.videoHeight;
     lastF=L?rasgos(L):null;
     dibujar(L);
     clasificar(now);
@@ -226,29 +240,36 @@ function clasificar(now){
 /* ---------- Sesión de prueba ---------- */
 $('bGo').onclick=()=>iniciar('guiada');
 $('bLibre').onclick=()=>iniciar('libre');
+$('bGiro').onclick=()=>iniciar('giro');
 $('bStop').onclick=()=>terminar();
 function iniciar(m){
   modo=m;calBuf['sentada']=[];calBuf['de pie']=[];
-  if(m==='guiada'||!calib){calib=null;detect=null}
-  plan=(m==='guiada'?[...CAL,...PRUEBA]:(calib?[]:[...CAL])).map(t=>({...t,dur:Math.round(t.dur*RAPIDO)}));
+  if(m==='guiada'||(m==='libre'&&!calib)){calib=null;detect=null}
+  giroBase=null;giroCentro=[];
+  plan=(m==='guiada'?[...CAL,...PRUEBA,...GIRO]:m==='giro'?GIRO:(calib?[]:[...CAL])).map(t=>({...t,dur:Math.round(t.dur*RAPIDO)}));
   if(m==='libre')plan.push({nombre:'Libre',pedida:null,dur:Infinity});
   muestras=[];ultimaMuestra=0;corriendo=true;t0=performance.now();iT=-1;
-  $('res').style.display='none';$('bGo').disabled=$('bLibre').disabled=true;$('bStop').disabled=false;
+  $('res').style.display='none';$('bGo').disabled=$('bLibre').disabled=$('bGiro').disabled=true;$('bStop').disabled=false;
   keepAwake();siguiente(t0);
 }
 function siguiente(now){
   if(iT>=0&&plan[iT].cal==='de pie'){calib=calibrar();if(!calib){terminar();return}}
+  if(iT>=0&&plan[iT].giro?.lado==='centro'&&giroCentro.length>5&&giroBase==null){const a=[...giroCentro].sort((x,y)=>x-y);giroBase=a[a.length>>1]}
   iT++;if(iT>=plan.length){terminar();return}
   tIni=now;const t=plan[iT];
-  beep(t.pedida==='de pie'?660:880);say(t.cal?t.nombre+'. Quédate así y pedalea normal':(t.pedida?(t.pedida==='de pie'?'De pie':'Sentada'):'Modo libre'));
+  beep(t.pedida==='de pie'?660:880);
+  if(t.giro){say(t.giro.lado==='centro'?'Al centro':`${['','Suave','Media','Fuerte'][t.giro.nivel]} a la ${t.giro.lado==='izq'?'izquierda':'derecha'}`);return}
+  say(t.cal?t.nombre+'. Quédate así y pedalea normal':(t.pedida?(t.pedida==='de pie'?'De pie':'Sentada'):'Modo libre'));
 }
 function paso(now){
   const t=plan[iT],el=(now-tIni)/1000;
   if(t.cal&&lastF&&el>Math.min(5,t.dur/3))calBuf[t.cal].push(lastF); // descarta los primeros 5 s
+  if(t.giro?.lado==='centro'&&giroBase==null&&lastF?.giro!=null&&el>2*RAPIDO)giroCentro.push(lastF.giro);
   if(now-ultimaMuestra>=200){ultimaMuestra=now;
     const f=lastF||{};
     muestras.push([+((now-t0)/1000).toFixed(2),iT,t.pedida??'',detect??'',score==null?'':+score.toFixed(3),
-      ...FEAT.map(k=>f[k]==null?'':+f[k].toFixed(4)),f.vis??'',rpmVal??'',hrVal??'']);
+      ...FEAT.map(k=>f[k]==null?'':+f[k].toFixed(4)),f.vis??'',rpmVal??'',hrVal??'',
+      t.giro?(t.giro.lado==='centro'?'centro':t.giro.lado+'-'+t.giro.nivel):'',f.giro==null?'':+f.giro.toFixed(2),f.cabezaX==null?'':+f.cabezaX.toFixed(3)]);
   }
   if(el>=t.dur)siguiente(now);
 }
@@ -258,17 +279,19 @@ function pintarEstado(now){
   if(calib&&score!=null){$('aguja').style.display=$('umb').style.display='';$('aguja').style.left=Math.max(0,Math.min(100,(score+.25)/1.5*100))+'%';$('umb').style.left=(.75/1.5*100)+'%'}
   rpmVal=rpmActual(now);$('rpm').textContent=rpmVal==null?'—':Math.round(rpmVal);
   hrVal=hrV&&now-hrT<5000?hrV:null;$('hr').textContent=hrVal??'—';
+  const g=lastF?.giro;if(g==null)$('giro').textContent='—';else{const r=g-(giroBase??0);$('giro').textContent=(r<-2?'← ':'')+Math.abs(Math.round(r))+'°'+(r>2?' →':'')}
+  $('giroLab').textContent=giroBase==null?'grados (sin centro aún)':'grados desde tu centro';
   if(!corriendo)return;
   const t=plan[iT],el=(now-tIni)/1000;
-  $('tLab').textContent=t.cal?'Calibración':modo==='libre'?'Modo libre':`Tramo ${iT-1} de ${plan.length-2}`;
-  $('tNom').textContent=t.pedida?(t.pedida==='de pie'?'De pie':'Sentada'):'Libre';$('tNom').className='big '+(t.pedida==='de pie'?'depie':t.pedida?'sentada':'');
-  $('tSig').textContent=t.dur===Infinity?`${Math.floor(el)} s registrados`:`${Math.ceil(t.dur-el)} s · `+(plan[iT+1]?'luego: '+(plan[iT+1].pedida??'libre'):'último tramo');
+  $('tLab').textContent=t.cal?'Calibración':modo==='libre'?'Modo libre':t.giro?`Giro · tramo ${iT+1} de ${plan.length}`:`Tramo ${iT-1} de ${plan.length-2}`;
+  $('tNom').textContent=t.giro?(t.giro.lado==='izq'?'← '+t.nombre:t.giro.lado==='der'?t.nombre+' →':'Centro'):t.pedida?(t.pedida==='de pie'?'De pie':'Sentada'):'Libre';$('tNom').className='big '+(t.pedida==='de pie'?'depie':t.pedida?'sentada':'');
+  $('tSig').textContent=t.dur===Infinity?`${Math.floor(el)} s registrados`:`${Math.ceil(t.dur-el)} s · `+(plan[iT+1]?'luego: '+(plan[iT+1].giro?plan[iT+1].nombre.toLowerCase():plan[iT+1].pedida??'libre'):'último tramo');
 }
 
 /* ---------- Resultado y exportación ---------- */
 let datos=null;
 function terminar(){
-  corriendo=false;$('bGo').disabled=$('bLibre').disabled=!pose;$('bStop').disabled=true;wake?.release?.();
+  corriendo=false;$('bGo').disabled=$('bLibre').disabled=$('bGiro').disabled=!pose;$('bStop').disabled=true;wake?.release?.();
   $('tNom').textContent='Terminado';$('tNom').className='big';$('tSig').textContent='';
   if(!muestras.length)return;
   const tramos=plan.slice(0,iT+1).map((t,i)=>{
@@ -281,21 +304,45 @@ function terminar(){
       sinDeteccion:+(M.filter(m=>!m[3]).length/M.length).toFixed(3),
       reaccionSeg:t.pedida&&prim?+(prim[0]-ini).toFixed(1):null,
       deteccionMayoritaria:moda(M.map(m=>m[3]).filter(Boolean)),
-      rpmMedia:rpm.length?Math.round(media(rpm)):null,lpmMedia:hr.length?Math.round(media(hr)):null};
+      rpmMedia:rpm.length?Math.round(media(rpm)):null,lpmMedia:hr.length?Math.round(media(hr)):null,
+      ...(t.giro?giroTramo(t,M,ini):{})};
   }).filter(Boolean);
-  const ev=tramos.filter(t=>!t.calibracion&&t.acierto!=null);
+  const ev=tramos.filter(t=>!t.calibracion&&t.acierto!=null&&!t.giroPedido);
+  const giro=resumenGiro(tramos);
   const aciertoGlobal=ev.length?+(media(ev.map(t=>t.acierto))).toFixed(3):null;
-  datos={formato:'spin10-postura-v1',fecha:new Date().toISOString(),modo,
+  datos={formato:'spin10-postura-v2',fecha:new Date().toISOString(),modo,
     dispositivo:{navegador:navigator.userAgent,camara:$('selCam').value,resolucion:`${$('vid').videoWidth}x${$('vid').videoHeight}`,cuadrosPorSeg:+fps.toFixed(1),modelo:'pose_landmarker_lite',mediapipe:MP_VER},
     calibracion:calib,reglas:{graciaSeg:GRACIA,medianaMs:500,histeresis:[.4,.6],muestreoMs:200},
     resumen:{aciertoGlobal,tramosEvaluados:ev.length,duracionSeg:muestras.at(-1)[0]},
+    giro,
     tramos,
-    columnas:['t','tramo','pedida','detectada','indice',...FEAT,'visibilidad','rpm','lpm'],
+    columnas:['t','tramo','pedida','detectada','indice',...FEAT,'visibilidad','rpm','lpm','giroPedido','giro','cabezaX'],
     muestras};
   $('res').style.display='';
-  $('resumen').textContent=(aciertoGlobal!=null?`Acierto promedio ${Math.round(aciertoGlobal*100)} % en ${ev.length} tramos. `:'')+(calib?`Señal elegida: ${calib.feat} (separación ${calib.separacion}).`:'');
-  $('tb').innerHTML=tramos.map(t=>`<tr><td>${t.nombre}</td><td>${t.pedida??'—'}</td><td>${t.acierto==null?(t.calibracion?'calibra':'—'):Math.round(t.acierto*100)+' %'}</td><td>${t.reaccionSeg==null?'—':t.reaccionSeg+' s'}</td><td>${t.rpmMedia??'—'}</td><td>${t.lpmMedia??'—'}</td></tr>`).join('');
+  $('resumen').textContent=(aciertoGlobal!=null?`Acierto promedio ${Math.round(aciertoGlobal*100)} % en ${ev.length} tramos. `:'')+(calib?`Señal elegida: ${calib.feat} (separación ${calib.separacion}). `:'')+(giro?giro.texto:'');
+  $('tb').innerHTML=tramos.map(t=>`<tr><td>${t.nombre}</td><td>${t.pedida??'—'}</td><td>${t.acierto==null?(t.calibracion?'calibra':'—'):Math.round(t.acierto*100)+' %'}</td><td>${t.reaccionSeg==null?'—':t.reaccionSeg+' s'}</td><td>${t.giroMedio==null?'—':(t.giroMedio>0?'+':'')+t.giroMedio+'°'}</td><td>${t.rpmMedia??'—'}</td><td>${t.lpmMedia??'—'}</td></tr>`).join('');
   say(aciertoGlobal!=null?`Prueba terminada. Acierto ${Math.round(aciertoGlobal*100)} por ciento`:'Prueba terminada');
+}
+// Giro por tramo: grados respecto al centro (mediana de los tramos "centro"), sin los primeros 2 s
+function giroTramo(t,M,ini){
+  const base=giroBase??0,sk=2*RAPIDO,G=M.filter(m=>m[0]-ini>=sk&&m[13]!=='').map(m=>m[13]-base),C=M.filter(m=>m[0]-ini>=sk&&m[14]!=='').map(m=>m[14]);
+  const dir=t.giro.lado==='der'?1:t.giro.lado==='izq'?-1:0,obj=G.length?media(G)*0.5:0;
+  const llega=dir?M.find(m=>m[13]!==''&&Math.sign(m[13]-base)===dir&&Math.abs(m[13]-base)>=Math.max(3,Math.abs(obj))):null;
+  return {giroPedido:t.giro.lado==='centro'?'centro':t.giro.lado+'-'+t.giro.nivel,
+    giroMedio:G.length?+media(G).toFixed(1):null,giroDesv:G.length?+desv(G).toFixed(1):null,
+    cabezaXMedia:C.length?+media(C).toFixed(3):null,
+    giroReaccionSeg:llega?+(llega[0]-ini).toFixed(1):null};
+}
+function resumenGiro(tramos){
+  const T=tramos.filter(t=>t.giroPedido&&t.giroMedio!=null);if(!T.length)return null;
+  const por={};for(const t of T){(por[t.giroPedido]??=[]).push(t.giroMedio)}
+  const niveles=Object.fromEntries(Object.entries(por).map(([k,v])=>[k,+media(v).toFixed(1)]));
+  const lado=s=>[1,2,3].map(n=>niveles[s+'-'+n]);
+  const crece=s=>{const a=lado(s).map(x=>x==null?null:Math.abs(x));return a.every(x=>x!=null)&&a[0]<a[1]&&a[1]<a[2]};
+  const lat=T.filter(t=>t.giroPedido!=='centro');const signoOk=lat.length?lat.filter(t=>Math.sign(t.giroMedio)===(t.giroPedido.startsWith('der')?1:-1)).length/lat.length:0;
+  const centro=niveles.centro;
+  return {baseGrados:giroBase==null?null:+giroBase.toFixed(1),niveles,ladoCorrecto:+signoOk.toFixed(2),nivelesOrdenados:{izq:crece('izq'),der:crece('der')},
+    texto:`Giro: lado correcto en ${Math.round(signoOk*100)} % de los tramos; izquierda ${lado('izq').map(x=>x==null?'—':Math.round(x)+'°').join(' / ')}, derecha ${lado('der').map(x=>x==null?'—':Math.round(x)+'°').join(' / ')} (suave / media / fuerte)`+(centro!=null?`, centro ${Math.round(centro)}°.`:'.')};
 }
 const moda=a=>{const c={};a.forEach(x=>c[x]=(c[x]||0)+1);return Object.keys(c).sort((x,y)=>c[y]-c[x])[0]??null};
 const nombreArch=ext=>`spin10-postura-${new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')}.${ext}`;
