@@ -74,3 +74,13 @@ La física vive solo en `motor.js`. La interfaz y el render futuro (Phaser u otr
 
 - Cambiar una fórmula o un valor por defecto exige aprobación (brief §08). Si se aprueba, subir `MODEL_VERSION` y añadir fixtures nuevos; no editar los de arcade-lab-0.1.
 - Los escenarios del usuario viven en `localStorage` (`chimera.lab.escenarios.v1`); la calibración de cámara en `chimera.lab.calibCamara`; las grabaciones en IndexedDB `chimera-racelab`.
+
+## Recorridos, terrenos y vista de carrera (21-dic, pedido de Mafer)
+
+Para probar la experiencia sin gráficos finales ni rivales:
+
+- **Meta por distancia** (`meta: "distancia"`): cada tramo tiene `length_m` en lugar de `duration_s`; la carrera termina al cruzar la meta y el tiempo depende del pedaleo. El cambio de tramo ocurre al final del paso que cruza el límite (sobrepaso < 1,2 m con dt 0,1 s). Tope de 3600 s. Las fórmulas de arcade-lab-0.1 no cambian y los fixtures T01–T05 siguen siendo por tiempo.
+- **Terrenos con nombre** (`lab/terrenos.js`): tierra, hierba, hielo, arena, nieve y barro fijan `driveFactor` y `rolling_mps2`. **Valores provisionales de ingeniería, pendientes de aprobación.**
+- **Curvas** (`turn: "izquierda" | "derecha"`): solo visuales; se muestra el carril pedido y la posición de la cabeza.
+- **Vista de carrera** (pestaña En vivo al iniciar): terreno y nivel pedido, "avance en este terreno" (velocidad estable con tu cadencia en este tramo / la misma en tierra plana), perfil del recorrido con marcador, distancia recorrida / total, próximo tramo, curvas y postura con bono de escalada.
+- Plantilla `RECORRIDO-PRUEBA`: 2150 m con tierra, hierba, subida 6 % (de pie permitido), arena, bajada, hielo y dos curvas.

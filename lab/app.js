@@ -4,6 +4,7 @@ import { SensorCadencia, SensorPulso, SensorVelocidad } from './sensores.js';
 import { Camara } from './camara.js';
 import * as G from './grabaciones.js';
 import { grafico } from './graficos.js';
+import { TERRENOS, terrenoDe, COLOR_OTRO } from './terrenos.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -32,17 +33,20 @@ let selId = null;
 let ultimo = null; // {resultados:[...], comparacion, fuente}
 const crudoCurvas = new Map(); // texto de curvas con formato inválido, por ruta
 
-// Escenario para la primera prueba con la bici (LIVE-01/02/03, REPLAY-01). Esfuerzo bajo, ~8 min.
-const seg = (id, duration_s, grade_pct, o = {}) => ({ id, duration_s, grade_pct, driveFactor: 1, rolling_mps2: 0.18, rpm: 75, referenceRpm: 100, posture: 'seated', level: 1, standingAllowed: false, ...o });
-const PRUEBA_BICI = {
-  id: 'PRUEBA-BICI', nombre: 'Prueba en la bici (8 min, suave)', plantilla: 'PRUEBA-BICI', modelVersion: M.MODEL_VERSION, params: { ...M.DEFAULT_PARAMS }, initialSpeed_mps: 0,
+// Recorrido de prueba con la bici: terrenos, subida, bajada y curvas. Meta en metros, esfuerzo bajo (~9 min).
+const tramoR = (id, length_m, terrain, o = {}) => ({ id, length_m, grade_pct: 0, terrain, driveFactor: TERRENOS[terrain].driveFactor, rolling_mps2: TERRENOS[terrain].rolling_mps2, rpm: 75, referenceRpm: 100, posture: 'seated', level: 1, standingAllowed: false, ...o });
+const RECORRIDO = {
+  id: 'RECORRIDO-PRUEBA', nombre: 'Recorrido de prueba (terrenos y curvas)', plantilla: 'RECORRIDO-PRUEBA', meta: 'distancia', modelVersion: M.MODEL_VERSION, params: { ...M.DEFAULT_PARAMS }, initialSpeed_mps: 0,
   beasts: [1, 2, 3, 4].map((i) => ({ id: 'B' + i, preset: 'neutral', speed: 0.5, traction: 0.5, curve: M.clone(M.CURVE_PRESETS.neutral) })),
   segments: [
-    seg('calentar', 120, 0),
-    seg('subida', 120, 8, { level: 2, rpm: 60, posture: 'standing', standingAllowed: true }),
-    seg('llano', 60, 0, { level: 2 }),
-    seg('bajada', 60, -6),
-    seg('calma', 120, 0),
+    tramoR('salida', 400, 'tierra'),
+    tramoR('curva-izq', 200, 'hierba', { turn: 'izquierda' }),
+    tramoR('subida', 300, 'tierra', { grade_pct: 6, level: 2, rpm: 60, posture: 'standing', standingAllowed: true }),
+    tramoR('arena', 300, 'arena', { level: 3, rpm: 70 }),
+    tramoR('bajada', 250, 'tierra', { grade_pct: -6 }),
+    tramoR('curva-der', 200, 'hierba', { turn: 'derecha' }),
+    tramoR('hielo', 200, 'hielo'),
+    tramoR('llegada', 300, 'tierra'),
   ],
 };
 const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(escenarios));
@@ -52,7 +56,7 @@ function idUnico(base) { let id = base, n = 2; while (buscar(id)) id = `${base}-
 
 async function cargar() {
   const fx = await (await fetch('lab/fixtures/arcade-lab-0.1.json')).json();
-  plantillas.set(PRUEBA_BICI.id, PRUEBA_BICI);
+  plantillas.set(RECORRIDO.id, RECORRIDO);
   for (const c of fx.casos) plantillas.set(c.id, { ...c.scenario, plantilla: c.id });
   try { escenarios = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { escenarios = []; }
   // plantillas nuevas se agregan una sola vez (si el usuario las borra, no reaparecen)
@@ -81,7 +85,7 @@ function renderLista() {
     if (!grupos.has(g)) grupos.set(g, []);
     grupos.get(g).push(e);
   }
-  const nombres = { 'PRUEBA': 'Prueba en la bici', T01: 'T01 · Terreno', T02: 'T02 · Escalada', T03: 'T03 · Pendientes', T04: 'T04 · Inercia', T05: 'T05 · Curvas' };
+  const nombres = { RECORRIDO: 'Recorridos', PRUEBA: 'Prueba en la bici', T01: 'T01 · Terreno', T02: 'T02 · Escalada', T03: 'T03 · Pendientes', T04: 'T04 · Inercia', T05: 'T05 · Curvas' };
   $('listaEsc').innerHTML = [...grupos].map(([g, es]) => `<div class="grupo">${h(nombres[g] || g)}</div>` +
     es.map((e) => `<div class="item ${e.id === selId ? 'sel' : ''}" data-id="${h(e.id)}"><span>${h(e.id)}</span><small>${h(e.nombre || '')}</small></div>`).join('')).join('');
 }
@@ -126,14 +130,18 @@ function renderEditor() {
   const e = actual();
   const ed = $('editor');
   if (!e) { ed.innerHTML = '<p class="nota">Elige o crea un escenario.</p>'; return; }
+  const porD = M.esDistancia(e);
   const seg = e.segments.map((s, i) => {
-    const r = `segments[${i}]`, porV = s.turns != null;
+    const r = `segments[${i}]`, porV = s.turns != null, ter = terrenoDe(s);
+    const largo = porD ? `<td>${num(r + '.length_m', s.length_m)}</td>` : `<td><select data-ruta="${r}.modo" data-t="modo"><option value="t" ${porV ? '' : 'selected'}>Tiempo</option><option value="v" ${porV ? 'selected' : ''}>Vueltas</option></select></td>
+      <td>${num(r + '.duration_s', s.duration_s, porV ? 'disabled' : '')}</td>
+      <td>${porV ? num(r + '.turns', s.turns) : `<span class="nota">${fmt(vueltasTramo(s), 2)}</span>`}</td>`;
     return `<tr data-fila="${r}">
       <td>${i + 1}</td>
       <td><input data-ruta="${r}.id" data-t="s" value="${h(s.id)}" size="8"></td>
-      <td><select data-ruta="${r}.modo" data-t="modo"><option value="t" ${porV ? '' : 'selected'}>Tiempo</option><option value="v" ${porV ? 'selected' : ''}>Vueltas</option></select></td>
-      <td>${num(r + '.duration_s', s.duration_s, porV ? 'disabled' : '')}</td>
-      <td>${porV ? num(r + '.turns', s.turns) : `<span class="nota">${fmt(vueltasTramo(s), 2)}</span>`}</td>
+      ${largo}
+      <td><select data-ruta="${r}.terrain" data-t="terreno">${Object.entries(TERRENOS).map(([k, t]) => `<option value="${k}" ${ter === k ? 'selected' : ''}>${h(t.nombre)}</option>`).join('')}<option value="" ${ter ? '' : 'selected'}>Personalizado</option></select></td>
+      <td><select data-ruta="${r}.turn" data-t="giro"><option value="">—</option>${M.CURVAS.map((c) => `<option ${s.turn === c ? 'selected' : ''}>${c}</option>`).join('')}</select></td>
       <td>${num(r + '.grade_pct', s.grade_pct)}</td>
       <td>${num(r + '.driveFactor', s.driveFactor)}</td>
       <td>${num(r + '.rolling_mps2', s.rolling_mps2)}</td>
@@ -143,9 +151,11 @@ function renderEditor() {
       <td><select data-ruta="${r}.posture" data-t="s"><option value="seated" ${s.posture === 'seated' ? 'selected' : ''}>Sentada</option><option value="standing" ${s.posture === 'standing' ? 'selected' : ''}>De pie</option></select></td>
       <td><input type="checkbox" data-ruta="${r}.standingAllowed" data-t="b" ${s.standingAllowed ? 'checked' : ''}></td>
       <td><button class="mini" data-acc="subir" data-i="${i}" title="Subir">↑</button> <button class="mini" data-acc="bajar" data-i="${i}" title="Bajar">↓</button> <button class="mini" data-acc="quitarTramo" data-i="${i}" title="Quitar">✕</button></td>
-    </tr><tr class="errfila" data-err="${r}"><td colspan="14"></td></tr>`;
+    </tr><tr class="errfila" data-err="${r}"><td colspan="16"></td></tr>`;
   }).join('');
   const total = e.segments.reduce((a, s) => a + (s.duration_s || 0), 0), vt = e.segments.reduce((a, s) => a + (vueltasTramo(s) || 0), 0);
+  const plan = porD ? M.simular(e, { traza: false }) : null;
+  const resumenTramos = porD ? `${e.segments.length} tramos · ${fmt(M.longitudTotal(e), 0)} m${plan?.ok ? ` · a la cadencia de cada tramo tomaría ${mmss(plan.resultado.summary.time_s)}` : ''}. Terminas al llegar a la meta: el tiempo depende de tu pedaleo.` : `${e.segments.length} tramos · ${fmt(total, 1)} s (${mmss(total)}) · ${fmt(vt, 2)} vueltas sintéticas.`;
   const bes = e.beasts.map((b, i) => {
     const r = `beasts[${i}]`, txt = crudoCurvas.get(`${e.id}|${r}`) ?? (Array.isArray(b.curve) ? curvaTxt(b.curve) : '');
     return `<tr data-fila="${r}">
@@ -176,13 +186,14 @@ function renderEditor() {
     <h3>General</h3>
     <div class="campos">
       <label>Identificador<input data-ruta="id" data-t="s" value="${h(e.id)}"></label>
+      <label>Meta<select data-ruta="meta" data-t="meta"><option value="tiempo" ${porD ? '' : 'selected'}>Tiempo (tramos en segundos)</option><option value="distancia" ${porD ? 'selected' : ''}>Distancia (tramos en metros)</option></select></label>
       <label>Nombre<input class="ancho" data-ruta="nombre" data-t="s" value="${h(e.nombre || '')}"></label>
       <label>Velocidad inicial (m/s) ${num('initialSpeed_mps', e.initialSpeed_mps ?? 0)}<span class="nota">= ${fmt((e.initialSpeed_mps ?? 0) * 3.6, 1)} km/h</span></label>
       <label>Versión del modelo<input value="${h(e.modelVersion)}" disabled></label>
     </div>
     <h3>Tramos</h3>
-    <div class="tabla"><table><thead><tr><th>#</th><th>Id</th><th>Medir por</th><th>Duración (s)</th><th>Vueltas</th><th>Pendiente (%)</th><th title="driveFactor: fracción de la propulsión que la superficie deja aprovechar">Agarre superficie (0–1)</th><th>Rodadura (m/s²)</th><th>Cadencia (rpm)</th><th>Referencia (rpm)</th><th>Nivel</th><th>Postura</th><th>De pie permitido</th><th></th></tr></thead><tbody>${seg}</tbody></table></div>
-    <p class="resumen">${e.segments.length} tramos · ${fmt(total, 1)} s (${mmss(total)}) · ${fmt(vt, 2)} vueltas sintéticas. El nivel se registra: no cambia la fuerza en L0.1. La referencia no es una prescripción de cadencia.</p>
+    <div class="tabla"><table><thead><tr><th>#</th><th>Id</th>${porD ? '<th>Largo (m)</th>' : '<th>Medir por</th><th>Duración (s)</th><th>Vueltas</th>'}<th>Terreno</th><th>Curva</th><th>Pendiente (%)</th><th title="driveFactor: fracción de la propulsión que la superficie deja aprovechar">Agarre superficie (0–1)</th><th>Rodadura (m/s²)</th><th>Cadencia (rpm)</th><th>Referencia (rpm)</th><th>Nivel</th><th>Postura</th><th>De pie permitido</th><th></th></tr></thead><tbody>${seg}</tbody></table></div>
+    <p class="resumen">${resumenTramos} El nivel se registra: no cambia la fuerza en L0.1. La referencia no es una prescripción de cadencia.</p>
     <div class="botones"><button data-acc="agregarTramo">Agregar tramo</button></div>
     <h3>Equipo · ${e.beasts.length} bestias (4–6, sin coordinación)</h3>
     <div class="tabla"><table><thead><tr><th>Id</th><th>Curva preset</th><th>Velocidad (0–1)</th><th>Tracción (0–1)</th><th>Curva de respuesta (r:respuesta)</th><th></th><th></th></tr></thead><tbody>${bes}</tbody></table></div>
@@ -238,6 +249,20 @@ $('editor').addEventListener('change', (ev) => {
   else if (t === 's') {
     if (ruta === 'id') { const viejo = e.id; e.id = el.value.trim(); for (const k of [...crudoCurvas.keys()]) if (k.startsWith(viejo + '|')) { crudoCurvas.set(e.id + k.slice(viejo.length), crudoCurvas.get(k)); crudoCurvas.delete(k); } selId = e.id; renderLista(); }
     else { set(e, path, el.value); if (ruta === 'nombre') { renderLista(); $('editor').querySelector('h2').textContent = el.value || e.id; } }
+  } else if (t === 'meta') {
+    if (el.value === 'distancia') {
+      const r = M.simular({ ...e, meta: 'tiempo' }, { traza: false });
+      e.segments.forEach((s, i) => { s.length_m = Math.max(10, Math.round(r.ok ? r.resultado.segments[i].distance_m : (s.duration_s || 60) * 4)); });
+      e.meta = 'distancia';
+    } else { delete e.meta; e.segments.forEach((s) => { if (!(s.duration_s > 0)) s.duration_s = 60; }); }
+    full = true;
+  } else if (t === 'terreno') {
+    const s = get(e, path.slice(0, -1));
+    if (el.value) { s.terrain = el.value; s.driveFactor = TERRENOS[el.value].driveFactor; s.rolling_mps2 = TERRENOS[el.value].rolling_mps2; } else delete s.terrain;
+    full = true;
+  } else if (t === 'giro') {
+    const s = get(e, path.slice(0, -1));
+    if (el.value) s.turn = el.value; else delete s.turn;
   } else if (t === 'modo') {
     const s = get(e, path.slice(0, -1));
     if (el.value === 'v') s.turns = +(vueltasTramo(s).toFixed(3)); else delete s.turns;
@@ -256,6 +281,8 @@ $('editor').addEventListener('change', (ev) => {
   const m = ruta.match(/^segments\[(\d+)\]\.(turns|rpm)$/);
   if (m) { const s = e.segments[+m[1]]; if (s.turns != null && s.rpm > 0) { s.duration_s = M.vueltasADuracion(s.turns, s.rpm); full = true; } else if (s.turns == null) full = true; }
   if (ruta.startsWith('params.') || ruta === 'initialSpeed_mps') full = true;
+  const mt = ruta.match(/^segments\[(\d+)\]\.(driveFactor|rolling_mps2)$/);
+  if (mt) { const s = e.segments[+mt[1]]; delete s.terrain; const k = terrenoDe(s); if (k) s.terrain = k; full = true; }
   guardar();
   if (full) renderEditor(); else mostrarErrores();
   avisarCambioTrasEjecutar();
@@ -363,7 +390,7 @@ function renderResultados() {
       ${u === 'm/s' ? `<div class="d">${kms(A.summary[k])}${B ? ' / ' + kms(B.summary[k]) : ''} km/h</div>` : ''}
       ${c ? `<div class="d">Δ B−A <span class="${c.delta >= 0 ? 'pos' : 'neg'}">${c.delta >= 0 ? '+' : ''}${fmt(c.delta, d)}</span>${c.deltaPct != null ? ` (${c.deltaPct >= 0 ? '+' : ''}${fmt(c.deltaPct, 1)} %)` : ''}</div>` : ''}</div>`;
   }).join('');
-  const vivo = A.fuente !== 'sintetica' ? R.map((r, i) => `<p class="resumen"><b style="color:var(--${i ? 'B' : 'A'})">${h(r.input.id)}</b>: ${r.summary.completed ? 'carrera completa' : `<b>incompleta</b> (${fmt(r.summary.time_s, 1)} de ${fmt(r.summary.plannedTime_s, 1)} s)`} · activa ${fmt(r.summary.activa_s, 1)} s · pausa ${fmt(r.summary.pausa_s, 1)} s · sin señal ${fmt(r.summary.contingencia_s, 1)} s${r.segments.some((s) => s.standingNotAllowed_s) ? ` · de pie en tramo no permitido ${fmt(r.segments.reduce((a, s) => a + (s.standingNotAllowed_s || 0), 0), 1)} s (sin bono)` : ''}</p>`).join('') : '';
+  const vivo = A.fuente !== 'sintetica' ? R.map((r, i) => `<p class="resumen"><b style="color:var(--${i ? 'B' : 'A'})">${h(r.input.id)}</b>: ${r.summary.completed ? 'carrera completa' : `<b>incompleta</b> (${r.summary.plannedDistance_m ? `${fmt(r.summary.distance_m, 0)} de ${fmt(r.summary.plannedDistance_m, 0)} m` : `${fmt(r.summary.time_s, 1)} de ${fmt(r.summary.plannedTime_s, 1)} s`})`} · activa ${fmt(r.summary.activa_s, 1)} s · pausa ${fmt(r.summary.pausa_s, 1)} s · sin señal ${fmt(r.summary.contingencia_s, 1)} s${r.segments.some((s) => s.standingNotAllowed_s) ? ` · de pie en tramo no permitido ${fmt(r.segments.reduce((a, s) => a + (s.standingNotAllowed_s || 0), 0), 1)} s (sin bono)` : ''}</p>`).join('') : '';
   const tablaTramos = (r, i) => `<h3 style="color:var(--${i ? 'B' : 'A'})">Por tramo · ${h(r.input.id)}</h3><div class="tabla"><table><thead><tr><th>Tramo</th><th class="num">Tiempo (s)</th><th class="num">Distancia (m)</th><th class="num">V inicio (m/s)</th><th class="num">V final (m/s)</th><th class="num">V media (m/s)</th><th class="num">Vueltas</th><th class="num">Propulsión (m/s²)</th><th class="num">Mult. postura</th><th class="num">Pendiente (%)</th><th class="num">Término pendiente (m/s²)</th><th class="num">rpm</th>${C ? '<th class="num">Δ distancia B−A</th>' : ''}</tr></thead><tbody>${r.segments.map((s) => {
     const ct = C?.tramos.find((t) => t.id === s.id);
     const dd = ct?.comparable ? ct.campos.find((x) => x.campo === 'distance_m') : null;
@@ -462,7 +489,7 @@ function leerEntradas(now, seg, tSesion) {
   if (demo) {
     const corte = now < demoCorteHasta;
     return { rpm: corte ? null : +demoRpm(seg, tSesion).toFixed(2), rpmEstado: corte ? 'obsoleta' : 'valida', vueltasSensor: null, hr: Math.round(120 + 20 * Math.sin(tSesion / 60)), hrEstado: 'valida', kmh: null, velEstado: 'ausente',
-      postura: seg?.posture || 'seated', posturaConfianza: 1, giro: 'neutro', giroValor: 0 };
+      postura: seg?.posture || 'seated', posturaConfianza: 1, giro: seg?.turn || 'neutro', giroValor: seg?.turn === 'izquierda' ? -0.6 : seg?.turn === 'derecha' ? 0.6 : 0 };
   }
   const rpm = cad.rpm(now);
   const eCad = !cad.dispositivo ? 'ausente' : cad.estado === 'valida' && rpm == null ? 'obsoleta' : cad.estado === 'conectando' ? 'desconectada' : cad.estado;
@@ -517,7 +544,9 @@ $('bIniciar').onclick = () => {
       muestras: [], eventos: [],
     },
   };
-  $('vivoConfig').hidden = true; $('vivoRun').hidden = false; $('lvBbox').hidden = !b; $('bPausa').textContent = 'Pausar';
+  sesion.perfil = construirPerfil(carreras[0].input);
+  $('tab-vivo').classList.add('corriendo'); $('carrera').hidden = false; $('lvBbox').hidden = !b; $('bPausa').textContent = 'Pausar';
+  window.scrollTo(0, 0);
   keepAwake(); beep(); say('Registro iniciado.');
   sesion.timer = setInterval(tick, 100);
 };
@@ -538,22 +567,119 @@ function tick() {
   pintarSensores(x); pintarVivo(x);
   if (s.carreras.every((c) => c.terminada)) { say('Fin del escenario.'); finalizar(); }
 }
+/* ---- Vista de carrera ---- */
+const nombreTerreno = (seg) => { const k = terrenoDe(seg); return k ? TERRENOS[k].nombre : 'Terreno personalizado'; };
+const colorTerreno = (seg) => { const k = terrenoDe(seg); return k ? TERRENOS[k].color : COLOR_OTRO; };
+const relieve = (g) => (g > 0 ? `Subida ${g} %` : g < 0 ? `Bajada ${-g} %` : 'Llano');
+function construirPerfil(esc) {
+  const porD = M.esDistancia(esc);
+  let ancho = esc.segments.map((s) => s.length_m);
+  if (!porD) { // por tiempo: el relieve usa la distancia que daría la cadencia de cada tramo
+    const r = M.simular({ ...esc, segments: esc.segments.map((s) => ({ ...s, posture: s.standingAllowed ? s.posture : 'seated' })) }, { traza: false });
+    ancho = esc.segments.map((s, i) => (r.ok ? r.resultado.segments[i].distance_m : s.duration_s * 4));
+  }
+  let x = 0, y = 0;
+  const tramos = esc.segments.map((seg, i) => {
+    const w = porD ? seg.length_m : seg.duration_s, dy = (ancho[i] * seg.grade_pct) / 100;
+    const t = { seg, x0: x, x1: x + w, y0: y, y1: y + dy };
+    x += w; y += dy; return t;
+  });
+  return { porD, tramos, total: x };
+}
+function dibujarPerfil(pos) {
+  const c = $('cPerfil'), p = sesion?.perfil; if (!c || !p || !c.clientWidth) return;
+  const dpr = window.devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight;
+  if (c.width !== W * dpr) { c.width = W * dpr; c.height = H * dpr; }
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const ys = p.tramos.flatMap((t) => [t.y0, t.y1]), y0 = Math.min(...ys), y1 = Math.max(...ys), rango = Math.max(1, y1 - y0);
+  const ML = 8, MR = 8, MT = 30, MB = 22, base = H - MB;
+  const X = (v) => ML + (v / p.total) * (W - ML - MR), Y = (v) => MT + 10 + (1 - (v - y0) / rango) * (base - MT - 30);
+  for (const t of p.tramos) {
+    g.fillStyle = colorTerreno(t.seg);
+    g.beginPath(); g.moveTo(X(t.x0), base); g.lineTo(X(t.x0), Y(t.y0)); g.lineTo(X(t.x1), Y(t.y1)); g.lineTo(X(t.x1), base); g.closePath(); g.fill();
+    g.strokeStyle = '#ffffffaa'; g.beginPath(); g.moveTo(X(t.x1), base); g.lineTo(X(t.x1), Y(t.y1)); g.stroke();
+    const mid = (X(t.x0) + X(t.x1)) / 2, w = X(t.x1) - X(t.x0);
+    g.fillStyle = '#24372d'; g.font = '11px system-ui,sans-serif'; g.textAlign = 'center';
+    if (w > 54) g.fillText(nombreTerreno(t.seg).split(' ')[0], mid, base + 14);
+    if (t.seg.turn) { g.font = 'bold 18px system-ui,sans-serif'; g.fillStyle = '#5E9D9C'; g.fillText(t.seg.turn === 'izquierda' ? '↰' : '↱', mid, MT - 8); }
+  }
+  g.strokeStyle = '#24372d'; g.lineWidth = 2.5; g.beginPath();
+  p.tramos.forEach((t, i) => { if (!i) g.moveTo(X(t.x0), Y(t.y0)); g.lineTo(X(t.x1), Y(t.y1)); }); g.stroke();
+  // lo que falta, más claro
+  const px = X(Math.min(pos, p.total));
+  g.fillStyle = '#ffffff73'; g.fillRect(px, 0, W - MR - px, base);
+  // marcador
+  const t = p.tramos.find((t) => pos <= t.x1) || p.tramos[p.tramos.length - 1];
+  const fr = t.x1 > t.x0 ? (Math.min(pos, t.x1) - t.x0) / (t.x1 - t.x0) : 0, py = Y(t.y0 + fr * (t.y1 - t.y0));
+  g.strokeStyle = '#C08B4E'; g.lineWidth = 2; g.beginPath(); g.moveTo(px, base); g.lineTo(px, py); g.stroke();
+  g.fillStyle = '#C08B4E'; g.beginPath(); g.arc(px, py, 9, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.stroke();
+  g.textAlign = 'left';
+}
+function vEstable(P, beasts, seg, rpm, postura) {
+  const f = M.factores(P, beasts, seg, rpm, postura);
+  const net = f.prop - seg.rolling_mps2 - P.gradeCoef_mps2_per_pct * seg.grade_pct;
+  if (!(P.drag_per_m > 0)) return null;
+  return net > 0 ? Math.min(P.maxSpeed_mps, Math.sqrt(net / P.drag_per_m)) : 0;
+}
+function pideNivel(c, i) {
+  const t = c.input.segments[i], prev = c.input.segments[i - 1];
+  const verbo = !prev || prev.level === t.level ? 'Nivel' : t.level > prev.level ? 'Sube a nivel' : 'Baja a nivel';
+  return { verbo, txt: `${verbo} ${t.level}${t.standingAllowed ? ' · de pie permitido' : ' · sentada'}` };
+}
 function anunciarTramo(c) {
-  const t = c.tramo; beep(); say(`Tramo ${t.id}. Pendiente ${t.grade_pct} por ciento.${t.standingAllowed ? ' De pie permitido.' : ''}`);
+  const t = c.tramo, n = pideNivel(c, c.iSeg);
+  beep();
+  say(`${nombreTerreno(t)}. ${relieve(t.grade_pct).replace('%', 'por ciento')}. ${n.verbo} ${t.level}.${t.standingAllowed ? ' Puedes ponerte de pie.' : ''}${t.turn ? ` Curva a la ${t.turn}.` : ''}`);
 }
 function pintarVivo(x) {
-  const s = sesion, A = s.carreras[0], t = A.terminada ? null : A.tramo, sig = A.input.segments[A.iSeg + 1];
+  const s = sesion, A = s.carreras[0], t = A.terminada ? null : A.tramo, i = A.iSeg, sig = A.input.segments[i + 1], P = A.P;
   const modo = s.pausa ? 'pausa' : x.rpmEstado !== 'valida' || x.rpm == null ? 'contingencia' : 'activa';
   const mEl = $('vivoModo'); mEl.className = 'modo ' + modo;
-  mEl.textContent = modo === 'pausa' ? 'En pausa: reloj y física congelados' : modo === 'contingencia' ? `Sin señal de cadencia (${ESTADO_TXT[x.rpmEstado]}): la carrera está detenida hasta que vuelva la señal` : x.rpm === 0 ? 'Activa · sin pedaleo: el trineo sigue por inercia' : 'Activa';
-  $('lvTramo').textContent = t ? `${A.iSeg + 1}/${A.input.segments.length} · ${t.id}` : 'Fin';
-  $('lvPend').textContent = t ? `${t.grade_pct} %` : '—';
-  $('lvPost').textContent = t ? (t.standingAllowed ? 'De pie permitido' : 'Sentada') : '—';
-  $('lvSig').textContent = sig ? `${sig.id} · ${sig.grade_pct} %` : '—';
-  const tr = A.st.t; $('lvT').textContent = mmss(tr); $('lvTp').textContent = `/ ${mmss(A.total)}`;
+  mEl.textContent = modo === 'pausa' ? 'En pausa: reloj y física congelados' : modo === 'contingencia' ? `Sin señal de cadencia (${ESTADO_TXT[x.rpmEstado]}): la carrera está detenida hasta que vuelva la señal` : x.rpm === 0 ? 'Sin pedaleo: el trineo sigue por inercia' : 'En carrera';
+  const porD = A.porDistancia, pos = porD ? A.st.x : A.st.t, total = porD ? A.totalDist : A.total;
+  // banner
+  const ban = $('cBanner');
+  if (t) {
+    const col = colorTerreno(t); ban.style.background = col; ban.classList.toggle('oscuro', terrenoDe(t) === 'barro');
+    $('cTramoN').textContent = `Tramo ${i + 1} de ${A.input.segments.length} · ${t.id}`;
+    $('cTerreno').textContent = `${nombreTerreno(t)} · ${relieve(t.grade_pct)}`;
+    $('cPide').textContent = pideNivel(A, i).txt;
+    const rpm = x.rpm ?? 0, postura = x.postura === 'standing' ? 'standing' : 'seated';
+    const ref = { ...t, grade_pct: 0, driveFactor: 1, rolling_mps2: 0.18, standingAllowed: false };
+    const va = vEstable(P, A.input.beasts, t, rpm, postura), vr = vEstable(P, A.input.beasts, ref, rpm, 'seated');
+    $('cRend').textContent = rpm > 0 && va != null && vr > 0 ? Math.round((va / vr) * 100) + ' %' : '—';
+    $('cRendTxt').textContent = rpm > 0 ? 'de lo que avanzarías en tierra plana con esta cadencia' : 'pedalea para ver cuánto rinde este terreno';
+    const f = M.factores(P, A.input.beasts, t, rpm, postura);
+    $('lvPostP').textContent = f.M > 1 ? `bono de escalada ×${fmt(f.M, 2)}` : x.postura === 'standing' && !t.standingAllowed ? 'aquí de pie no da bono' : '';
+  } else { $('cTerreno').textContent = 'Meta'; $('cPide').textContent = ''; $('cRend').textContent = '—'; }
+  // perfil y progreso
+  dibujarPerfil(pos);
+  const pct = total ? Math.min(100, (pos / total) * 100) : 0;
+  $('cBar').style.width = pct + '%';
+  $('cProg').textContent = porD ? `${fmt(A.st.x, 0)} / ${fmt(total, 0)} m · ${Math.floor(pct)} %` : `${mmss(A.st.t)} / ${mmss(total)} · ${fmt(A.st.x, 0)} m`;
+  const finTramo = porD ? A.acum.x0 + (t?.length_m ?? 0) : A.acum.t0 + (t?.duration_s ?? 0);
+  const falta = finTramo - pos;
+  $('cSig').innerHTML = !t ? '' : sig ? `En <b>${porD ? fmt(Math.max(0, falta), 0) + ' m' : mmss(Math.max(0, falta))}</b>: ${h(nombreTerreno(sig))} · ${h(relieve(sig.grade_pct))} · ${h(pideNivel(A, i + 1).txt)}${sig.turn ? ` · curva a la ${sig.turn}` : ''}` : `<b>Última parte</b>: faltan ${porD ? fmt(Math.max(0, falta), 0) + ' m' : mmss(Math.max(0, falta))} para la meta`;
+  // métricas
+  $('lvV').textContent = fmt(A.st.v * 3.6, 1);
   $('lvRpm').textContent = x.rpm == null ? '—' : Math.round(x.rpm);
-  $('lvV').textContent = fmt(A.st.v * 3.6, 1); $('lvX').textContent = fmt(A.st.x, 1);
+  $('lvT').textContent = mmss(A.st.t); $('lvTp').textContent = porD ? '' : `/ ${mmss(A.total)}`;
+  $('lvRestLab').textContent = 'Faltan'; $('lvRest').textContent = porD ? fmt(Math.max(0, total - A.st.x), 0) : mmss(Math.max(0, total - A.st.t)); $('lvRestU').textContent = porD ? 'm' : '';
+  $('lvPostD').textContent = POST_TXT[x.postura];
   if (s.carreras[1]) $('lvXB').textContent = fmt(s.carreras[1].st.x, 1);
+  // curvas (solo visual)
+  const proxima = sig?.turn && (porD ? falta < 60 : falta < 10);
+  const curva = t?.turn || (proxima ? sig.turn : null);
+  $('cCurva').hidden = !curva;
+  if (curva) {
+    const dePie = x.postura === 'standing';
+    $('cCurvaTxt').textContent = t?.turn ? (dePie ? `Curva a la ${t.turn}: de pie, conducción automática` : `Curva a la ${t.turn}: gira la cabeza ${t.turn === 'izquierda' ? '←' : '→'}`) : `Curva a la ${curva} en ${porD ? fmt(falta, 0) + ' m' : mmss(falta)}`;
+    const obj = curva === 'izquierda' ? 0 : 2;
+    document.querySelectorAll('.carriles span').forEach((sp, k) => sp.classList.toggle('obj', k === obj));
+    const gv = Math.max(-1, Math.min(1, x.giroValor ?? 0));
+    $('cCabeza').style.left = `calc(${50 + gv * 33}% - 12px)`;
+  }
+  $('cSens').textContent = `Cadencia ${ESTADO_TXT[x.rpmEstado]} · pulso ${x.hr ?? '—'} · cámara ${demo ? 'simulada' : cam.encendida ? (cam.calib ? 'calibrada' : 'sin calibrar') : 'apagada'}`;
   const nivel = s.nivelManual ?? t?.level;
   document.querySelectorAll('[data-nivel]').forEach((b) => b.classList.toggle('on', +b.dataset.nivel === nivel));
 }
@@ -563,7 +689,7 @@ $('bDescartar').onclick = () => { if (sesion && confirm('¿Descartar este regist
 $('bFin').onclick = () => finalizar();
 function cerrarSesion() {
   clearInterval(sesion?.timer); sesion = null; try { wake?.release(); } catch (e) {}
-  $('vivoConfig').hidden = false; $('vivoRun').hidden = true;
+  $('tab-vivo').classList.remove('corriendo'); $('carrera').hidden = true;
 }
 async function finalizar() {
   const s = sesion; if (!s) return;

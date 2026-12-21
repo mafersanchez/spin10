@@ -1,4 +1,5 @@
 :root{--bg:#f4f1e7;--panel:#fffdf5;--ink:#24372d;--muted:#596c61;--line:#d7ddcf;--green:#355b44;--sage:#9EB18B;--teal:#5E9D9C;--amber:#C08B4E;--ivory:#E6D7B7;--dark:#21372b;--err:#a8432f;--A:#355b44;--B:#C08B4E}
+[hidden]{display:none!important}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
 button,select,input{font:inherit;color:inherit}
@@ -81,3 +82,26 @@ tr.errfila td{border-bottom:0;padding:0 8px 6px;color:var(--err);font-size:12px;
 .difs li{font-family:ui-monospace,monospace;font-size:13px}
 .pos{color:var(--green)}.neg{color:var(--err)}
 @media(max-width:900px){.cols,.cols.vivo,.graficos,.camfila{grid-template-columns:1fr}.sensores{grid-template-columns:1fr 1fr}}
+/* ---- Vista de carrera ---- */
+#tab-vivo.corriendo .cols.vivo{display:none}
+#carrera{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+#carrera .modo{margin:0}
+.banner{display:flex;justify-content:space-between;gap:12px;align-items:center;border-radius:10px;padding:12px 16px;background:#b89668;color:#1d2b22;transition:background .4s}
+.banner small{display:block;font-size:12px;opacity:.8}
+.banner b{font-family:Georgia,serif;font-weight:500;font-size:34px;line-height:1.1;margin-right:10px}
+.banner span{font-size:20px;font-weight:650}
+.banner .bder{text-align:right}.banner .bder b{font-size:30px;margin:0}.banner .bder span{display:block;font-size:12px;font-weight:500;opacity:.8}
+.banner.oscuro{color:#f4f1e7}
+.perfil canvas{width:100%;height:190px;display:block;background:#fff;border:1px solid var(--line);border-radius:8px}
+.progreso{display:flex;align-items:center;gap:12px}
+.pbar{flex:1;height:16px;background:#e3e8dc;border-radius:8px;overflow:hidden}.pbar i{display:block;height:100%;width:0;background:var(--green);transition:width .3s}
+.progreso b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sig{font-size:15px;color:var(--muted)}.sig b{color:var(--ink)}
+#carrera .grandes{margin:0}
+.curvabox{display:flex;align-items:center;gap:16px;padding:10px 14px;border-radius:8px;background:#e9f1f0;border:1px solid var(--teal)}
+.curvabox b{font-size:20px;display:block}.curvabox small{color:var(--muted)}
+.carriles{position:relative;flex:1;display:grid;grid-template-columns:repeat(3,1fr);gap:4px;height:34px}
+.carriles span{background:#cfdcd7;border-radius:5px}.carriles span.obj{background:var(--teal)}
+.carriles i{position:absolute;top:5px;width:24px;height:24px;border-radius:12px;background:var(--amber);border:2px solid #fff;left:calc(50% - 12px);transition:left .12s}
+.pie{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+@media(max-width:900px){.banner b{font-size:26px}.banner span{font-size:16px}}

@@ -202,3 +202,29 @@ test('REPLAY-02: misma grabación con dos configuraciones', () => {
   const c = comparar(a, b);
   assert.deepEqual(c.diferencias.map((d) => d.ruta).sort(), ['params.climbBonusMax', 'segments[1].standingAllowed']);
 });
+
+/* ---------- Meta por distancia y terrenos (extensión del 21-dic) ---------- */
+import { TERRENOS } from '../lab/terrenos.js';
+const recorrido = (terr, o = {}) => ({ ...clone(caso('T01-A')), id: 'D-' + terr, meta: 'distancia',
+  segments: [{ ...clone(caso('T01-A').segments[0]), id: 'tramo', duration_s: undefined, length_m: 200, terrain: terr, driveFactor: TERRENOS[terr].driveFactor, rolling_mps2: TERRENOS[terr].rolling_mps2, ...o }] });
+
+test('Distancia: la meta en metros termina al cruzarla; arena tarda más que tierra', () => {
+  const t = run(recorrido('tierra')), a = run(recorrido('arena'));
+  assert.ok(t.summary.completed && a.summary.completed);
+  assert.ok(t.summary.distance_m >= 200 && t.summary.distance_m < 201.3);
+  assert.ok(a.summary.time_s > t.summary.time_s * 1.2, `${a.summary.time_s} vs ${t.summary.time_s}`);
+  assert.ok(validarEscenario({ ...recorrido('tierra'), segments: [{ ...recorrido('tierra').segments[0], length_m: 0 }] }).length);
+  assert.ok(validarEscenario({ ...recorrido('tierra'), segments: [{ ...recorrido('tierra').segments[0], turn: 'arriba' }] }).length);
+});
+
+test('Distancia: sin pedalear no se llega (tope 3600 s) y en vivo coincide con el sintético', () => {
+  const r = run(recorrido('tierra', { rpm: 0 }));
+  assert.equal(r.summary.completed, false);
+  const esc = recorrido('arena');
+  const s = run(esc).summary;
+  const g = grabacionCte(Math.ceil(s.time_s) + 2, {});
+  const v = simularGrabacion(esc, g).resultado.summary;
+  assert.ok(v.completed);
+  near(v.distance_m, s.distance_m, 1e-6, 'distancia en vivo');
+  near(v.time_s, s.time_s, 1e-6, 'tiempo en vivo');
+});

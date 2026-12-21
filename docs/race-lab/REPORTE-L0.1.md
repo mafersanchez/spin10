@@ -38,6 +38,9 @@ Valores con tolerancia: las vueltas se comparan con ±0,001 porque la tabla del 
 5. **Confianza de postura**: el módulo de cámara no da una confianza propia; se define como distancia al umbral (0 a 1). Por debajo de 0,2 la postura cuenta como indeterminada (sin bono).
 6. **Superficies**: el contrato solo tiene `driveFactor` y `rolling_mps2`. Para usar los terrenos del GDD (nieve, arena, hielo…) falta una tabla de valores aprobada; no inventé ninguno.
 
+7. **Recorridos por distancia, terrenos con nombre y curvas visuales** (pedido de Mafer para probar la experiencia). Los valores de cada terreno son una propuesta mía y necesitan aprobación.
+8. **El nivel no cambia la velocidad.** En L0.1 el nivel solo se registra (no hay medidor de resistencia). Si un terreno pide "sube a N3", subirlo no ayuda en el juego; normalmente bajará la cadencia y el trineo irá aún más lento. Hay que decidir si eso es lo deseado o si el nivel declarado debe tener efecto.
+
 ## 5. Limitaciones y riesgos conocidos
 
 - **Cadencia en cero vs. sin señal**: el modelo distingue "0 rpm válido" solo si el sensor sigue enviando paquetes al dejar de pedalear. Si el Wahoo CADENCE deja de transmitir, un frenazo largo se verá como contingencia (reloj congelado). Hay que comprobarlo en la bici.

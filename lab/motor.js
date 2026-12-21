@@ -36,6 +36,10 @@ export const CURVE_PRESETS = Object.freeze({
 });
 
 const EPS = 1e-9;
+/** Meta del recorrido: 'tiempo' (tramos por duración, por defecto) o 'distancia' (tramos por metros). */
+export const esDistancia = (esc) => esc?.meta === 'distancia';
+export const longitudTotal = (esc) => (esc.segments || []).reduce((a, s) => a + (s.length_m || 0), 0);
+export const CURVAS = ['izquierda', 'derecha'];
 export const clamp = (x, lo, hi) => Math.min(hi, Math.max(lo, x));
 const fin = (x) => typeof x === 'number' && Number.isFinite(x);
 export const clone = (o) => JSON.parse(JSON.stringify(o));
@@ -66,6 +70,8 @@ export function validarEscenario(esc, { permitirDePieNoPermitido = false } = {})
   const err = (ruta, mensaje) => E.push({ ruta, mensaje });
   if (!esc || typeof esc !== 'object') return [{ ruta: '', mensaje: 'El escenario no es un objeto.' }];
   if (typeof esc.id !== 'string' || !esc.id.trim()) err('id', 'El identificador no puede estar vacío.');
+  if (esc.meta !== undefined && esc.meta !== 'tiempo' && esc.meta !== 'distancia') err('meta', 'La meta debe ser tiempo o distancia.');
+  const porDist = esDistancia(esc);
   if (esc.modelVersion !== MODEL_VERSION) err('modelVersion', `La versión del modelo debe ser ${MODEL_VERSION}.`);
 
   const p = esc.params;
@@ -122,8 +128,10 @@ export function validarEscenario(esc, { permitirDePieNoPermitido = false } = {})
       if (typeof s.id !== 'string' || !s.id.trim()) err(`${r}.id`, 'Identificador vacío.');
       else if (ids.has(s.id)) err(`${r}.id`, `Identificador repetido: ${s.id}.`);
       else ids.add(s.id);
-      if (!fin(s.duration_s) || s.duration_s <= 0) err(`${r}.duration_s`, 'La duración debe ser mayor que 0.');
+      if (porDist) { if (!fin(s.length_m) || s.length_m <= 0) err(`${r}.length_m`, 'El largo debe ser mayor que 0 m.'); }
+      else if (!fin(s.duration_s) || s.duration_s <= 0) err(`${r}.duration_s`, 'La duración debe ser mayor que 0.');
       else { total += s.duration_s; pasos += Math.ceil(s.duration_s / dt - EPS); }
+      if (s.turn != null && !CURVAS.includes(s.turn)) err(`${r}.turn`, 'La curva debe ser izquierda, derecha o ninguna.');
       if (!fin(s.grade_pct) || s.grade_pct < -30 || s.grade_pct > 30) err(`${r}.grade_pct`, 'La pendiente debe estar entre -30 y 30 %.');
       if (!fin(s.driveFactor) || s.driveFactor < 0 || s.driveFactor > 1) err(`${r}.driveFactor`, 'Debe estar entre 0 y 1.');
       if (!fin(s.rolling_mps2) || s.rolling_mps2 < 0) err(`${r}.rolling_mps2`, 'Debe ser ≥ 0.');
@@ -233,6 +241,20 @@ export function simular(esc, { traza = true, contribuciones = false } = {}) {
     const f = factores(P, input.beasts, seg, seg.rpm, seg.posture);
     const a = nuevoAcumTramo(seg, st);
     const t0 = st.t;
+    if (esDistancia(input)) {
+      // Meta en metros: se avanza con paso fijo hasta cruzar el final del tramo (sin dividir el último paso).
+      const fin_m = a.x0 + seg.length_m;
+      while (st.x < fin_m - EPS && st.t < LIMITS.maxDuration_s - EPS) {
+        const dt = P.dt_s;
+        const term = integrar(P, st, f, seg, seg.rpm, dt);
+        peak = Math.max(peak, st.v);
+        a.tAct += dt; a.sProp += f.prop * dt; a.sM += f.M * dt; a.sRpm += seg.rpm * dt;
+        if (traza) trace.push(filaTraza(input.id, seg, st, dt, seg.rpm, f, term, { level: seg.level, posture: seg.posture }, contribuciones));
+      }
+      segments.push(cerrarTramo(a, st));
+      if (st.x < fin_m - EPS) break; // límite de 3600 s
+      continue;
+    }
     const n = Math.floor(seg.duration_s / P.dt_s + EPS);
     const resto = seg.duration_s - n * P.dt_s;
     const pasos = resto > EPS ? n + 1 : n;
@@ -250,7 +272,7 @@ export function simular(esc, { traza = true, contribuciones = false } = {}) {
   }
   return {
     ok: true,
-    resultado: { format: RESULT_FORMAT, modelVersion: MODEL_VERSION, experimental: true, fuente: 'sintetica', input, summary: resumen(input, st, peak), segments, trace },
+    resultado: { format: RESULT_FORMAT, modelVersion: MODEL_VERSION, experimental: true, fuente: 'sintetica', input, summary: resumen(input, st, peak, esDistancia(input) ? { completed: st.x >= longitudTotal(input) - EPS, plannedDistance_m: longitudTotal(input) } : {}), segments, trace },
   };
 }
 
@@ -282,7 +304,9 @@ export class Carrera {
     this.segments = [];
     this.trace = traza ? [] : null;
     this.contribuciones = contribuciones;
-    this.total = this.input.segments.reduce((s, x) => s + x.duration_s, 0);
+    this.porDistancia = esDistancia(this.input);
+    this.total = this.porDistancia ? null : this.input.segments.reduce((s, x) => s + x.duration_s, 0);
+    this.totalDist = this.porDistancia ? longitudTotal(this.input) : null;
     this.tiempos = { activa_s: 0, pausa_s: 0, contingencia_s: 0 };
     this.transiciones = []; // cambios de modo {wall_s, de, a}
     this.modo = null;
@@ -330,7 +354,7 @@ export class Carrera {
     let restante = dt;
     while (restante > EPS && !this.terminada) {
       const seg = this.input.segments[this.iSeg];
-      const finTramo = this.acum.t0 + seg.duration_s;
+      const finTramo = this.porDistancia ? Infinity : this.acum.t0 + seg.duration_s;
       const h = Math.min(restante, finTramo - this.st.t);
       const postura = m.postura === 'standing' ? 'standing' : 'seated'; // indeterminada => sin bono
       const f = factores(P, this.input.beasts, seg, m.rpm, postura);
@@ -343,8 +367,10 @@ export class Carrera {
       if (this.trace) this.trace.push(filaTraza(this.input.id, seg, this.st, h, m.rpm, f, term,
         { level: m.nivel ?? seg.level, posture: m.postura, live: liveBase(MODOS.ACTIVA, { race_s: this.st.t, standing_not_allowed: noPermitido }) }, this.contribuciones));
       restante -= h;
-      if (this.st.t >= finTramo - EPS) {
-        this.st.t = finTramo;
+      const cruzaMeta = this.porDistancia && this.st.x >= this.acum.x0 + seg.length_m - EPS;
+      if (this.porDistancia && !cruzaMeta && this.st.t >= LIMITS.maxDuration_s - EPS) { this.terminada = true; this._cambioModo(MODOS.FIN); break; }
+      if (cruzaMeta || this.st.t >= finTramo - EPS) {
+        if (!this.porDistancia) this.st.t = finTramo;
         this.segments.push(cerrarTramo(a, this.st));
         this.iSeg++;
         if (this.iSeg >= this.input.segments.length) { this.terminada = true; this._cambioModo(MODOS.FIN); break; }
@@ -361,7 +387,7 @@ export class Carrera {
       format: RESULT_FORMAT, modelVersion: MODEL_VERSION, experimental: true, fuente: extra.fuente ?? 'en-vivo',
       input: clone(this.input),
       summary: resumen(this.input, this.st, this.peak, {
-        completed: this.terminada, plannedTime_s: this.total, ...this.tiempos,
+        completed: this.terminada && this.iSeg >= this.input.segments.length, plannedTime_s: this.total, plannedDistance_m: this.totalDist, ...this.tiempos,
       }),
       segments: segs, trace: this.trace ?? [], transiciones: this.transiciones, ...extra,
     };

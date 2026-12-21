@@ -38,6 +38,27 @@
 
   <!-- ============ EN VIVO ============ -->
   <section id="tab-vivo" class="tab">
+    <div id="carrera" hidden>
+      <div id="vivoModo" class="modo">—</div>
+      <div id="cBanner" class="banner"><div><small id="cTramoN">Tramo</small><b id="cTerreno">—</b><span id="cPide"></span></div><div class="bder"><small>Avance en este terreno</small><b id="cRend">—</b><span id="cRendTxt">de lo que avanzarías en tierra plana</span></div></div>
+      <div class="perfil"><canvas id="cPerfil"></canvas></div>
+      <div class="progreso"><div class="pbar"><i id="cBar"></i></div><b id="cProg">—</b></div>
+      <div id="cSig" class="sig">—</div>
+      <div class="grandes">
+        <div><small>Velocidad</small><b id="lvV">—</b><span>km/h</span></div>
+        <div><small>Cadencia</small><b id="lvRpm">—</b><span>rpm</span></div>
+        <div><small>Tiempo</small><b id="lvT">0:00</b><span id="lvTp"></span></div>
+        <div><small id="lvRestLab">Faltan</small><b id="lvRest">—</b><span id="lvRestU">m</span></div>
+        <div><small>Postura</small><b id="lvPostD" style="font-size:24px">—</b><span id="lvPostP"></span></div>
+        <div id="lvBbox" hidden><small>Distancia B</small><b id="lvXB">—</b><span>m</span></div>
+      </div>
+      <div id="cCurva" class="curvabox" hidden><div><b id="cCurvaTxt">Curva</b><small>Solo visual en esta versión: no cambia la velocidad.</small></div><div class="carriles"><span></span><span></span><span></span><i id="cCabeza"></i></div></div>
+      <div class="pie">
+        <div class="niveles"><span>Nivel</span><button data-nivel="1">N1</button><button data-nivel="2">N2</button><button data-nivel="3">N3</button><button data-nivel="4">N4</button></div>
+        <div class="botones" style="margin:0"><button id="bPausa">Pausar</button><button id="bFin" class="go">Finalizar y guardar</button><button id="bDescartar">Descartar</button></div>
+        <small id="cSens" class="nota"></small>
+      </div>
+    </div>
     <div class="cols vivo">
       <div class="panel">
         <h2>Sensores existentes</h2>
@@ -67,21 +88,8 @@
         <div id="vivoConfig">
           <label>Escenario A <select id="selVivoA"></select></label>
           <label>Escenario B (opcional, misma entrada) <select id="selVivoB"></select></label>
-          <p class="nota">El escenario define la línea de tiempo y el terreno. La cadencia y la postura salen de los sensores. El nivel parte del tramo y se puede cambiar abajo.</p>
+          <p class="nota">El escenario define el recorrido (terreno, pendiente, curvas y metros o tiempo de cada tramo). La cadencia y la postura salen de los sensores. El nivel parte del tramo y se puede cambiar durante la carrera.</p>
           <button id="bIniciar" class="go">Iniciar registro</button>
-        </div>
-        <div id="vivoRun" hidden>
-          <div id="vivoModo" class="modo">—</div>
-          <div class="tramo"><div><small>Tramo</small><b id="lvTramo">—</b></div><div><small>Pendiente</small><b id="lvPend">—</b></div><div><small>Postura</small><b id="lvPost">—</b></div><div><small>Siguiente</small><b id="lvSig">—</b></div></div>
-          <div class="grandes">
-            <div><small>Reloj de carrera</small><b id="lvT">0:00</b><span id="lvTp"></span></div>
-            <div><small>Cadencia</small><b id="lvRpm">—</b><span>rpm</span></div>
-            <div><small>Velocidad A</small><b id="lvV">—</b><span>km/h</span></div>
-            <div><small>Distancia A</small><b id="lvX">—</b><span>m</span></div>
-            <div id="lvBbox" hidden><small>Distancia B</small><b id="lvXB">—</b><span>m</span></div>
-          </div>
-          <div class="niveles"><span>Nivel declarado</span><button data-nivel="1">N1</button><button data-nivel="2">N2</button><button data-nivel="3">N3</button><button data-nivel="4">N4</button></div>
-          <div class="botones"><button id="bPausa">Pausar</button><button id="bFin" class="go">Finalizar y guardar</button><button id="bDescartar">Descartar</button></div>
         </div>
         <h2>Grabaciones</h2>
         <div id="listaGrab"></div>
