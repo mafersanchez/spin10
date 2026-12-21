@@ -38,9 +38,9 @@ main{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;p
 #medidor i{position:absolute;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink)}
 #medidor b{position:absolute;top:0;bottom:0;width:2px;background:var(--l2)}
 #medidor span,#volBar span{position:absolute;top:2px;font-size:12px;color:var(--mute)}
-#volBar{position:relative;height:34px;margin-top:10px;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow:hidden;display:none}
-#volBar i{position:absolute;top:0;bottom:0;width:8px;margin-left:-4px;border-radius:4px;background:var(--ink)}
-#volBar b{position:absolute;top:0;bottom:0;width:18px;margin-left:-9px;border-radius:6px;background:rgba(247,228,99,.45);border:2px solid var(--l2)}
+#volBar{position:relative;height:64px;margin-top:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);overflow:hidden;display:none}
+#volBar i{position:absolute;top:6px;bottom:6px;width:10px;margin-left:-5px;border-radius:4px;background:var(--ink)}
+#volBar b{position:absolute;top:2px;bottom:2px;width:22%;margin-left:-11%;border-radius:10px;background:rgba(247,228,99,.35);border:3px solid var(--l2)}
 #volBar u{position:absolute;top:0;bottom:0;left:50%;width:1px;background:var(--line)}
 #res table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
 #res td,#res th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}
@@ -69,7 +69,6 @@ ol{padding-left:20px;margin:8px 0;color:var(--mute);font-size:14px}
       <div id="vacio">Pon la tablet donde quedará durante la sesión, enciende la cámara y comprueba que se vean cabeza, hombros y, si se puede, caderas.<br>No se graba video: solo se guardan números.</div>
     </div>
     <div id="medidor" title="Altura medida frente al umbral"><span style="left:6px">sentada</span><span style="right:6px">de pie</span><b id="umb" style="display:none"></b><i id="aguja" style="left:0;display:none"></i></div>
-    <div id="volBar" title="Giro con la cabeza"><u></u><span style="left:6px">← izquierda</span><span style="right:6px">derecha →</span><b id="volObj" style="display:none"></b><i id="volYo" style="left:50%"></i></div>
     <p class="lab" id="info">Modelo: sin cargar</p>
   </section>
   <section>
@@ -84,6 +83,8 @@ ol{padding-left:20px;margin:8px 0;color:var(--mute);font-size:14px}
         <div class="lab" id="tLab">Prueba guiada (≈7 min)</div>
         <div class="big" id="tNom">Lista para empezar</div>
         <div class="lab" id="tSig">Primero calibra 20 s sentada y 20 s de pie; luego alterna posturas y al final, sentada, gira con la cabeza a cada lado y sigue la línea.</div>
+        <div id="volBar" title="Giro con la cabeza"><u></u><span style="left:6px">← izquierda</span><span style="right:6px">derecha →</span><b id="volObj" style="display:none"></b><i id="volYo" style="left:50%"></i></div>
+
       </div>
       <div class="bar" style="padding:12px 0 0;border:0">
         <button id="bGo" class="go" disabled>Empezar prueba guiada</button>
@@ -267,7 +268,7 @@ function siguiente(now){
   iT++;if(iT>=plan.length){terminar();return}
   tIni=now;const t=plan[iT];
   beep(t.pedida==='de pie'?660:880);
-  if(t.giro){say(t.giro.lado==='seguir'?'Sigue el recuadro amarillo con la cabeza':t.giro.lado==='centro'?'Al centro':`${['','Suave','Media','Fuerte'][t.giro.nivel]} a la ${t.giro.lado==='izq'?'izquierda':'derecha'}`);return}
+  if(t.giro){say(t.giro.lado==='seguir'?'Ahora mira la barra de abajo y mete la barra blanca en el recuadro amarillo moviendo la cabeza':t.giro.lado==='centro'?'Al centro':`${['','Suave','Media','Fuerte'][t.giro.nivel]} a la ${t.giro.lado==='izq'?'izquierda':'derecha'}`);return}
   say(t.cal?t.nombre+'. Quédate así y pedalea normal':(t.pedida?(t.pedida==='de pie'?'De pie':'Sentada'):'Modo libre'));
 }
 function paso(now){
@@ -301,7 +302,7 @@ function pintarEstado(now){
   const t=plan[iT],el=(now-tIni)/1000;
   $('tLab').textContent=t.cal?'Calibración':modo==='libre'?'Modo libre':t.giro?`Giro · tramo ${iT+1} de ${plan.length}`:`Tramo ${iT-1} de ${plan.length-2}`;
   $('tNom').textContent=t.giro?(t.giro.lado==='izq'?'← '+t.nombre:t.giro.lado==='der'?t.nombre+' →':t.nombre):t.pedida?(t.pedida==='de pie'?'De pie':'Sentada'):'Libre';$('tNom').className='big '+(t.pedida==='de pie'?'depie':t.pedida?'sentada':'');
-  $('tSig').textContent=t.dur===Infinity?`${Math.floor(el)} s registrados`:`${Math.ceil(t.dur-el)} s · `+(plan[iT+1]?'luego: '+(plan[iT+1].giro?plan[iT+1].nombre.toLowerCase():plan[iT+1].pedida??'libre'):'último tramo');
+  $('tSig').textContent=t.giro?.lado==='seguir'?`${Math.ceil(t.dur-el)} s · mueve la cabeza para meter la barra blanca dentro del recuadro amarillo`:t.dur===Infinity?`${Math.floor(el)} s registrados`:`${Math.ceil(t.dur-el)} s · `+(plan[iT+1]?'luego: '+(plan[iT+1].giro?plan[iT+1].nombre.toLowerCase():plan[iT+1].pedida??'libre'):'último tramo');
 }
 
 /* ---------- Resultado y exportación ---------- */
