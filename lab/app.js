@@ -32,6 +32,19 @@ let selId = null;
 let ultimo = null; // {resultados:[...], comparacion, fuente}
 const crudoCurvas = new Map(); // texto de curvas con formato inválido, por ruta
 
+// Escenario para la primera prueba con la bici (LIVE-01/02/03, REPLAY-01). Esfuerzo bajo, ~8 min.
+const seg = (id, duration_s, grade_pct, o = {}) => ({ id, duration_s, grade_pct, driveFactor: 1, rolling_mps2: 0.18, rpm: 75, referenceRpm: 100, posture: 'seated', level: 1, standingAllowed: false, ...o });
+const PRUEBA_BICI = {
+  id: 'PRUEBA-BICI', nombre: 'Prueba en la bici (8 min, suave)', plantilla: 'PRUEBA-BICI', modelVersion: M.MODEL_VERSION, params: { ...M.DEFAULT_PARAMS }, initialSpeed_mps: 0,
+  beasts: [1, 2, 3, 4].map((i) => ({ id: 'B' + i, preset: 'neutral', speed: 0.5, traction: 0.5, curve: M.clone(M.CURVE_PRESETS.neutral) })),
+  segments: [
+    seg('calentar', 120, 0),
+    seg('subida', 120, 8, { level: 2, rpm: 60, posture: 'standing', standingAllowed: true }),
+    seg('llano', 60, 0, { level: 2 }),
+    seg('bajada', 60, -6),
+    seg('calma', 120, 0),
+  ],
+};
 const guardar = () => localStorage.setItem(CLAVE, JSON.stringify(escenarios));
 const buscar = (id) => escenarios.find((e) => e.id === id);
 const actual = () => buscar(selId);
@@ -39,9 +52,14 @@ function idUnico(base) { let id = base, n = 2; while (buscar(id)) id = `${base}-
 
 async function cargar() {
   const fx = await (await fetch('lab/fixtures/arcade-lab-0.1.json')).json();
+  plantillas.set(PRUEBA_BICI.id, PRUEBA_BICI);
   for (const c of fx.casos) plantillas.set(c.id, { ...c.scenario, plantilla: c.id });
   try { escenarios = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch (e) { escenarios = []; }
-  if (!escenarios.length) { escenarios = [...plantillas.values()].map((e) => M.clone(e)); guardar(); }
+  // plantillas nuevas se agregan una sola vez (si el usuario las borra, no reaparecen)
+  let vistas = []; try { vistas = JSON.parse(localStorage.getItem(CLAVE + '.vistas')) || []; } catch (e) {}
+  if (!vistas.length && escenarios.length) vistas = escenarios.map((e) => e.plantilla).filter(Boolean);
+  for (const [id, e] of plantillas) if (!vistas.includes(id)) { if (!buscar(e.id)) escenarios.push(M.clone(e)); vistas.push(id); }
+  localStorage.setItem(CLAVE + '.vistas', JSON.stringify(vistas)); guardar();
   selId = escenarios[0]?.id;
 }
 
@@ -63,7 +81,7 @@ function renderLista() {
     if (!grupos.has(g)) grupos.set(g, []);
     grupos.get(g).push(e);
   }
-  const nombres = { T01: 'T01 · Terreno', T02: 'T02 · Escalada', T03: 'T03 · Pendientes', T04: 'T04 · Inercia', T05: 'T05 · Curvas' };
+  const nombres = { 'PRUEBA': 'Prueba en la bici', T01: 'T01 · Terreno', T02: 'T02 · Escalada', T03: 'T03 · Pendientes', T04: 'T04 · Inercia', T05: 'T05 · Curvas' };
   $('listaEsc').innerHTML = [...grupos].map(([g, es]) => `<div class="grupo">${h(nombres[g] || g)}</div>` +
     es.map((e) => `<div class="item ${e.id === selId ? 'sel' : ''}" data-id="${h(e.id)}"><span>${h(e.id)}</span><small>${h(e.nombre || '')}</small></div>`).join('')).join('');
 }
