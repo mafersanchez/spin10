@@ -395,12 +395,14 @@ export function diferencias(a, b, ruta = '') {
   return out;
 }
 
+// Campos descriptivos que no cambian la simulación
+export const META = ['id', 'nombre', 'plantilla', 'descripcion'];
 const CAMPOS_RESUMEN = ['time_s', 'distance_m', 'revolutions', 'endSpeed_mps', 'peakSpeed_mps', 'meanSpeed_mps'];
 const CAMPOS_TRAMO = ['time_s', 'distance_m', 'startSpeed_mps', 'endSpeed_mps', 'revolutions', 'meanSpeed_mps', 'propulsion_mps2', 'postureMultiplier'];
 const delta = (campo, a, b) => ({ campo, a, b, delta: b - a, deltaPct: a !== 0 ? ((b - a) / Math.abs(a)) * 100 : null });
 
 export function comparar(ra, rb) {
-  const diffs = diferencias(ra.input, rb.input).filter((d) => d.ruta !== 'id');
+  const diffs = diferencias(ra.input, rb.input).filter((d) => !META.includes(d.ruta));
   const resumenAB = CAMPOS_RESUMEN.map((c) => delta(c, ra.summary[c], rb.summary[c]));
   const idsB = new Map(rb.segments.map((s) => [s.id, s]));
   const tramos = ra.segments.map((sa) => {
@@ -431,4 +433,4 @@ export function aCSV(filas) {
 }
 export const trazaCSV = (...resultados) => aCSV(resultados.flatMap((r) => r.trace));
 export const tramosCSV = (...resultados) =>
-  aCSV(resultados.flatMap((r) => r.segments.map((s) => ({ scenario_id: r.summary.scenarioId, model_version: r.modelVersion, segment_id: s.id, ...s, id: undefined }))).map((o) => { delete o.id; return o; }));
+  aCSV(resultados.flatMap((r) => r.segments.map(({ id, ...s }) => ({ scenario_id: r.summary.scenarioId, model_version: r.modelVersion, source: r.fuente, segment_id: id, ...s }))));

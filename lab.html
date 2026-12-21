@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chimera · Race Lab L0.1</title>
+<link rel="stylesheet" href="lab/lab.css">
+</head>
+<body>
+<header class="top">
+  <div class="marca"><b>CHIMERA</b><span>Race Lab L0.1 · arcade-lab-0.1</span></div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="escenarios" class="on">Escenarios</button>
+    <button data-tab="vivo">En vivo y grabaciones</button>
+    <button data-tab="comparar">Comparar</button>
+    <button data-tab="resultados">Resultados</button>
+  </nav>
+  <span class="exp" title="Las cifras son virtuales: no son mediciones reales ni recomendaciones de entrenamiento">Datos experimentales</span>
+</header>
+<div id="aviso" class="aviso" hidden></div>
+
+<main>
+  <!-- ============ ESCENARIOS ============ -->
+  <section id="tab-escenarios" class="tab on">
+    <div class="cols">
+      <aside class="panel lista">
+        <h2>Escenarios</h2>
+        <div id="listaEsc"></div>
+        <div class="botones">
+          <button id="bNuevo">Nuevo escenario</button>
+          <button id="bImportEsc">Importar JSON</button>
+          <input type="file" id="fImportEsc" accept=".json,application/json" hidden>
+        </div>
+      </aside>
+      <div class="panel editor" id="editor"></div>
+    </div>
+  </section>
+
+  <!-- ============ EN VIVO ============ -->
+  <section id="tab-vivo" class="tab">
+    <div class="cols vivo">
+      <div class="panel">
+        <h2>Sensores existentes</h2>
+        <div class="sensores">
+          <div class="sensor" id="sCad"><button data-sensor="cad">Conectar cadencia</button><div class="val"><b id="vRpm">—</b><span>rpm</span></div><small id="eCad">desconectada</small><small id="vVueltas"></small></div>
+          <div class="sensor" id="sHr"><button data-sensor="hr">Conectar pulso</button><div class="val"><b id="vHr">—</b><span>lpm</span></div><small id="eHr">desconectada</small></div>
+          <div class="sensor" id="sVel"><button data-sensor="vel">Conectar velocidad</button><div class="val"><b id="vVel">—</b><span>km/h rueda</span></div><small id="eVel">opcional · solo contexto</small></div>
+        </div>
+        <label class="demo"><input type="checkbox" id="chkDemo"> Simulador de sensores (sin bicicleta; las grabaciones quedan marcadas como demo)</label>
+        <button id="bCorte" class="mini" hidden>Simular 5 s sin señal de cadencia</button>
+        <h2>Cámara</h2>
+        <div class="camfila">
+          <div class="stage"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div id="camVacio">Cámara apagada. No se graba vídeo: solo números.</div></div>
+          <div class="camdatos">
+            <div class="botones"><button id="bCam">Encender cámara</button><select id="selCam"><option value="user">Frontal</option><option value="environment">Trasera</option></select></div>
+            <div class="botones"><button id="bCalib" disabled>Calibrar (15 s sentada + 15 s de pie)</button></div>
+            <div class="kv"><span>Postura</span><b id="vPost">—</b></div>
+            <div class="kv"><span>Confianza</span><b id="vConf">—</b></div>
+            <div class="kv"><span>Giro (cabeza)</span><b id="vGiro">—</b></div>
+            <div class="volante"><i id="vVol"></i><span>←</span><span>→</span></div>
+            <small id="camInfo"></small>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Sesión de prueba</h2>
+        <div id="vivoConfig">
+          <label>Escenario A <select id="selVivoA"></select></label>
+          <label>Escenario B (opcional, misma entrada) <select id="selVivoB"></select></label>
+          <p class="nota">El escenario define la línea de tiempo y el terreno. La cadencia y la postura salen de los sensores. El nivel parte del tramo y se puede cambiar abajo.</p>
+          <button id="bIniciar" class="go">Iniciar registro</button>
+        </div>
+        <div id="vivoRun" hidden>
+          <div id="vivoModo" class="modo">—</div>
+          <div class="tramo"><div><small>Tramo</small><b id="lvTramo">—</b></div><div><small>Pendiente</small><b id="lvPend">—</b></div><div><small>Postura</small><b id="lvPost">—</b></div><div><small>Siguiente</small><b id="lvSig">—</b></div></div>
+          <div class="grandes">
+            <div><small>Reloj de carrera</small><b id="lvT">0:00</b><span id="lvTp"></span></div>
+            <div><small>Cadencia</small><b id="lvRpm">—</b><span>rpm</span></div>
+            <div><small>Velocidad A</small><b id="lvV">—</b><span>km/h</span></div>
+            <div><small>Distancia A</small><b id="lvX">—</b><span>m</span></div>
+            <div id="lvBbox" hidden><small>Distancia B</small><b id="lvXB">—</b><span>m</span></div>
+          </div>
+          <div class="niveles"><span>Nivel declarado</span><button data-nivel="1">N1</button><button data-nivel="2">N2</button><button data-nivel="3">N3</button><button data-nivel="4">N4</button></div>
+          <div class="botones"><button id="bPausa">Pausar</button><button id="bFin" class="go">Finalizar y guardar</button><button id="bDescartar">Descartar</button></div>
+        </div>
+        <h2>Grabaciones</h2>
+        <div id="listaGrab"></div>
+        <div class="botones"><button id="bImportGrab">Importar grabación</button><input type="file" id="fImportGrab" accept=".json,application/json" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARAR ============ -->
+  <section id="tab-comparar" class="tab">
+    <div class="panel">
+      <h2>Comparar A / B</h2>
+      <div class="ab">
+        <label>Fuente
+          <select id="selFuente"><option value="sintetica">Sintética (cadencia y postura de cada tramo)</option></select>
+        </label>
+        <label>A <select id="selA"></select></label>
+        <label>B <select id="selB"></select></label>
+      </div>
+      <div class="botones"><button id="bDuplicar">Duplicar A → B y editar</button><button id="bComparar" class="go">Ejecutar comparación</button></div>
+      <div id="difsPrevias"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTADOS ============ -->
+  <section id="tab-resultados" class="tab">
+    <div id="resultados" class="panel"><p class="nota">Ejecuta un escenario o una comparación para ver resultados.</p></div>
+  </section>
+</main>
+<script type="module" src="lab/app.js"></script>
+</body>
+</html>
