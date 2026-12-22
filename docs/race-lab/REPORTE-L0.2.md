@@ -40,6 +40,7 @@ Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0
 | A03 en bici | Bici | Igual | — | Pendiente |
 | A04 A/B desde la tablet | Navegador (escritorio) | Matriz sobre grabación | Funciona en Chrome de escritorio con la matriz B01 | Pendiente en tablet |
 | A05 Señales | Grabación | Explicar muestras vs duración | Ver sección 3 | Hecha |
+| A05 Giro y postura de pie a la vez | Regla | No aplica | El giro solo se mide sentada; de pie = conducción automática | Cerrada por definición |
 | B01 Cuatro configuraciones | Sintética + grabación | Efectos separados | La referencia de pie explica casi todo; el bono suma poco (sección 4) | Hecha |
 | B02 Matriz de pendientes | Sintética | Mínimos, velocidades, atasco, recuperación | 25 combinaciones superficie × pendiente | Hecha |
 | B03 Normalización vs especialización | Sintética | Comparar H1 y H2 | Cambia qué especie gana al estar de pie (sección 4) | Hecha, sin elegir |
@@ -63,7 +64,7 @@ Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0
 
 - **4.045 muestras en 8:12 (491,8 s).** El laboratorio pide una muestra cada 100 ms, pero la cámara (MediaPipe) ocupa el procesador de la tablet y retrasa el temporizador: la frecuencia real fue **8,2 por segundo** (intervalo mediano 121 ms, máximo 279 ms). **No afecta la física**: avanza en pasos fijos de 0,1 s sobre el reloj de pared (4.919 pasos) y usa la última muestra disponible. Tiempo de pared 491,9 s, de carrera 491,6 s, activo 491,6 s, sin señal 0,1 s, pausa 0. Desde L0.2 la grabación guarda su frecuencia efectiva y los resultados lo explican.
 - **Postura:** 22 rachas indeterminadas (5,9 s en total, la más larga 0,9 s). Con la retención de 1,5 s de L0.2 ninguna habría quitado el bono ni penalizado. Hubo 15 rebotes breves (menos de 1 s) entre sentada y de pie.
-- **Giro estando de pie:** 107 de 515 muestras de pie marcaron giro sin haber curva (21 %): de pie la cabeza se balancea. Hay que probar curvas de pie antes de que el giro tenga efecto en carrera.
+- **Giro estando de pie:** no aplica. El giro con la cabeza solo se mide sentada; de pie la conducción es automática. En L0.1 la cámara igual registraba un valor de giro de pie (por el balanceo de la cabeza); desde L0.2 de pie se registra como "no-aplica".
 - **Cadencia:** un solo hueco de 0,07 s; 4 rachas de 0 rpm válidas (6,7 s) = inercia correcta.
 - **Velocidad de rueda:** marcó 0 durante 38, 74, 30 y 11 s mientras pedaleaba (subida, arena y bajada). Solo es contexto; revisar imán o batería del Wahoo SPEED.
 
@@ -90,7 +91,6 @@ Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0
 | Tolerancia 2 s, retención de cámara 1,5 s, aviso anticipado 5 s | Mantener y confirmar en bici |
 | Agilidad como mitigación | No adoptar todavía |
 | Contingencia congela el reloj de carrera | Mantener (sin cambio desde L0.1) |
-| Giro con la cabeza estando de pie | Sin efecto hasta probar curvas de pie (21 % de falsos giros) |
 
 ## 6. Instrucciones para las próximas pruebas en la tablet
 

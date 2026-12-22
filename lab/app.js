@@ -552,7 +552,7 @@ $('bCalib').onclick = async () => {
 
 const ESTADO_TXT = { valida: 'válida', obsoleta: 'sin datos recientes', desconectada: 'desconectada', conectando: 'conectando…', ausente: 'no conectada' };
 const POST_TXT = { seated: 'Sentada', standing: 'De pie', indeterminate: 'Indeterminada' };
-const GIRO_TXT = { izquierda: '← Izquierda', derecha: 'Derecha →', neutro: 'Neutro', indeterminado: '—' };
+const GIRO_TXT = { izquierda: '← Izquierda', derecha: 'Derecha →', neutro: 'Neutro', indeterminado: '—', 'no-aplica': 'De pie: no se mide' };
 
 /* ---- Lectura unificada de entradas (real o simulador) ---- */
 let demo = false, demoCorteHasta = 0;
@@ -574,7 +574,8 @@ function leerEntradas(now, seg, tSesion) {
   return {
     rpm: rpm == null ? null : Math.round(rpm * 100) / 100, rpmEstado: eCad, vueltasSensor: cad.dispositivo ? cad.vueltas : null,
     hr: hr.lpm(), hrEstado: !hr.dispositivo ? 'ausente' : hr.estado, kmh: vel.kmh(now) == null ? null : Math.round(vel.kmh(now) * 10) / 10, velEstado: !vel.dispositivo ? 'ausente' : vel.estado,
-    postura: l.postura, posturaConfianza: l.posturaConfianza == null ? null : Math.round(l.posturaConfianza * 100) / 100, giro: l.giro, giroValor: l.giroValor == null ? null : Math.round(l.giroValor * 1000) / 1000,
+    postura: l.postura, posturaConfianza: l.posturaConfianza == null ? null : Math.round(l.posturaConfianza * 100) / 100, // el giro solo se mide sentada: de pie la conducción es automática y el balanceo de la cabeza no es giro
+    giro: l.postura === 'standing' ? 'no-aplica' : l.giro, giroValor: l.postura === 'standing' || l.giroValor == null ? null : Math.round(l.giroValor * 1000) / 1000,
   };
 }
 function pintarSensores(x) {

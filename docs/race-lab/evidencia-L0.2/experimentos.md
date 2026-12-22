@@ -23,7 +23,7 @@ _Tipo: grabación real_
 | Confianza de postura p10 / p50 | 0,90 / 1,00 |
 | Cadencia sin señal | 0,07 s en 242,1 s |
 | Cadencia 0 válida (dejó de pedalear) | 4 rachas, 6,7 s |
-| Giro marcado estando de pie (sin curvas de pie en la sesión) | 107 de 515 muestras de pie (21 %): falsos giros |
+| Giro estando de pie | no aplica: el giro solo se mide sentada (desde L0.2 de pie se registra como "no-aplica"; en esta grabación 107 de 515 muestras de pie traían un giro que se ignora) |
 | Velocidad de rueda en 0 más de 10 s | 37,7 s desde 153,1 s, 74,3 s desde 208,5 s, 29,7 s desde 289,7 s, 11,1 s desde 326,2 s |
 
 
@@ -227,9 +227,9 @@ _Tipo: sintética_
 
 | Tolerancia | Retraso 0,5 s | Retraso 1,5 s | Retraso 2,5 s | Retraso 3,5 s |
 |---|---|---|---|---|
-| 1 s | -0,0 % | -1,0 % | -2,4 % | -3,8 % |
-| 2 s | -0,0 % | -0,1 % | -1,1 % | -2,5 % |
-| 3 s | -0,0 % | -0,1 % | -0,2 % | -1,2 % |
+| 1 s | 0,0 % | -1,0 % | -2,4 % | -3,8 % |
+| 2 s | 0,0 % | -0,1 % | -1,1 % | -2,5 % |
+| 3 s | 0,0 % | -0,1 % | -0,2 % | -1,2 % |
 
 En la sesión 1, el hueco indeterminado al cambiar de postura fue de 0,15 s de mediana (máx. 0,91 s); la cámara retiene la última postura 1.5 s.
 

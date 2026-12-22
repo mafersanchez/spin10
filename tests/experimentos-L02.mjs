@@ -41,7 +41,7 @@ ${tabla(['Medida', 'Valor'], [
     ['Confianza de postura p10 / p50', `${f1(a.postura.confianza.p10, 2)} / ${f1(a.postura.confianza.p50, 2)}`],
     ['Cadencia sin señal', a.cadencia.sinSenal.map((r) => `${f1(r.dur_s, 2)} s en ${f1(r.desde_s)} s`).join(', ') || 'ninguna'],
     ['Cadencia 0 válida (dejó de pedalear)', `${a.cadencia.ceros} rachas, ${f1(a.cadencia.ceros_s)} s`],
-    ['Giro marcado estando de pie (sin curvas de pie en la sesión)', `${a.giroDePie.muestras} de ${a.giroDePie.muestrasDePie} muestras de pie (${f1((a.giroDePie.muestras / Math.max(1, a.giroDePie.muestrasDePie)) * 100, 0)} %): falsos giros`],
+    ['Giro estando de pie', `no aplica: el giro solo se mide sentada (desde L0.2 de pie se registra como "no-aplica"; en esta grabación ${a.giroDePie.muestras} de ${a.giroDePie.muestrasDePie} muestras de pie traían un giro que se ignora)`],
     ['Velocidad de rueda en 0 más de 10 s', a.rueda.cerosLargos.map((r) => `${f1(r.dur_s)} s desde ${f1(r.desde_s)} s`).join(', ') || 'ninguna'],
   ])}`);
 }
