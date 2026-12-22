@@ -84,3 +84,7 @@ Para probar la experiencia sin gráficos finales ni rivales:
 - **Curvas** (`turn: "izquierda" | "derecha"`): solo visuales; se muestra el carril pedido y la posición de la cabeza.
 - **Vista de carrera** (pestaña En vivo al iniciar): terreno y nivel pedido, "avance en este terreno" (velocidad estable con tu cadencia en este tramo / la misma en tierra plana), perfil del recorrido con marcador, distancia recorrida / total, próximo tramo, curvas y postura con bono de escalada.
 - Plantilla `RECORRIDO-PRUEBA`: 2150 m con tierra, hierba, subida 6 % (de pie permitido), arena, bajada, hielo y dos curvas.
+
+### Referencia de cadencia de pie (22-dic)
+
+`params.standingReferenceRpm` (opcional, 65 por defecto en escenarios nuevos): de pie en un tramo con `standingAllowed`, la cadencia relativa es `rpm / standingReferenceRpm` en lugar de `rpm / referenceRpm`. Motivo: en la prueba real Mafer pedaleó de pie a 53 rpm de mediana y sentada a 80. Los fixtures no la definen y conservan el comportamiento original.

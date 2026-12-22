@@ -13,7 +13,11 @@ export const DEFAULT_PARAMS = Object.freeze({
   drag_per_m: 0.04,
   climbBonusMax: 0.4,
   massFactor: 1,
+  // Extensión 22-dic (aprobada por Mafer): cadencia de referencia cuando está de pie en un tramo que lo permite.
+  // Opcional: si falta, se usa la referencia del tramo (comportamiento original de los fixtures).
+  standingReferenceRpm: 65,
 });
+export const PARAMS_OPCIONALES = ['standingReferenceRpm'];
 
 // Rangos válidos de cada parámetro (min/max inclusivos, gt = estrictamente mayor que)
 export const PARAM_RULES = Object.freeze({
@@ -24,6 +28,7 @@ export const PARAM_RULES = Object.freeze({
   drag_per_m: { min: 0, unidad: '1/m' },
   climbBonusMax: { min: 0, max: 1, unidad: '' },
   massFactor: { gt: 0, unidad: '' },
+  standingReferenceRpm: { gt: 0, unidad: 'rpm' },
 });
 
 export const LIMITS = Object.freeze({ maxDuration_s: 3600, maxSteps: 200000, minBeasts: 4, maxBeasts: 6 });
@@ -78,6 +83,7 @@ export function validarEscenario(esc, { permitirDePieNoPermitido = false } = {})
   if (!p || typeof p !== 'object') err('params', 'Faltan los parámetros del modelo.');
   else for (const [k, r] of Object.entries(PARAM_RULES)) {
     const v = p[k];
+    if (v == null && PARAMS_OPCIONALES.includes(k)) continue;
     if (!fin(v)) { err(`params.${k}`, 'Debe ser un número finito.'); continue; }
     if (r.min !== undefined && v < r.min) err(`params.${k}`, `Debe ser ≥ ${r.min}.`);
     if (r.max !== undefined && v > r.max) err(`params.${k}`, `Debe ser ≤ ${r.max}.`);
@@ -155,7 +161,9 @@ export function validarEscenario(esc, { permitirDePieNoPermitido = false } = {})
 
 /** Factores de propulsión para un tramo, una cadencia y una postura. */
 export function factores(params, beasts, seg, rpm, posture) {
-  const r = clamp(rpm / seg.referenceRpm, 0, 1);
+  const dePieValido = posture === 'standing' && seg.standingAllowed;
+  const ref = dePieValido && params.standingReferenceRpm > 0 ? params.standingReferenceRpm : seg.referenceRpm;
+  const r = clamp(rpm / ref, 0, 1);
   const w = clamp(seg.grade_pct / 20, 0, 1);
   let sum = 0, sumTr = 0;
   const contrib = beasts.map((b) => {
@@ -166,7 +174,7 @@ export function factores(params, beasts, seg, rpm, posture) {
   });
   const teamResponse = sum / beasts.length; // media: normaliza 4–6, sin coordinación
   const meanTraction = sumTr / beasts.length;
-  const M = posture === 'standing' && seg.standingAllowed ? 1 + params.climbBonusMax * w * meanTraction : 1;
+  const M = dePieValido ? 1 + params.climbBonusMax * w * meanTraction : 1;
   const prop = params.basePropulsion_mps2 * r * teamResponse * seg.driveFactor * M;
   return { r, w, teamResponse, meanTraction, M, prop, contrib };
 }
@@ -469,8 +477,9 @@ export const tramosCSV = (...resultados) =>
 export function rpmMinimaParaAvanzar(params, beasts, seg, posture = 'seated') {
   const resist = seg.rolling_mps2 + params.gradeCoef_mps2_per_pct * seg.grade_pct;
   if (resist <= 0) return 0;
+  const tope = Math.max(seg.referenceRpm, params.standingReferenceRpm || 0);
   for (let i = 1; i <= 200; i++) {
-    const rpm = (i / 200) * seg.referenceRpm;
+    const rpm = (i / 200) * tope;
     if (factores(params, beasts, seg, rpm, posture).prop > resist) return rpm;
   }
   return null;

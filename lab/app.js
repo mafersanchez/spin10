@@ -37,7 +37,7 @@ const crudoCurvas = new Map(); // texto de curvas con formato inválido, por rut
 const tramoR = (id, length_m, terrain, o = {}) => ({ id, length_m, grade_pct: 0, terrain, driveFactor: TERRENOS[terrain].driveFactor, rolling_mps2: TERRENOS[terrain].rolling_mps2, rpm: 75, referenceRpm: 100, posture: 'seated', level: 1, standingAllowed: false, ...o });
 const RECORRIDO = {
   id: 'RECORRIDO-PRUEBA', nombre: 'Recorrido de prueba (terrenos y curvas)', plantilla: 'RECORRIDO-PRUEBA', meta: 'distancia', modelVersion: M.MODEL_VERSION,
-  params: { ...M.DEFAULT_PARAMS, climbBonusMax: 0.6 }, // 22-dic: Mafer sintió el bono de pie bajo en la subida (0,4 → 0,6) initialSpeed_mps: 0,
+  params: { ...M.DEFAULT_PARAMS, climbBonusMax: 0.6 }, // 22-dic: bono de pie 0,4 → 0,6 y referencia de pie 65 rpm (decisiones de Mafer) initialSpeed_mps: 0,
   beasts: [1, 2, 3, 4].map((i) => ({ id: 'B' + i, preset: 'neutral', speed: 0.5, traction: 0.5, curve: M.clone(M.CURVE_PRESETS.neutral) })),
   segments: [
     tramoR('salida', 400, 'tierra'),
@@ -182,7 +182,7 @@ function renderEditor() {
   }).join('');
   const par = Object.entries(M.PARAM_RULES).map(([k, r]) => {
     const rango = [r.min !== undefined ? `≥ ${r.min}` : '', r.gt !== undefined ? `> ${r.gt}` : '', r.max !== undefined ? `≤ ${r.max}` : ''].filter(Boolean).join(', ');
-    return `<tr class="${e.params[k] !== M.DEFAULT_PARAMS[k] ? 'cambio' : ''}"><td><code>${k}</code></td><td>${num('params.' + k, e.params[k])}</td><td class="num">${M.DEFAULT_PARAMS[k]}</td><td>${h(r.unidad)}</td><td>${rango}</td><td><button class="mini" data-acc="resetParam" data-k="${k}">Por defecto</button></td></tr>`;
+    return `<tr class="${e.params[k] !== M.DEFAULT_PARAMS[k] ? 'cambio' : ''}"><td><code>${k}</code>${M.PARAMS_OPCIONALES.includes(k) ? '<br><small class="nota">vacío = usar la referencia del tramo</small>' : ''}</td><td>${num('params.' + k, e.params[k])}</td><td class="num">${M.DEFAULT_PARAMS[k]}</td><td>${h(r.unidad)}</td><td>${rango}</td><td><button class="mini" data-acc="resetParam" data-k="${k}">Por defecto</button></td></tr>`;
   }).join('');
   ed.innerHTML = `
     <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center">
@@ -256,7 +256,8 @@ $('editor').addEventListener('change', (ev) => {
   const el = ev.target, ruta = el.dataset.ruta; if (!ruta) return;
   const e = actual(), t = el.dataset.t, path = rutaAPath(ruta);
   let full = false;
-  if (t === 'n') set(e, path, parseNum(el.value));
+  if (t === 'n' && el.value === '' && M.PARAMS_OPCIONALES.includes(path[1])) delete e.params[path[1]];
+  else if (t === 'n') set(e, path, parseNum(el.value));
   else if (t === 'i') set(e, path, parseInt(el.value, 10));
   else if (t === 'b') set(e, path, el.checked);
   else if (t === 's') {

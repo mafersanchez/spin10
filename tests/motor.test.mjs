@@ -240,3 +240,14 @@ test('Cadencia mínima para avanzar: llano bajo, 20 % en hierba imposible sentad
   assert.ok(dePie > 80 && dePie < 95, String(dePie));
   assert.equal(rpmMinimaParaAvanzar(P, B, { ...e.segments[0], grade_pct: -6 }), 0);
 });
+
+test('Referencia de pie (22-dic): de pie a 58 rpm rinde más que sentada a 80 en subida; sin efecto si no se permite', async () => {
+  const { factores, DEFAULT_PARAMS } = await import('../lab/motor.js');
+  const e = caso('T01-A'), P = { ...e.params, standingReferenceRpm: 65 }, B = e.beasts;
+  const sub = { ...e.segments[0], grade_pct: 10, standingAllowed: true };
+  assert.ok(factores(P, B, sub, 58, 'standing').prop > factores(P, B, sub, 80, 'seated').prop);
+  const noPerm = { ...sub, standingAllowed: false };
+  assert.equal(factores(P, B, noPerm, 58, 'standing').prop, factores(P, B, noPerm, 58, 'seated').prop);
+  assert.equal(DEFAULT_PARAMS.standingReferenceRpm, 65);
+  assert.equal(validarEscenario({ ...clone(e), params: { ...e.params, standingReferenceRpm: 0 } }).length, 1);
+});

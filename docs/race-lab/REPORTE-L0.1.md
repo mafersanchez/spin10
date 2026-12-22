@@ -53,6 +53,8 @@ Valores con tolerancia: las vueltas se comparan con ±0,001 porque la tabla del 
 
 Hallazgos de diseño: (a) Mafer siente bajo el bono de pie en la subida; en RECORRIDO-PRUEBA se sube `climbBonusMax` a 0,6 (propuesta, pendiente de aprobación como valor por defecto). Con su grabación, 0,4 → 0,6 acorta la subida de 300 m solo de 80,2 a 79,3 s, porque de pie pedalea más lento y el bono se multiplica por la tracción media (0,5). (b) Con el modelo actual, una pendiente de 20 % en hierba no se puede subir sentada a ninguna cadencia y de pie exige 87 rpm: el trineo se queda en 0. El editor ahora muestra la cadencia mínima para avanzar por tramo y la carrera avisa cuando estás atascada.
 
+**Cambio aprobado por Mafer (22-dic): referencia de cadencia de pie.** De pie pedalea a una mediana de 53 rpm (sentada 80), y el modelo normalizaba todo contra `referenceRpm` = 100, así que estar de pie restaba propulsión. Nuevo parámetro opcional `standingReferenceRpm` (por defecto 65): de pie en un tramo que lo permite, `r = rpm / standingReferenceRpm`. Si falta, se usa la referencia del tramo, así que los fixtures T01–T05 no cambian (100/100). Con su grabación y bono 0,6, la subida de 300 m pasa de 80,2 s a 63,4 s. 20 % en hierba de pie pasa a pedir ≈ 56 rpm. Pendiente de validación por dirección creativa.
+
 ## 5. Limitaciones y riesgos conocidos
 
 - **Cadencia en cero vs. sin señal**: el modelo distingue "0 rpm válido" solo si el sensor sigue enviando paquetes al dejar de pedalear. Si el Wahoo CADENCE deja de transmitir, un frenazo largo se verá como contingencia (reloj congelado). Hay que comprobarlo en la bici.
