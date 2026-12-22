@@ -30,14 +30,17 @@ class SensorBLE {
       await c.startNotifications();
       this.conectando = false; this.conectado = true; this.onCambio();
     };
+    const reintentar = () => setTimeout(() => go().catch(() => { this.conectando = false; this.onCambio(); reintentar(); }), Math.max(1500, (this._sinReconectarHasta || 0) - performance.now()));
     dev.addEventListener('gattserverdisconnected', () => {
       this.conectado = false; this.onCambio();
       if (this._cerrado) return;
-      setTimeout(() => go().catch(() => { this.conectando = false; this.onCambio(); }), 1500);
+      reintentar();
     });
     try { await go(); } catch (e) { this.conectando = false; this.onCambio(); throw e; }
   }
   desconectar() { this._cerrado = true; try { this.dispositivo?.gatt?.disconnect(); } catch (e) {} }
+  /** Prueba A02: corta de verdad la conexión Bluetooth y no reconecta hasta pasados ms. */
+  cortar(ms = 10000) { if (!this.dispositivo) return false; this._sinReconectarHasta = performance.now() + ms; try { this.dispositivo.gatt.disconnect(); } catch (e) { return false; } return true; }
 }
 
 /** Cadencia (Wahoo CADENCE u otro CSC con datos de biela). */

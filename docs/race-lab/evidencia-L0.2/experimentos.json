@@ -1,0 +1,475 @@
+{
+ "generado": "2026-12-22T14:10:19.833Z",
+ "modelo": "arcade-lab-0.2",
+ "conGrabacion": true,
+ "datos": {
+  "A05": {
+   "muestras": 4045,
+   "duracion_s": 491.823,
+   "hzNominal": 10,
+   "hzEfectivo": 8.22247,
+   "intervalo_ms": {
+    "p10": 63,
+    "p50": 121,
+    "p90": 177,
+    "max": 279
+   },
+   "pasosFisica": 4919,
+   "tiempos": {
+    "pared_s": 491.9,
+    "carrera_s": 491.6,
+    "activa_s": 491.6,
+    "pausa_s": 0,
+    "contingencia_s": 0.1
+   },
+   "postura": {
+    "indeterminadas": 22,
+    "indeterminada_s": 5.851,
+    "indeterminadaMax_s": 0.912,
+    "indeterminadaP90_s": 0.36,
+    "transiciones": 10,
+    "huecoTransicionP50_s": 0.154,
+    "huecoTransicionMax_s": 0.912,
+    "rebotes": 15,
+    "confianza": {
+     "p10": 0.9,
+     "p50": 1
+    }
+   },
+   "cadencia": {
+    "sinSenal": [
+     {
+      "desde_s": 242.089,
+      "dur_s": 0.066
+     }
+    ],
+    "ceros": 4,
+    "ceros_s": 6.667
+   },
+   "giroDePie": {
+    "muestras": 107,
+    "muestrasDePie": 515
+   },
+   "rueda": {
+    "cero_s": 161.085,
+    "cerosLargos": [
+     {
+      "desde_s": 153.077,
+      "dur_s": 37.726
+     },
+     {
+      "desde_s": 208.454,
+      "dur_s": 74.267
+     },
+     {
+      "desde_s": 289.659,
+      "dur_s": 29.72
+     },
+     {
+      "desde_s": 326.225,
+      "dur_s": 11.103
+     }
+    ]
+   }
+  },
+  "B01grab": [
+   [
+    "Original",
+    "491,5",
+    "80,1",
+    "13,5",
+    "1,028"
+   ],
+   [
+    "Bono ampliado",
+    "490,6",
+    "79,1",
+    "13,7",
+    "1,043"
+   ],
+   [
+    "Referencia diferenciada",
+    "478,3",
+    "63,5",
+    "17,0",
+    "1,033"
+   ],
+   [
+    "Modelo combinado",
+    "477,9",
+    "62,8",
+    "17,2",
+    "1,049"
+   ]
+  ],
+  "D04-Cadencia natural (sentada 80, de pie 53)": [
+   {
+    "nombre": "Siempre sentada",
+    "distancia": 487.583028,
+    "tech": {
+     "requiredTime_s": 115,
+     "correctPct": 71.304348,
+     "wrong_s": 33,
+     "indeterminate_s": 0,
+     "transitions": 7,
+     "transitionsOk": 4,
+     "meanReaction_s": 0,
+     "transitionsSinReaccion": 3,
+     "meanLoss": 0.113587,
+     "affectedTime_s": 35.7,
+     "affectedDistance_m": 124.618264,
+     "porObstaculo": {
+      "recta": {
+       "requiredTime_s": 50,
+       "ok_s": 50,
+       "correctPct": 100
+      },
+      "ondulaciones": {
+       "requiredTime_s": 15,
+       "ok_s": 4,
+       "correctPct": 26.666667
+      },
+      "curva": {
+       "requiredTime_s": 20,
+       "ok_s": 20,
+       "correctPct": 100
+      },
+      "colina": {
+       "requiredTime_s": 20,
+       "ok_s": 4,
+       "correctPct": 20
+      },
+      "rocas": {
+       "requiredTime_s": 10,
+       "ok_s": 4,
+       "correctPct": 40
+      }
+     }
+    }
+   },
+   {
+    "nombre": "Siempre de pie",
+    "distancia": 519.354579,
+    "tech": {
+     "requiredTime_s": 115,
+     "correctPct": 51.304348,
+     "wrong_s": 56,
+     "indeterminate_s": 0,
+     "transitions": 7,
+     "transitionsOk": 3,
+     "meanReaction_s": 0,
+     "transitionsSinReaccion": 4,
+     "meanLoss": 0.130283,
+     "affectedTime_s": 58.7,
+     "affectedDistance_m": 247.169974,
+     "porObstaculo": {
+      "recta": {
+       "requiredTime_s": 50,
+       "ok_s": 10,
+       "correctPct": 20
+      },
+      "ondulaciones": {
+       "requiredTime_s": 15,
+       "ok_s": 15,
+       "correctPct": 100
+      },
+      "curva": {
+       "requiredTime_s": 20,
+       "ok_s": 4,
+       "correctPct": 20
+      },
+      "colina": {
+       "requiredTime_s": 20,
+       "ok_s": 20,
+       "correctPct": 100
+      },
+      "rocas": {
+       "requiredTime_s": 10,
+       "ok_s": 10,
+       "correctPct": 100
+      }
+     }
+    }
+   },
+   {
+    "nombre": "Respeta las posturas",
+    "distancia": 558.559159,
+    "tech": {
+     "requiredTime_s": 115,
+     "correctPct": 100,
+     "wrong_s": 0,
+     "indeterminate_s": 0,
+     "transitions": 7,
+     "transitionsOk": 7,
+     "meanReaction_s": 0,
+     "transitionsSinReaccion": 0,
+     "meanLoss": 0,
+     "affectedTime_s": 0,
+     "affectedDistance_m": 0,
+     "porObstaculo": {
+      "recta": {
+       "requiredTime_s": 50,
+       "ok_s": 50,
+       "correctPct": 100
+      },
+      "ondulaciones": {
+       "requiredTime_s": 15,
+       "ok_s": 15,
+       "correctPct": 100
+      },
+      "curva": {
+       "requiredTime_s": 20,
+       "ok_s": 20,
+       "correctPct": 100
+      },
+      "colina": {
+       "requiredTime_s": 20,
+       "ok_s": 20,
+       "correctPct": 100
+      },
+      "rocas": {
+       "requiredTime_s": 10,
+       "ok_s": 10,
+       "correctPct": 100
+      }
+     }
+    }
+   },
+   {
+    "nombre": "Transiciones 3 s tarde",
+    "distancia": 548.516716,
+    "tech": {
+     "requiredTime_s": 115,
+     "correctPct": 94.782609,
+     "wrong_s": 6,
+     "indeterminate_s": 0,
+     "transitions": 7,
+     "transitionsOk": 1,
+     "meanReaction_s": 2.571429,
+     "transitionsSinReaccion": 0,
+     "meanLoss": 0.022826,
+     "affectedTime_s": 11.4,
+     "affectedDistance_m": 54.73244,
+     "porObstaculo": {
+      "recta": {
+       "requiredTime_s": 50,
+       "ok_s": 48,
+       "correctPct": 96
+      },
+      "ondulaciones": {
+       "requiredTime_s": 15,
+       "ok_s": 14,
+       "correctPct": 93.333333
+      },
+      "curva": {
+       "requiredTime_s": 20,
+       "ok_s": 19,
+       "correctPct": 95
+      },
+      "colina": {
+       "requiredTime_s": 20,
+       "ok_s": 19,
+       "correctPct": 95
+      },
+      "rocas": {
+       "requiredTime_s": 10,
+       "ok_s": 9,
+       "correctPct": 90
+      }
+     }
+    }
+   }
+  ],
+  "D04-Misma cadencia absoluta (70 y 70)": [
+   {
+    "nombre": "Siempre sentada",
+    "distancia": 439.495902,
+    "tech": {
+     "requiredTime_s": 115,
+     "correctPct": 71.304348,
+     "wrong_s": 33,
+     "indeterminate_s": 0,
+     "transitions": 7,
+     "transitionsOk": 4,
+     "meanReaction_s": 0,
+     "transitionsSinReaccion": 3,
+     "meanLoss": 0.113587,
+     "affectedTime_s": 35.7,
+     "affectedDistance_m": 108.938743,
+     "porObstaculo": {
+      "recta": {
+       "requiredTime_s": 50,
+       "ok_s": 50,
+       "correctPct": 100
+      },
+      "ondulaciones": {
+       "requiredTime_s": 15,
+       "ok_s": 4,
+       "correctPct": 26.666667
+      },
+      "curva": {
+       "requiredTime_s": 20,
+       "ok_s": 20,
+       "correctPct": 100
+      },
+      "colina": {
+       "requiredTime_s": 20,
+       "ok_s": 4,
+       "correctPct": 20
+      },
+      "rocas": {
+       "requiredTime_s": 10,
+       "ok_s": 4,
+       "correctPct": 40
+      }
+     }
+    }
+   },
+   {
+    "nombre": "Siempre de pie",
+    "distancia": 592.935913,
+    "tech": {
+     "requiredTime_s": 115,
+     "correctPct": 51.304348,
+     "wrong_s": 56,
+     "indeterminate_s": 0,
+     "transitions": 7,
+     "transitionsOk": 3,
+     "meanReaction_s": 0,
+     "transitionsSinReaccion": 4,
+     "meanLoss": 0.130283,
+     "affectedTime_s": 58.7,
+     "affectedDistance_m": 279.315216,
+     "porObstaculo": {
+      "recta": {
+       "requiredTime_s": 50,
+       "ok_s": 10,
+       "correctPct": 20
+      },
+      "ondulaciones": {
+       "requiredTime_s": 15,
+       "ok_s": 15,
+       "correctPct": 100
+      },
+      "curva": {
+       "requiredTime_s": 20,
+       "ok_s": 4,
+       "correctPct": 20
+      },
+      "colina": {
+       "requiredTime_s": 20,
+       "ok_s": 20,
+       "correctPct": 100
+      },
+      "rocas": {
+       "requiredTime_s": 10,
+       "ok_s": 10,
+       "correctPct": 100
+      }
+     }
+    }
+   },
+   {
+    "nombre": "Respeta las posturas",
+    "distancia": 569.346105,
+    "tech": {
+     "requiredTime_s": 115,
+     "correctPct": 100,
+     "wrong_s": 0,
+     "indeterminate_s": 0,
+     "transitions": 7,
+     "transitionsOk": 7,
+     "meanReaction_s": 0,
+     "transitionsSinReaccion": 0,
+     "meanLoss": 0,
+     "affectedTime_s": 0,
+     "affectedDistance_m": 0,
+     "porObstaculo": {
+      "recta": {
+       "requiredTime_s": 50,
+       "ok_s": 50,
+       "correctPct": 100
+      },
+      "ondulaciones": {
+       "requiredTime_s": 15,
+       "ok_s": 15,
+       "correctPct": 100
+      },
+      "curva": {
+       "requiredTime_s": 20,
+       "ok_s": 20,
+       "correctPct": 100
+      },
+      "colina": {
+       "requiredTime_s": 20,
+       "ok_s": 20,
+       "correctPct": 100
+      },
+      "rocas": {
+       "requiredTime_s": 10,
+       "ok_s": 10,
+       "correctPct": 100
+      }
+     }
+    }
+   },
+   {
+    "nombre": "Transiciones 3 s tarde",
+    "distancia": 557.375617,
+    "tech": {
+     "requiredTime_s": 115,
+     "correctPct": 94.782609,
+     "wrong_s": 6,
+     "indeterminate_s": 0,
+     "transitions": 7,
+     "transitionsOk": 1,
+     "meanReaction_s": 2.571429,
+     "transitionsSinReaccion": 0,
+     "meanLoss": 0.022826,
+     "affectedTime_s": 11.4,
+     "affectedDistance_m": 56.092501,
+     "porObstaculo": {
+      "recta": {
+       "requiredTime_s": 50,
+       "ok_s": 48,
+       "correctPct": 96
+      },
+      "ondulaciones": {
+       "requiredTime_s": 15,
+       "ok_s": 14,
+       "correctPct": 93.333333
+      },
+      "curva": {
+       "requiredTime_s": 20,
+       "ok_s": 19,
+       "correctPct": 95
+      },
+      "colina": {
+       "requiredTime_s": 20,
+       "ok_s": 19,
+       "correctPct": 95
+      },
+      "rocas": {
+       "requiredTime_s": 10,
+       "ok_s": 9,
+       "correctPct": 90
+      }
+     }
+    }
+   }
+  ],
+  "series": {
+   "seated": {
+    "n": 3433,
+    "mediana": 79.57,
+    "media": 76.592834
+   },
+   "standing": {
+    "n": 511,
+    "mediana": 53.18,
+    "media": 55.022896
+   }
+  },
+  "refPieCalibrada": 72
+ }
+}

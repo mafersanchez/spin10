@@ -105,3 +105,13 @@ tr.errfila td{border-bottom:0;padding:0 8px 6px;color:var(--err);font-size:12px;
 .carriles i{position:absolute;top:5px;width:24px;height:24px;border-radius:12px;background:var(--amber);border:2px solid #fff;left:calc(50% - 12px);transition:left .12s}
 .pie{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 @media(max-width:900px){.banner b{font-size:26px}.banner span{font-size:16px}}
+
+/* L0.2 */
+.tecbox{display:flex;gap:18px;align-items:center;flex-wrap:wrap;background:#eef3ec;border-radius:12px;padding:10px 14px;margin:8px 0}
+.tecbox small{display:block;color:#5b6b60;font-size:12px}
+.tecbox b{font-size:22px}
+.tecbox.mal{background:#f7e3d9}
+.tecbox .tecmsg{flex:1;min-width:200px;font-size:15px}
+.sig .ant{display:inline-block;background:#C08B4E;color:#fff;border-radius:8px;padding:1px 8px;margin-right:6px}
+.pruebas button{opacity:.85}
+tr.v02 td{background:#f6f8f4}

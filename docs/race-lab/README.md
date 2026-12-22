@@ -88,3 +88,10 @@ Para probar la experiencia sin gráficos finales ni rivales:
 ### Referencia de cadencia de pie (22-dic)
 
 `params.standingReferenceRpm` (opcional, 65 por defecto en escenarios nuevos): de pie en un tramo con `standingAllowed`, la cadencia relativa es `rpm / standingReferenceRpm` en lugar de `rpm / referenceRpm`. Motivo: en la prueba real Mafer pedaleó de pie a 53 rpm de mediana y sentada a 80. Los fixtures no la definen y conservan el comportamiento original.
+
+## L0.2 (22-dic)
+
+- Reporte de entrega, matriz de pruebas, recomendaciones e instrucciones de tablet: [REPORTE-L0.2.md](REPORTE-L0.2.md).
+- Módulos nuevos: `lab/plantillas.js` (plantillas y juegos de configuraciones), `lab/experimentos.js` (políticas sintéticas, comparación causal por tramo, análisis de grabaciones).
+- `arcade-lab-0.2` añade a `motor.js`: `factorNivel`, `Tecnica` (efectividad técnica), `resumenTecnico`, `simularPolitica`, registro de contingencias. `arcade-lab-0.1` no cambia.
+- Pruebas: `npm test` (35). Experimentos: `node tests/experimentos-L02.mjs <grabación.json>` → `docs/race-lab/evidencia-L0.2/`. Las grabaciones reales no se suben al repositorio (incluyen pulso).

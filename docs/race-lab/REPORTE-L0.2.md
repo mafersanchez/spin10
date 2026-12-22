@@ -1,0 +1,111 @@
+# Race Lab L0.2 · reporte de entrega
+
+Fecha: 22-dic-2026 · página `/lab.html` · rama `claude/project-thread-p44j0t` (PR 3) · brief: "Chimera — Race Lab L0.2: Calibración y conducción técnica".
+
+Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0.2/experimentos.md) (se regeneran con `node tests/experimentos-L02.mjs <grabación.json>`).
+
+**Estado de validación.** Todo lo de este reporte está probado de forma **sintética** (física con entradas fijas) o con la **grabación real** de la sesión del 21-dic. **Nada de L0.2 se ha probado todavía en la bici.** Las filas "bici" de la matriz quedan pendientes.
+
+---
+
+## 1. Registro de cambios frente a L0.1
+
+| Área | Cambio |
+|---|---|
+| Versiones del modelo | Conviven `arcade-lab-0.1` (original, intacto) y `arcade-lab-0.2` (experimental). Los 25 casos T01–T05 siguen dando 100/100 y sus resultados históricos no se sobrescriben. |
+| Conversión | "Copiar a modelo 0.2" (editor) y `a02Neutro()` pasan un escenario 0.1 a 0.2 **con el mismo resultado exacto** (niveles y técnica en control). |
+| Nivel requerido (C01–C04) | `levelN1..N4` multiplican la propulsión (hipótesis 0,85 / 1 / 1,15 / 1,3; todos 1 = control). `levelRamp_s` (3 s) reparte el cambio. En 0.2 cuenta el nivel del tramo; los botones N1–N4 de la carrera se quitaron (no hay confirmaciones táctiles). |
+| Postura técnica (D01–D02) | Tramos con `requiredPosture` (libre / sentada / de pie), `difficulty` (regular / baja / media / alta) y `obstacle`. Efectividad técnica = 1 − pérdida (15 / 35 / 55 %), aplicada solo a la propulsión, separada del bono de escalada. Tolerancia al cambiar (2 s), aviso anticipado, retención de la última postura si la cámara duda (1,5 s), rampas de pérdida (0,5 s) y de recuperación (1 s). Indeterminada = sin pérdida. |
+| Referencia de pie | `standingReferenceRpm` 65 y `standingRefScope` ('siempre' en 0.2: normaliza la cadencia de pie en cualquier tramo; 'permitido' = regla 0.1). Bono de escalada 0,6 por defecto en 0.2. |
+| B03 | `curveReference`: 'postura' (H1) o 'tramo' (H2) para leer las curvas de especie. |
+| E03 | `agility` por bestia (opcional) y `agilityMitigation` (0 = apagada). |
+| Desempeño técnico (D05) | Por tramo y total: % en postura correcta, transiciones a tiempo, reacción media, tiempo fuera de postura, pérdida media, tiempo y distancia afectados, tiempo indeterminado, cumplimiento por obstáculo. |
+| Señal y pausa (A02–A03) | Cada pérdida de señal queda registrada (inicio, duración, estado, velocidad). Botones de prueba en la carrera: "cortar cadencia 10 s" (corta de verdad el Bluetooth y no reconecta hasta 10 s) y "pausa 20 s" (se reanuda sola). |
+| A/B desde la tablet (A04) | Nueva "Matriz de configuraciones" en Comparar: un escenario × un juego de configuraciones (B01, B03, C02, D01, D02) × una fuente (sintética o grabación). Muestra qué parámetro cambió, el recorrido completo y, con grabación, el **efecto aislado por tramo**. Exporta JSON. |
+| Vista de carrera | Nivel y postura requerida en el banner, aviso anticipado configurable (5 s por defecto, por voz y en pantalla), caja de técnica con la efectividad en vivo. |
+| Grabación | Guarda la frecuencia efectiva de muestras; los resultados explican muestras, reloj de pared, tiempo activo, pausa y sin señal. |
+| Plantillas | RECORRIDO-PRUEBA-02, TECNICO-D03, NIVELES-C04, F01-FUERZA, F02-VELOCIDAD, F03-RESISTENCIA, F04-TECNICO. RECORRIDO-PRUEBA queda en 0.1 (base de la grabación del 21-dic). |
+| Pruebas | 22 de L0.1 sin cambios + 13 nuevas de 0.2 (35/35). Script de experimentos con 14 bloques. |
+
+## 2. Matriz de pruebas
+
+| Prueba | Tipo | Esperado | Observado | Estado |
+|---|---|---|---|---|
+| A01 Ventaja de pie (ref. 65, bono 0,6) | Sintética | De pie gana en subida con 53 rpm vs 80 sentada | 6 %: 8 % más rápido; 10 %: 16 %; 15 %: 37 %; 20 %: sentada atascada, de pie 10 km/h. Original: de pie era 41–76 % más lento | Aprobada |
+| A01 con grabación | Grabación | Subida más rápida con ref. 65 | Subida 80,1 s → 62,8 s (efecto aislado −17,3 s); el bono 0,6 solo aporta −1,0 s | Aprobada |
+| A01 en bici | Bici | Que se sienta la ventaja | — | Pendiente |
+| A02 Pérdida de señal | Sintética | Congela física y reloj, sin saltos, registra el corte | 10,0 s sin señal, velocidad 17,78 → 17,78 km/h, distancia final idéntica, 1 evento registrado | Aprobada |
+| A02 en bici | Bici | Igual con Bluetooth real | — | Pendiente |
+| A03 Pausa 20 s | Sintética | Congela todo y reanuda | Pausa 20,0 s, distancia final idéntica | Aprobada |
+| A03 en bici | Bici | Igual | — | Pendiente |
+| A04 A/B desde la tablet | Navegador (escritorio) | Matriz sobre grabación | Funciona en Chrome de escritorio con la matriz B01 | Pendiente en tablet |
+| A05 Señales | Grabación | Explicar muestras vs duración | Ver sección 3 | Hecha |
+| B01 Cuatro configuraciones | Sintética + grabación | Efectos separados | La referencia de pie explica casi todo; el bono suma poco (sección 4) | Hecha |
+| B02 Matriz de pendientes | Sintética | Mínimos, velocidades, atasco, recuperación | 25 combinaciones superficie × pendiente | Hecha |
+| B03 Normalización vs especialización | Sintética | Comparar H1 y H2 | Cambia qué especie gana al estar de pie (sección 4) | Hecha, sin elegir |
+| C02 Control = modelo actual | Sintética | Niveles en 1 = 0.1 | Idéntico (test) | Aprobada |
+| C03 Aislamiento N1–N4 | Sintética | Mayor nivel, más fuerza con igual entrada | N4 vs N1: +28 % (llano) a +58 % (8 %); con cadencia natural que baja con el nivel, solo +16 % | Hecha |
+| C04 Transiciones | Sintética | Sin saltos de velocidad | Cambio máximo 0,35 km/h por paso de 0,1 s; la rampa baja el salto de fuerza de 0,35 a 0,27 m/s² | Aprobada |
+| C01/C04 aviso anticipado | Navegador (simulador) | Aviso antes de cada cambio | Banner "de pie en 4 s" y voz; anticipación editable | Pendiente en bici |
+| D01 Efectividad técnica | Sintética | Pérdida según dificultad; libre e indeterminada sin pérdida | 55 % en alta; libre e indeterminada = 100 % (tests) | Aprobada |
+| D02 Tolerancia 1/2/3 s | Sintética | Transición normal sin castigo | Con 2 s, un retraso de 1,5 s cuesta 0,1 %; de 3,5 s, 2,5 % | Hecha |
+| D04 Estrategias | Sintética + cadencia real | Respetar gana; una postura fija no es óptima | Natural: respetar gana 7 % a siempre de pie y 13 % a siempre sentada. Cadencia real: 4 % y 11 % | Aprobada con la dificultad propuesta (sección 4) |
+| D04 en bici | Bici | Igual | — | Pendiente |
+| D05 Registro técnico | Sintética + simulador | Métricas en resultados | En resultados, por tramo y exportadas | Hecha |
+| E01 Superficies | Sintética | Comportamientos distintos | Tierra 19,6 · hierba 17,5 · hielo 15,4 · arena 13,6 · barro 10,7 km/h | Hecha |
+| E02 Especies | Sintética | Ninguna siempre superior | H1: titanes peores en todo y atascados en barro. H2: titanes ganan subidas | No cumple aún (sección 4) |
+| E03 Agilidad | Sintética | Solo si la hipótesis está activa | Con mitigación 0,5: pérdida 2,1 % (ag. 0,2) → 1,4 % (ag. 0,8) | Hecha, no adoptada |
+| F01–F04 Plantillas | Sintética | Duraciones objetivo | 18:45 · 14:57 · 25:17 · 12:29 | Hecha |
+| F05 Sesión larga | Bici | 30–60 min estables | — | Pendiente |
+| Reproducción = en vivo (0.2) | Sintética | Traza idéntica | Idéntica (test) | Aprobada |
+
+## 3. A05: muestras, tiempo y calidad de señal (sesión 1)
+
+- **4.045 muestras en 8:12 (491,8 s).** El laboratorio pide una muestra cada 100 ms, pero la cámara (MediaPipe) ocupa el procesador de la tablet y retrasa el temporizador: la frecuencia real fue **8,2 por segundo** (intervalo mediano 121 ms, máximo 279 ms). **No afecta la física**: avanza en pasos fijos de 0,1 s sobre el reloj de pared (4.919 pasos) y usa la última muestra disponible. Tiempo de pared 491,9 s, de carrera 491,6 s, activo 491,6 s, sin señal 0,1 s, pausa 0. Desde L0.2 la grabación guarda su frecuencia efectiva y los resultados lo explican.
+- **Postura:** 22 rachas indeterminadas (5,9 s en total, la más larga 0,9 s). Con la retención de 1,5 s de L0.2 ninguna habría quitado el bono ni penalizado. Hubo 15 rebotes breves (menos de 1 s) entre sentada y de pie.
+- **Giro estando de pie:** 107 de 515 muestras de pie marcaron giro sin haber curva (21 %): de pie la cabeza se balancea. Hay que probar curvas de pie antes de que el giro tenga efecto en carrera.
+- **Cadencia:** un solo hueco de 0,07 s; 4 rachas de 0 rpm válidas (6,7 s) = inercia correcta.
+- **Velocidad de rueda:** marcó 0 durante 38, 74, 30 y 11 s mientras pedaleaba (subida, arena y bajada). Solo es contexto; revisar imán o batería del Wahoo SPEED.
+
+## 4. Hallazgos y recomendaciones de calibración
+
+1. **La referencia de pie es lo que hace útil ponerse de pie; el bono casi no.** En la subida real, la referencia 65 ahorra 16,6 s y el bono 0,6 solo 1,0 s. Recomiendo **adoptar 65 rpm y 0,6** como valores por defecto de 0.2 (ya lo son).
+2. **Calibración personal de la referencia de pie.** Con sus medias reales (sentada 76,6, de pie 55,0), la referencia equivalente es 100 × 55 / 76,6 ≈ **72 rpm**. Con 65, de pie en llano rinde un poco más que sentada (r 0,85 vs 0,77). Propongo que el juego calcule esta referencia por jugadora en una calibración corta. Decisión creativa.
+3. **D03 solo funciona si las rectas sentadas tienen dificultad.** Con las rectas en "regular" (sin pérdida), ir siempre de pie empata con respetar (−1,6 % natural, +1,3 % con cadencia real). Con rectas "baja" y curva y hielo "media", respetar gana 4–7 %. La plantilla usa esa segunda versión.
+4. **Tolerancia: 2 s.** Sus transiciones reales dejan menos de 1 s de postura indeterminada. Con 2 s, un cambio normal (≤ 1,5 s) no se castiga y uno de 3,5 s sí (−2,5 %). Con 1 s se castigan cambios normales; con 3 s casi no se castiga llegar tarde.
+5. **Nivel requerido: hipótesis 0,85 / 1 / 1,15 / 1,3.** Con la misma cadencia, N4 da +28 % de velocidad en llano. Como la cadencia natural baja al subir el nivel (80 → 68), N4 neto queda solo +16 % sobre N1: el nivel compensa el esfuerzo sin volver N4 siempre más rápido. Mantener la rampa de 3 s.
+6. **Superficies:** el orden actual cumple las intenciones (tierra > hierba > hielo > arena > barro). Barro tarda 12,4 s en llegar al 90 % de su velocidad (tierra 6,7 s), así que "cuesta acelerar" ya aparece. El hielo no tiene pérdida de adherencia: queda para la conducción competitiva, como dice el brief.
+7. **Especies: con las curvas actuales y su cadencia real, los titanes pierden en todo (H1).** Su curva rinde al máximo con r ≈ 0,55, y ella pedalea en r ≈ 0,8. Con H2, los titanes ganan las subidas de pie (77 s contra 116 s de los errantes), pero los velocistas se atascan subiendo de pie. Ninguna hipótesis cumple todavía "ninguna especie superior en todo". Hay que recalibrar las curvas al rango real de la jugadora antes de elegir.
+8. **Agilidad (E03):** el efecto es pequeño (0,7 puntos de pérdida entre agilidad 0,2 y 0,8) porque la pérdida técnica media ya es baja. Si se adopta, necesita una mitigación mayor que 0,5 para notarse.
+
+## 5. Decisiones pendientes de dirección creativa
+
+| Decisión | Propuesta |
+|---|---|
+| Valores por defecto de 0.2: referencia de pie 65, bono 0,6 | Adoptar; evaluar referencia personal (~72) |
+| Referencia de pie en todos los tramos ('siempre') o solo donde se permite | 'siempre', para que la penalización por postura sea solo la técnica |
+| B03: curvas con cadencia de postura (H1) o de tramo (H2) | No elegir aún; primero recalibrar curvas de especie al rango real |
+| Factores de nivel N1–N4 | Hipótesis 0,85 / 1 / 1,15 / 1,3 con rampa de 3 s |
+| Pérdidas técnicas 15 / 35 / 55 % | Mantener; las rectas sentadas necesitan dificultad baja o más |
+| Tolerancia 2 s, retención de cámara 1,5 s, aviso anticipado 5 s | Mantener y confirmar en bici |
+| Agilidad como mitigación | No adoptar todavía |
+| Contingencia congela el reloj de carrera | Mantener (sin cambio desde L0.1) |
+| Giro con la cabeza estando de pie | Sin efecto hasta probar curvas de pie (21 % de falsos giros) |
+
+## 6. Instrucciones para las próximas pruebas en la tablet
+
+Antes de empezar: abrir el laboratorio en Chrome, conectar cadencia, pulso y velocidad, encender la cámara frontal y calibrar (15 s sentada y 15 s de pie). Las plantillas nuevas aparecen solas en la lista.
+
+| Sesión | Escenario | Qué hacer | Duración |
+|---|---|---|---|
+| 1 · Cierre de L0.1 | RECORRIDO-PRUEBA-02 | En "subida", ponte de pie. Al entrar a "prueba-senal", pulsa "Prueba A02: cortar cadencia 10 s" y sigue pedaleando. En "prueba-pausa", pulsa "Prueba A03: pausa 20 s". | ~9 min |
+| 2 · A/B en la tablet | (sin pedalear) | Comparar → Matriz → base RECORRIDO-PRUEBA-02, fuente: la grabación de la sesión 1, configuraciones B01. Repetir con D02. | 2 min |
+| 3 · Técnica | TECNICO-D03 dos veces | Primera: respeta las posturas que pide. Segunda: quédate sentada todo el tiempo. Compara el desempeño técnico en Resultados. | 2 × 2 min |
+| 4 · Una modalidad | F04-TECNICO o F01-FUERZA | Sigue los avisos de nivel (ajusta la perilla, no toques la pantalla) y de postura. | 12–19 min |
+| 5 · Estabilidad (F05) | F03-RESISTENCIA | Con la tablet cargada, apunta la batería al inicio y al final. | 25 min |
+
+Después de cada sesión: Resultados → "Exportar grabación" y compartirla. La grabación sirve para repetir cualquier comparación sin volver a pedalear.
+
+## 7. Qué no incluye
+
+Rivales, genética, economía, campañas, fatiga de bestias, premios y gráficos definitivos (fuera del alcance del brief). El giro con la cabeza sigue sin efecto en la velocidad.

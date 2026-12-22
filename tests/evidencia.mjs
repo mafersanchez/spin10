@@ -1,7 +1,7 @@
 // Genera la evidencia de T01–T05 para el reporte de entrega:
 //   node tests/evidencia.mjs  →  docs/race-lab/evidencia/
 import fs from 'node:fs';
-import { simular, redondear6, trazaCSV, tramosCSV, MODEL_VERSION } from '../lab/motor.js';
+import { simular, redondear6, trazaCSV, tramosCSV, MODEL_VERSION_01 as MODEL_VERSION } from '../lab/motor.js';
 
 const FX = JSON.parse(fs.readFileSync(new URL('../lab/fixtures/arcade-lab-0.1.json', import.meta.url)));
 const dir = new URL('../docs/race-lab/evidencia/', import.meta.url);
