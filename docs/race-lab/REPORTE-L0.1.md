@@ -41,6 +41,18 @@ Valores con tolerancia: las vueltas se comparan con ±0,001 porque la tabla del 
 7. **Recorridos por distancia, terrenos con nombre y curvas visuales** (pedido de Mafer para probar la experiencia). Los valores de cada terreno son una propuesta mía y necesitan aprobación.
 8. **El nivel no cambia la velocidad.** En L0.1 el nivel solo se registra (no hay medidor de resistencia). Si un terreno pide "sube a N3", subirlo no ayuda en el juego; normalmente bajará la cadencia y el trineo irá aún más lento. Hay que decidir si eso es lo deseado o si el nivel declarado debe tener efecto.
 
+## 4b. Primera prueba real (21-dic, tablet + Wahoo CADENCE + TICKR X + cámara)
+
+| Prueba | Resultado |
+|---|---|
+| LIVE-01 | Cadencia, vueltas, pulso, velocidad de rueda, postura y giro visibles y registrados. |
+| LIVE-02 | De pie detectado en la subida; bono aplicado y retirado al sentarse. Algún parpadeo a "indeterminada" al ponerse de pie (efecto en la distancia < 0,3 %). |
+| LIVE-03 | El Wahoo CADENCE sigue enviando datos al dejar de pedalear: 55 muestras de 0 rpm válidas (inercia), 1 muestra sin señal (0,1 s). La distinción cero / sin señal funciona con este sensor. |
+| REPLAY-01 | La grabación reproducida con el mismo escenario da el mismo resultado (2151,629 m, idéntico a 6 decimales). |
+| Giro | En la curva a la izquierda 301/306 muestras "izquierda"; a la derecha 315/316 "derecha". |
+
+Hallazgos de diseño: (a) Mafer siente bajo el bono de pie en la subida; en RECORRIDO-PRUEBA se sube `climbBonusMax` a 0,6 (propuesta, pendiente de aprobación como valor por defecto). Con su grabación, 0,4 → 0,6 acorta la subida de 300 m solo de 80,2 a 79,3 s, porque de pie pedalea más lento y el bono se multiplica por la tracción media (0,5). (b) Con el modelo actual, una pendiente de 20 % en hierba no se puede subir sentada a ninguna cadencia y de pie exige 87 rpm: el trineo se queda en 0. El editor ahora muestra la cadencia mínima para avanzar por tramo y la carrera avisa cuando estás atascada.
+
 ## 5. Limitaciones y riesgos conocidos
 
 - **Cadencia en cero vs. sin señal**: el modelo distingue "0 rpm válido" solo si el sensor sigue enviando paquetes al dejar de pedalear. Si el Wahoo CADENCE deja de transmitir, un frenazo largo se verá como contingencia (reloj congelado). Hay que comprobarlo en la bici.

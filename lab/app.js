@@ -36,7 +36,8 @@ const crudoCurvas = new Map(); // texto de curvas con formato inválido, por rut
 // Recorrido de prueba con la bici: terrenos, subida, bajada y curvas. Meta en metros, esfuerzo bajo (~9 min).
 const tramoR = (id, length_m, terrain, o = {}) => ({ id, length_m, grade_pct: 0, terrain, driveFactor: TERRENOS[terrain].driveFactor, rolling_mps2: TERRENOS[terrain].rolling_mps2, rpm: 75, referenceRpm: 100, posture: 'seated', level: 1, standingAllowed: false, ...o });
 const RECORRIDO = {
-  id: 'RECORRIDO-PRUEBA', nombre: 'Recorrido de prueba (terrenos y curvas)', plantilla: 'RECORRIDO-PRUEBA', meta: 'distancia', modelVersion: M.MODEL_VERSION, params: { ...M.DEFAULT_PARAMS }, initialSpeed_mps: 0,
+  id: 'RECORRIDO-PRUEBA', nombre: 'Recorrido de prueba (terrenos y curvas)', plantilla: 'RECORRIDO-PRUEBA', meta: 'distancia', modelVersion: M.MODEL_VERSION,
+  params: { ...M.DEFAULT_PARAMS, climbBonusMax: 0.6 }, // 22-dic: Mafer sintió el bono de pie bajo en la subida (0,4 → 0,6) initialSpeed_mps: 0,
   beasts: [1, 2, 3, 4].map((i) => ({ id: 'B' + i, preset: 'neutral', speed: 0.5, traction: 0.5, curve: M.clone(M.CURVE_PRESETS.neutral) })),
   segments: [
     tramoR('salida', 400, 'tierra'),
@@ -125,6 +126,17 @@ function curvaSVG(c) {
   return `<svg class="curva" viewBox="0 0 90 44"><polyline points="${pts}" fill="none" stroke="#355b44" stroke-width="2"/></svg>`;
 }
 const vueltasTramo = (s) => (s.rpm * s.duration_s) / 60;
+function minTxt(e, s) {
+  try {
+    if (M.validarEscenario({ ...e, segments: [{ ...s, posture: 'seated' }] }, { permitirDePieNoPermitido: true }).some((x) => !x.ruta.startsWith('segments[0].id'))) return '';
+    const sent = M.rpmMinimaParaAvanzar(e.params, e.beasts, s, 'seated');
+    if (sent === 0) return 'sin pedalear';
+    const pie = s.standingAllowed ? M.rpmMinimaParaAvanzar(e.params, e.beasts, s, 'standing') : null;
+    if (sent != null) return `${Math.ceil(sent)} rpm` + (pie != null && Math.ceil(pie) < Math.ceil(sent) ? ` · de pie ${Math.ceil(pie)}` : '');
+    if (pie != null) return `<span class="neg">solo de pie, ${Math.ceil(pie)} rpm</span>`;
+    return '<span class="neg">imposible</span>';
+  } catch (er) { return ''; }
+}
 
 function renderEditor() {
   const e = actual();
@@ -150,8 +162,9 @@ function renderEditor() {
       <td><select data-ruta="${r}.level" data-t="i">${[1, 2, 3, 4].map((n) => `<option ${s.level === n ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
       <td><select data-ruta="${r}.posture" data-t="s"><option value="seated" ${s.posture === 'seated' ? 'selected' : ''}>Sentada</option><option value="standing" ${s.posture === 'standing' ? 'selected' : ''}>De pie</option></select></td>
       <td><input type="checkbox" data-ruta="${r}.standingAllowed" data-t="b" ${s.standingAllowed ? 'checked' : ''}></td>
+      <td class="nota">${minTxt(e, s)}</td>
       <td><button class="mini" data-acc="subir" data-i="${i}" title="Subir">↑</button> <button class="mini" data-acc="bajar" data-i="${i}" title="Bajar">↓</button> <button class="mini" data-acc="quitarTramo" data-i="${i}" title="Quitar">✕</button></td>
-    </tr><tr class="errfila" data-err="${r}"><td colspan="16"></td></tr>`;
+    </tr><tr class="errfila" data-err="${r}"><td colspan="17"></td></tr>`;
   }).join('');
   const total = e.segments.reduce((a, s) => a + (s.duration_s || 0), 0), vt = e.segments.reduce((a, s) => a + (vueltasTramo(s) || 0), 0);
   const plan = porD ? M.simular(e, { traza: false }) : null;
@@ -192,7 +205,7 @@ function renderEditor() {
       <label>Versión del modelo<input value="${h(e.modelVersion)}" disabled></label>
     </div>
     <h3>Tramos</h3>
-    <div class="tabla"><table><thead><tr><th>#</th><th>Id</th>${porD ? '<th>Largo (m)</th>' : '<th>Medir por</th><th>Duración (s)</th><th>Vueltas</th>'}<th>Terreno</th><th>Curva</th><th>Pendiente (%)</th><th title="driveFactor: fracción de la propulsión que la superficie deja aprovechar">Agarre superficie (0–1)</th><th>Rodadura (m/s²)</th><th>Cadencia (rpm)</th><th>Referencia (rpm)</th><th>Nivel</th><th>Postura</th><th>De pie permitido</th><th></th></tr></thead><tbody>${seg}</tbody></table></div>
+    <div class="tabla"><table><thead><tr><th>#</th><th>Id</th>${porD ? '<th>Largo (m)</th>' : '<th>Medir por</th><th>Duración (s)</th><th>Vueltas</th>'}<th>Terreno</th><th>Curva</th><th>Pendiente (%)</th><th title="driveFactor: fracción de la propulsión que la superficie deja aprovechar">Agarre superficie (0–1)</th><th>Rodadura (m/s²)</th><th>Cadencia (rpm)</th><th>Referencia (rpm)</th><th>Nivel</th><th>Postura</th><th>De pie permitido</th><th title="Cadencia con la que el trineo puede arrancar desde parado en este tramo, con este equipo">Mín. para avanzar</th><th></th></tr></thead><tbody>${seg}</tbody></table></div>
     <p class="resumen">${resumenTramos} El nivel se registra: no cambia la fuerza en L0.1. La referencia no es una prescripción de cadencia.</p>
     <div class="botones"><button data-acc="agregarTramo">Agregar tramo</button></div>
     <h3>Equipo · ${e.beasts.length} bestias (4–6, sin coordinación)</h3>
@@ -636,6 +649,16 @@ function pintarVivo(x) {
   const modo = s.pausa ? 'pausa' : x.rpmEstado !== 'valida' || x.rpm == null ? 'contingencia' : 'activa';
   const mEl = $('vivoModo'); mEl.className = 'modo ' + modo;
   mEl.textContent = modo === 'pausa' ? 'En pausa: reloj y física congelados' : modo === 'contingencia' ? `Sin señal de cadencia (${ESTADO_TXT[x.rpmEstado]}): la carrera está detenida hasta que vuelva la señal` : x.rpm === 0 ? 'Sin pedaleo: el trineo sigue por inercia' : 'En carrera';
+  if (modo === 'activa' && t && x.rpm > 0 && A.st.v < 0.05) {
+    const postura = x.postura === 'standing' ? 'standing' : 'seated';
+    const f = M.factores(A.P, A.input.beasts, t, x.rpm, postura);
+    if (f.prop <= t.rolling_mps2 + A.P.gradeCoef_mps2_per_pct * t.grade_pct) {
+      const sent = M.rpmMinimaParaAvanzar(A.P, A.input.beasts, t, 'seated'), pie = t.standingAllowed ? M.rpmMinimaParaAvanzar(A.P, A.input.beasts, t, 'standing') : null;
+      mEl.className = 'modo contingencia';
+      const como = sent != null ? `Necesitas ${Math.ceil(sent)} rpm sentada${pie != null ? ` o ${Math.ceil(pie)} rpm de pie` : ''}.` : pie != null ? `Sentada no se puede; de pie necesitas ${Math.ceil(pie)} rpm.` : 'Con este equipo no se puede subir ni de pie.';
+      mEl.textContent = `Atascado: esta pendiente es demasiado fuerte para tu cadencia. ${como}`;
+    }
+  }
   const porD = A.porDistancia, pos = porD ? A.st.x : A.st.t, total = porD ? A.totalDist : A.total;
   // banner
   const ban = $('cBanner');

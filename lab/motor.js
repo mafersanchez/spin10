@@ -460,3 +460,18 @@ export function aCSV(filas) {
 export const trazaCSV = (...resultados) => aCSV(resultados.flatMap((r) => r.trace));
 export const tramosCSV = (...resultados) =>
   aCSV(resultados.flatMap((r) => r.segments.map(({ id, ...s }) => ({ scenario_id: r.summary.scenarioId, model_version: r.modelVersion, source: r.fuente, segment_id: id, ...s }))));
+
+/**
+ * Cadencia mínima (rpm) con la que el trineo puede arrancar desde parado en un tramo:
+ * propulsión > rodadura + pendiente. Devuelve 0 si avanza sin pedalear (bajada), o null si
+ * ni a la referencia alcanza. Recorre r en pasos de 0,005 porque las curvas pueden no ser crecientes.
+ */
+export function rpmMinimaParaAvanzar(params, beasts, seg, posture = 'seated') {
+  const resist = seg.rolling_mps2 + params.gradeCoef_mps2_per_pct * seg.grade_pct;
+  if (resist <= 0) return 0;
+  for (let i = 1; i <= 200; i++) {
+    const rpm = (i / 200) * seg.referenceRpm;
+    if (factores(params, beasts, seg, rpm, posture).prop > resist) return rpm;
+  }
+  return null;
+}

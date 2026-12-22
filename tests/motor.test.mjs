@@ -228,3 +228,15 @@ test('Distancia: sin pedalear no se llega (tope 3600 s) y en vivo coincide con e
   near(v.distance_m, s.distance_m, 1e-6, 'distancia en vivo');
   near(v.time_s, s.time_s, 1e-6, 'tiempo en vivo');
 });
+
+test('Cadencia mínima para avanzar: llano bajo, 20 % en hierba imposible sentada', async () => {
+  const { rpmMinimaParaAvanzar } = await import('../lab/motor.js');
+  const e = caso('T01-A'), P = e.params, B = e.beasts;
+  const llano = rpmMinimaParaAvanzar(P, B, e.segments[0]);
+  assert.ok(llano > 0 && llano < 20, String(llano));
+  const hierba20 = { ...e.segments[0], grade_pct: 20, driveFactor: 0.9, rolling_mps2: 0.28, standingAllowed: true };
+  assert.equal(rpmMinimaParaAvanzar(P, B, hierba20, 'seated'), null);
+  const dePie = rpmMinimaParaAvanzar(P, B, hierba20, 'standing');
+  assert.ok(dePie > 80 && dePie < 95, String(dePie));
+  assert.equal(rpmMinimaParaAvanzar(P, B, { ...e.segments[0], grade_pct: -6 }), 0);
+});
