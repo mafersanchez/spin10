@@ -69,6 +69,8 @@ Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0
 | RECORRIDO-PRUEBA-02 (8:41, 2.453 m, completo) | De pie en la subida: 62,6 s vs 80,2 s el 21-dic. Postura indeterminada solo 4 muestras (0,4 s) | Las pruebas A02 y A03 no se hicieron. Muestreo efectivo 7,8 por segundo |
 | F01-FUERZA (20:50, 5.604 m, completo; plan 18:45) | 97 % en postura correcta; pérdida técnica media 0,4 % | Raíces: 11,4 s sentada antes de ponerse de pie (74 % correcta). Subida 3a sentada N3 al 8 %: 10 km/h a 52 rpm, la parte más lenta. No llegó la grabación (g-2026-12-23-18-28-1sh9) |
 
+**Nivel registrado ≠ nivel real.** Mafer contó que en los tramos N3 sentada sostenidos (arena 94 s, barro 81 s, subida 3a 90 s) tuvo que bajar la perilla a ratos. Como no hay sensor de resistencia, el laboratorio registra y aplica el nivel que pide el circuito. En esos tramos el factor de nivel (1,15) y cualquier conclusión sobre "N3 sentada" de F01 están sobrestimados. La sesión sí muestra que **N3 sentada durante más de un minuto seguido es demasiado para ella hoy**.
+
 Recomendación nueva: **tolerancia 3 s** (sus reacciones normales llegan a 3 s; con 2 s se castigan cambios correctos).
 
 ## 3. A05: muestras, tiempo y calidad de señal (sesión 1)
@@ -90,6 +92,23 @@ Recomendación nueva: **tolerancia 3 s** (sus reacciones normales llegan a 3 s; 
 7. **Especies: con las curvas actuales y su cadencia real, los titanes pierden en todo (H1).** Su curva rinde al máximo con r ≈ 0,55, y ella pedalea en r ≈ 0,8. Con H2, los titanes ganan las subidas de pie (77 s contra 116 s de los errantes), pero los velocistas se atascan subiendo de pie. Ninguna hipótesis cumple todavía "ninguna especie superior en todo". Hay que recalibrar las curvas al rango real de la jugadora antes de elegir.
 8. **Agilidad (E03):** el efecto es pequeño (0,7 puntos de pérdida entre agilidad 0,2 y 0,8) porque la pérdida técnica media ya es baja. Si se adopta, necesita una mitigación mayor que 0,5 para notarse.
 
+## 4b. Parámetros relativos a la persona (criterio de Mafer, 24-dic)
+
+Mafer pide que la construcción tenga en cuenta que **los parámetros deben ser relativos** a cada persona, y que haya una o varias pruebas iniciales para conocer su punto de partida. Hoy el laboratorio tiene estos valores absolutos:
+
+| Valor | Hoy | Cómo saldría de un perfil personal |
+|---|---|---|
+| Referencia sentada (`referenceRpm`, 100 por tramo) | Igual para todos | Cadencia natural sentada medida ÷ 0,8 (para que su ritmo cómodo dé r ≈ 0,8), o directamente su cadencia alta sostenible |
+| Referencia de pie (`standingReferenceRpm`, 65) | Fijada con datos de Mafer | Referencia sentada × (cadencia de pie ÷ cadencia sentada); con sus datos, ≈ 72 |
+| Curvas de especie (r de 0 a 1) | Ya relativas a la referencia | Quedan relativas en cuanto la referencia sea personal; entonces se recalibran sus formas (titanes) |
+| Factores de nivel N1–N4 | Iguales para todos | Mantener relativos al nivel, pero con un tope de tiempo sostenido por nivel del perfil |
+| Duración de tramos en N3/N4 sentada | Fijada en la plantilla | Máximo sostenible medido; los circuitos se escalan a ese máximo (p. ej., N3 sentada ≤ su tiempo cómodo) |
+| Largo de los recorridos de modalidad (m) | Medido a sus cadencias | Recalcular con su velocidad estable personal para que la duración objetivo se cumpla |
+| Tolerancia técnica (2 s) | Igual para todos | Su tiempo de reacción medido al cambiar de postura + margen |
+| Cadencias sintéticas de planificación (80 / 55) | De Mafer | Del perfil |
+
+**Propuesta de prueba inicial (~8 min, para los diseñadores):** 2 min sentada a ritmo cómodo en N2 (cadencia natural sentada); 1 min de pie en N2 (cadencia natural de pie); bloques de N1, N2, N3 y N4 sentada de 1 min con la indicación de "dejar de subir nivel si no puedes sostenerlo" (nivel máximo sostenible y su cadencia); 4 cambios de postura con aviso (tiempo de reacción). Con eso se genera un perfil que alimenta las referencias, la tolerancia y la escala de los circuitos. Calibrar fuerza sostenida en N3/N4 necesitaría pruebas más largas, que conviene repartir en las primeras carreras en lugar de una sola prueba.
+
 ## 5. Decisiones pendientes de dirección creativa
 
 | Decisión | Propuesta |
@@ -101,6 +120,8 @@ Recomendación nueva: **tolerancia 3 s** (sus reacciones normales llegan a 3 s; 
 | Pérdidas técnicas 15 / 35 / 55 % | Mantener; las rectas sentadas necesitan dificultad baja o más |
 | Tolerancia, retención de cámara 1,5 s, aviso anticipado 5 s | Subir la tolerancia a 3 s (reacciones reales hasta 3 s); aviso y retención confirmados en bici |
 | Agilidad como mitigación | No adoptar todavía |
+| Perfil personal con prueba inicial (sección 4b) | Adoptar: referencias, tolerancia y duración de tramos exigentes salen del perfil |
+| Duración máxima de N3/N4 sentada seguida | Limitar hasta tener el perfil; F01 actual es demasiado duro (90 s en N3 sentada al 8 %) |
 | Contingencia congela el reloj de carrera | Mantener (sin cambio desde L0.1) |
 
 ## 6. Instrucciones para las próximas pruebas en la tablet
