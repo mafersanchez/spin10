@@ -52,7 +52,8 @@ export const DEFAULT_PARAMS_02 = Object.freeze({
   techRecovery_s: 1, // D02 · segundos para recuperar el 100 % al corregir la postura
   climbMaxRatio: 0, // variante 24-dic (Mafer): en subida, velocidad estable máxima = esta fracción de la del mismo esfuerzo en llano (0 = apagada)
   climbCapFullGrade_pct: 4, // pendiente desde la que rige el tope completo; por debajo se reduce gradualmente desde 100 %
-  climbKnee: 0.8, // fracción del tope desde la que empieza a frenar suavemente
+  climbRefLevel: 1, // nivel del llano de referencia (N1 = rodar cómodo en llano)
+  climbKnee: 0.6, // fracción del tope desde la que empieza a frenar suavemente
   agilityMitigation: 0, // E03 · hipótesis opcional: fracción de la pérdida técnica que la agilidad media del equipo evita (0 = apagada)
 });
 export const PARAM_RULES_02 = Object.freeze({
@@ -64,9 +65,9 @@ export const PARAM_RULES_02 = Object.freeze({
   techTolerance_s: { min: 0, max: 10, unidad: 's' }, techHold_s: { min: 0, max: 10, unidad: 's' },
   techOnset_s: { min: 0, max: 10, unidad: 's' }, techRecovery_s: { min: 0, max: 10, unidad: 's' },
   agilityMitigation: { min: 0, max: 1, unidad: '' },
-  climbMaxRatio: { min: 0, max: 1, unidad: '' }, climbCapFullGrade_pct: { gt: 0, max: 30, unidad: '%' }, climbKnee: { min: 0, max: 0.99, unidad: '' },
+  climbMaxRatio: { min: 0, max: 1, unidad: '' }, climbCapFullGrade_pct: { gt: 0, max: 30, unidad: '%' }, climbKnee: { min: 0, max: 0.99, unidad: '' }, climbRefLevel: { min: 1, max: 4, unidad: '' },
 });
-export const PARAMS_OPCIONALES_02 = ['climbMaxRatio', 'climbCapFullGrade_pct', 'climbKnee'];
+export const PARAMS_OPCIONALES_02 = ['climbMaxRatio', 'climbCapFullGrade_pct', 'climbKnee', 'climbRefLevel'];
 export const POSTURAS_REQ = ['free', 'seated', 'standing'];
 export const DIFICULTADES = ['regular', 'baja', 'media', 'alta'];
 export const OBSTACULOS = ['recta', 'curva', 'ondulaciones', 'raices', 'rocas', 'colina', 'bajada'];
@@ -257,19 +258,20 @@ export function factores(params, beasts, seg, rpm, posture, ctx = {}) {
   const E = v02 && fin(ctx.E) ? ctx.E : 1;
   let prop = params.basePropulsion_mps2 * r * teamResponse * seg.driveFactor * M * L * E;
   // Variante de subida (24-dic): la velocidad estable en subida se acerca, sin pasarlo, a climbMaxRatio × la
-  // velocidad de crucero de la persona en llano (sentada, cadencia cómoda = 0,8 × referenceRpm, N2, mismo terreno).
+  // velocidad de crucero de la persona en llano (sentada, cadencia cómoda = 0,8 × referenceRpm, nivel climbRefLevel = N1, mismo terreno).
   // Relativa al perfil porque referenceRpm sale de la prueba inicial. Rodilla suave: por debajo de climbKnee no cambia nada.
   let climbCap = null;
   if (v02 && params.climbMaxRatio > 0 && seg.grade_pct > 0 && params.drag_per_m > 0) {
     let sumF = 0;
     for (const b of beasts) sumF += interpolarCurva(b.curve, 0.8) * (0.7 + 0.6 * b.speed);
-    const netLlano = params.basePropulsion_mps2 * 0.8 * (sumF / beasts.length) * seg.driveFactor - seg.rolling_mps2;
+    const lRef = params['levelN' + (params.climbRefLevel || 1)] ?? 1;
+    const netLlano = params.basePropulsion_mps2 * 0.8 * (sumF / beasts.length) * seg.driveFactor * lRef - seg.rolling_mps2;
     if (netLlano > 0) {
       const tope = 1 - (1 - params.climbMaxRatio) * clamp(seg.grade_pct / (params.climbCapFullGrade_pct || 4), 0, 1);
       const vCap = tope * Math.sqrt(netLlano / params.drag_per_m);
       const resist = seg.rolling_mps2 + params.gradeCoef_mps2_per_pct * seg.grade_pct;
       const vRaw = Math.sqrt(Math.max(0, prop - resist) / params.drag_per_m);
-      const k = params.climbKnee ?? 0.8, vK = k * vCap;
+      const k = params.climbKnee ?? 0.6, vK = k * vCap;
       if (vRaw > vK) {
         const v = vK + (vCap - vK) * Math.tanh((vRaw - vK) / (vCap - vK));
         climbCap = { tope, vCap, vSinTope: vRaw, sinTope: prop };

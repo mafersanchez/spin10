@@ -21,7 +21,7 @@ const PARAM_AYUDA = {
   techPenaltyMedia: 'D01: dificultad media', techPenaltyAlta: 'D01: dificultad alta', techTolerance_s: 'D02: tolerancia al cambiar de postura',
   techHold_s: 'D02: retener la última postura si la cámara duda', techOnset_s: 'D02: tiempo hasta la pérdida máxima', techRecovery_s: 'D02: tiempo para recuperar el 100 %',
   agilityMitigation: 'E03 (hipótesis): parte de la pérdida que evita la agilidad',
-  climbMaxRatio: 'variante: en subida, velocidad a la que se acerca con mucha intensidad, como fracción de tu crucero en llano (0 = apagada)', climbKnee: 'desde qué fracción de ese tope empieza a frenar', climbCapFullGrade_pct: 'pendiente desde la que rige el tope completo',
+  climbMaxRatio: 'variante: en subida, velocidad a la que se acerca con mucha intensidad, como fracción de tu velocidad cómoda en llano en N1 (0 = apagada)', climbRefLevel: 'nivel del llano de referencia', climbKnee: 'desde qué fracción de ese tope empieza a frenar', climbCapFullGrade_pct: 'pendiente desde la que rige el tope completo',
 };
 const sinMeta = (e) => { const o = M.clone(e); for (const k of M.META) delete o[k]; return JSON.stringify(o); };
 

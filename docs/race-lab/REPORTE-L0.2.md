@@ -128,14 +128,16 @@ Mafer vio 110 % "versus terreno plano" en la primera subida de F01. Origen, con 
 1. **El indicador "Avance en este terreno"** comparaba la subida de pie (referencia de pie 65 rpm + bono) contra el llano **sentada** con referencia 100. A 57 rpm de pie, r = 0,88; en el llano sentada a esas mismas 57 rpm, r = 0,57. Por eso marcaba más de 100 %. Corregido: ahora compara con el mismo esfuerzo (cadencia, postura y nivel) en llano.
 2. **El modelo sí deja subir casi tan rápido como en llano.** Con la referencia de pie 65 y N3/N4, una subida del 6 % de pie da 105–125 % del crucero sentada en llano (19,6 km/h a 80 rpm N2). En la bici: calentar 18,2 km/h, subida-1 17,8 km/h media; en RECORRIDO-PRUEBA-02 subida 17,3 vs salida 17,7.
 
-**Variante propuesta (apagada por defecto, `climbMaxRatio`):** en subida, la velocidad se acerca sin pasarlo a 90 % del crucero de la persona en llano (sentada, cadencia cómoda = 0,8 × su referencia, N2, mismo terreno). No es un tope duro: hasta el 80 % del tope no cambia nada (`climbKnee` 0,8) y luego frena con una curva suave, así que el 90 % solo se ve con intensidad muy alta. El tope completo rige desde 4 % de pendiente (`climbCapFullGrade_pct`); en pendientes menores se reduce gradualmente desde 100 %. Es relativa porque el crucero sale de la referencia del perfil.
+**Variante propuesta (apagada por defecto, `climbMaxRatio`):** en subida, la velocidad se acerca sin pasarlo a 90 % de la velocidad de la persona rodando cómoda en llano (sentada, cadencia cómoda = 0,8 × su referencia, N1, mismo terreno; `climbRefLevel` 1). No es un tope duro: hasta el 60 % de ese tope no cambia nada (`climbKnee` 0,6) y desde ahí frena con una curva suave, de modo que con esfuerzo moderado queda claramente por debajo y solo con intensidad muy alta se acerca al 90 %. El tope completo rige desde 4 % de pendiente (`climbCapFullGrade_pct`); en pendientes menores se reduce gradualmente desde 100 %. Es relativa porque la velocidad en llano sale de la referencia del perfil.
 
-| 6 % de pie, % del crucero en llano | 50 rpm N3 | 57 rpm N3 | 70 rpm N4 | 84 rpm N4 | 10 % 60 rpm N4 |
-|---|---|---|---|---|---|
-| Modelo 0.2 | 95 % | 105 % | 125 % | 125 % | 113 % |
-| Con variante 0,9 | 87 % | 89 % | 90 % | 90 % | 90 % |
+Primera versión (24-dic, revisada el mismo día): comparaba con el llano en N2 y frenaba desde el 80 %, así que en F01 la subida-1 seguía en 93 % del calentamiento con un esfuerzo que no era muy alto. Corregido como arriba.
 
-Repetida con la grabación de RECORRIDO-PRUEBA-02: la subida pasa de 62,6 s a 66,0 s (17,3 → 16,4 km/h). Disponible en la Matriz de configuraciones como "Tope de velocidad en subida" (sin tope / 90 % / 85 %). Fixtures 0.1 y defaults 0.2 sin cambio.
+| % de la velocidad en llano (N1, 80 rpm sentada, 17,8 km/h) | 6 % de pie 45 rpm N3 | 57 rpm N3 | 70 rpm N4 | 84 rpm N4 | 10 % de pie 60 rpm N4 | 3 % sentada 80 rpm N2 |
+|---|---|---|---|---|---|---|
+| Modelo 0.2 | 96 % | 115 % | 137 % | 137 % | 125 % | 100 % |
+| Con variante 0,9 | 84 % | 88 % | 89 % | 89 % | 89 % | 87 % |
+
+Con la grabación de F01 (23-dic): calentamiento 17,6 km/h; subida-1 17,8 km/h (101 %) con el modelo 0.2 y 14,4 km/h (82 %) con la variante; ella iba de pie a ~45 rpm en N3. Con la de RECORRIDO-PRUEBA-02 la subida pasa de 62,6 s a 79,4 s (17,3 → 13,6 km/h). Disponible en la Matriz de configuraciones como "Tope de velocidad en subida" (sin tope / 90 % / 85 %). Fixtures 0.1 y defaults 0.2 sin cambio.
 
 Nota sobre repetir grabaciones con la variante: en recorridos por distancia, una subida más lenta desplaza los tramos siguientes respecto de lo que la persona hizo de verdad (se sentó cuando su carrera se lo pidió), así que la repetición de F01 completa no es comparable tramo a tramo después de la primera subida. Para evaluarla hay que correrla en vivo.
 
