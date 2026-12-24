@@ -60,6 +60,19 @@
         <small id="cSens" class="nota"></small>
       </div>
     </div>
+    <div id="pruebaIni" class="prueba" hidden>
+      <small id="piPaso">Paso</small>
+      <b id="piTitulo">—</b>
+      <div class="pitiempo" id="piTiempo">0:00</div>
+      <p id="piTexto"></p>
+      <div class="grandes">
+        <div><small>Nivel</small><b id="piNivel">—</b></div>
+        <div><small>Cadencia</small><b id="piRpm">—</b><span>rpm</span></div>
+        <div><small>Postura</small><b id="piPost" style="font-size:24px">—</b></div>
+      </div>
+      <div class="botones"><button id="piNoAguanto" class="grande" hidden>No aguanto este nivel</button><button id="piCancelar">Cancelar prueba</button></div>
+      <div class="pbar"><i id="piBar"></i></div>
+    </div>
     <div class="cols vivo">
       <div class="panel">
         <h2>Sensores existentes</h2>
@@ -93,6 +106,10 @@
           <p class="nota">El escenario define el recorrido (terreno, pendiente, curvas, nivel y postura requeridos, metros o tiempo de cada tramo). La cadencia y la postura salen de los sensores. El nivel lo pide el circuito: ajusta la perilla cuando lo indique (no hay que confirmarlo en la pantalla).</p>
           <button id="bIniciar" class="go">Iniciar registro</button>
         </div>
+        <h2>Prueba inicial (perfil personal)</h2>
+        <p class="nota">Unos 9 minutos para medir tu punto de partida: cadencia cómoda sentada y de pie, el nivel más alto que sostienes 45 s y tu reacción al cambiar de postura. Con el perfil, cualquier escenario se ajusta a ti (referencias, tolerancia y nivel máximo). Conecta la cadencia y calibra la cámara antes de empezar.</p>
+        <div class="botones"><button id="bPerfil" class="go">Iniciar prueba inicial</button></div>
+        <div id="perfilCard"></div>
         <h2>Grabaciones</h2>
         <div id="listaGrab"></div>
         <div class="botones"><button id="bImportGrab">Importar grabación</button><input type="file" id="fImportGrab" accept=".json,application/json" hidden></div>

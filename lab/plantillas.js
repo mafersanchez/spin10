@@ -185,6 +185,11 @@ export const VARIANTES = {
     { id: 'tecnica-off', nombre: 'Sin efectividad técnica', params: { techPenaltyBaja: 0, techPenaltyMedia: 0, techPenaltyAlta: 0 } },
     { id: 'tecnica-15-35-55', nombre: 'Pérdidas 15 / 35 / 55 %', params: { techPenaltyBaja: 0.15, techPenaltyMedia: 0.35, techPenaltyAlta: 0.55 } },
   ] },
+  SUBIDA: { nombre: 'Tope de velocidad en subida (variante 24-dic)', configs: [
+    { id: 'sin-tope', nombre: 'Sin tope (modelo 0.2)', params: { climbMaxRatio: 0 } },
+    { id: 'tope-90', nombre: 'Tope 90 % del llano', params: { climbMaxRatio: 0.9 } },
+    { id: 'tope-85', nombre: 'Tope 85 % del llano', params: { climbMaxRatio: 0.85 } },
+  ] },
   D02: { nombre: 'D02 · tolerancia 1, 2 y 3 s', configs: [1, 2, 3].map((t) => ({ id: `tolerancia-${t}s`, nombre: `Tolerancia ${t} s`, params: { techTolerance_s: t } })) },
 };
 /** Pasa un escenario 0.1 a 0.2 sin cambiar sus resultados: niveles, técnica y alcance de la referencia de pie en control. */

@@ -7,6 +7,7 @@ import { grafico } from './graficos.js';
 import { TERRENOS, terrenoDe, COLOR_OTRO } from './terrenos.js';
 import * as PL from './plantillas.js';
 import * as X from './experimentos.js';
+import * as PF from './perfil.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -20,6 +21,7 @@ const PARAM_AYUDA = {
   techPenaltyMedia: 'D01: dificultad media', techPenaltyAlta: 'D01: dificultad alta', techTolerance_s: 'D02: tolerancia al cambiar de postura',
   techHold_s: 'D02: retener la última postura si la cámara duda', techOnset_s: 'D02: tiempo hasta la pérdida máxima', techRecovery_s: 'D02: tiempo para recuperar el 100 %',
   agilityMitigation: 'E03 (hipótesis): parte de la pérdida que evita la agilidad',
+  climbMaxRatio: 'variante: en subida, velocidad a la que se acerca con mucha intensidad, como fracción de tu crucero en llano (0 = apagada)', climbKnee: 'desde qué fracción de ese tope empieza a frenar', climbCapFullGrade_pct: 'pendiente desde la que rige el tope completo',
 };
 const sinMeta = (e) => { const o = M.clone(e); for (const k of M.META) delete o[k]; return JSON.stringify(o); };
 
@@ -700,8 +702,8 @@ function dibujarPerfil(pos) {
   g.fillStyle = '#C08B4E'; g.beginPath(); g.arc(px, py, 9, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.stroke();
   g.textAlign = 'left';
 }
-function vEstable(P, beasts, seg, rpm, postura) {
-  const f = M.factores(P, beasts, seg, rpm, postura);
+function vEstable(P, beasts, seg, rpm, postura, ctx = {}) {
+  const f = M.factores(P, beasts, seg, rpm, postura, ctx);
   const net = f.prop - seg.rolling_mps2 - P.gradeCoef_mps2_per_pct * seg.grade_pct;
   if (!(P.drag_per_m > 0)) return null;
   return net > 0 ? Math.min(P.maxSpeed_mps, Math.sqrt(net / P.drag_per_m)) : 0;
@@ -763,8 +765,10 @@ function pintarVivo(x) {
     $('cTerreno').textContent = `${nombreTerreno(t)} · ${relieve(t.grade_pct)}`;
     $('cPide').textContent = pideNivel(A, i).txt;
     const rpm = x.rpm ?? 0, postura = x.postura === 'standing' ? 'standing' : 'seated';
-    const ref = { ...t, grade_pct: 0, driveFactor: 1, rolling_mps2: 0.18, standingAllowed: false };
-    const va = vEstable(P, A.input.beasts, t, rpm, postura), vr = vEstable(P, A.input.beasts, ref, rpm, 'seated');
+    // mismo esfuerzo (cadencia, postura y nivel) en tierra plana; antes se comparaba con sentada, lo que daba más de 100 % de pie
+    const ref = { ...t, grade_pct: 0, driveFactor: 1, rolling_mps2: 0.18, terrain: 'tierra' };
+    const ctxV = A.v02 ? { v02: true, L: M.factorNivel(P, t, null, 0), E: 1 } : {};
+    const va = vEstable(P, A.input.beasts, t, rpm, postura, ctxV), vr = vEstable(P, A.input.beasts, ref, rpm, postura, ctxV);
     $('cRend').textContent = rpm > 0 && va != null && vr > 0 ? Math.round((va / vr) * 100) + ' %' : '—';
     $('cRendTxt').textContent = rpm > 0 ? 'de lo que avanzarías en tierra plana con esta cadencia' : 'pedalea para ver cuánto rinde este terreno';
     const f = M.factores(P, A.input.beasts, t, rpm, postura, { v02: A.v02 });
@@ -849,6 +853,83 @@ async function finalizar() {
   renderResultados(); irA('resultados'); renderGrabaciones();
 }
 
+/* ================= Prueba inicial y perfil personal ================= */
+const CLAVE_PERFIL = 'chimera.lab.perfil';
+let pi = null;
+const leerPerfil = () => { try { return JSON.parse(localStorage.getItem(CLAVE_PERFIL)); } catch (e) { return null; } };
+function renderPerfil() {
+  const p = leerPerfil(), el = $('perfilCard'); if (!el) return;
+  if (!p) { el.innerHTML = '<p class="nota">Aún no hay perfil.</p>'; return; }
+  const d = p.derivados, esc = p.escalera.map((e) => `N${e.nivel} ${e.completo ? '✓' : `✗ (${fmt(e.dur_s, 0)} s)`}${e.rpm ? ` ${fmt(e.rpm, 0)} rpm` : ''}`).join(' · ');
+  el.innerHTML = `<div class="perfil-card"><b>Tu perfil · ${h(p.creado.slice(0, 16).replace('T', ' '))}${p.demo ? ' (simulador)' : ''}</b>
+    <table><tbody>
+    <tr><td>Cadencia cómoda sentada</td><td class="num">${fmt(p.cadSentada, 0)} rpm</td><td>→ referencia sentada <b>${d.referenceRpm ?? '—'}</b> rpm</td></tr>
+    <tr><td>Cadencia cómoda de pie</td><td class="num">${fmt(p.cadPie, 0)} rpm</td><td>→ referencia de pie <b>${d.standingReferenceRpm ?? '—'}</b> rpm</td></tr>
+    <tr><td>Nivel sostenido 45 s</td><td class="num">N${p.nivelMax || '—'}</td><td>${h(esc)}</td></tr>
+    <tr><td>Reacción al cambiar de postura</td><td class="num">${p.reaccionMediana_s == null ? '—' : fmt(p.reaccionMediana_s, 1) + ' s'}</td><td>→ tolerancia <b>${d.techTolerance_s ?? '—'}</b> s (más lenta ${p.reaccionMax_s == null ? '—' : fmt(p.reaccionMax_s, 1) + ' s'})</td></tr>
+    </tbody></table>
+    ${p.avisos.sinCadencia ? '<p class="errlist">No hubo cadencia válida: el perfil no sirve para las referencias.</p>' : ''}${p.avisos.sinPostura ? '<p class="nota">No se midió la reacción (sin cámara o sin cambios detectados): la tolerancia queda como estaba.</p>' : ''}
+    <div class="botones"><label>Ajustar escenario <select id="selPerfilEsc"></select></label><button id="bAplicarPerfil">Crear copia ajustada a mi perfil</button><button id="bExpPerfil">Exportar perfil</button></div></div>`;
+  llenarSelect($('selPerfilEsc'), selId);
+  $('bExpPerfil').onclick = () => descargar(`perfil-${sello()}.json`, JSON.stringify(p, null, 1));
+  $('bAplicarPerfil').onclick = () => {
+    const e = buscar($('selPerfilEsc').value); if (!e) return;
+    const { escenario: c, cambios } = PF.aplicarPerfil(e, p);
+    c.id = idUnico(e.id + '-perfil'); c.nombre = (e.nombre || e.id) + ' (mi perfil)'; delete c.plantilla;
+    escenarios.splice(escenarios.indexOf(e) + 1, 0, c); guardar(); renderLista(); llenarSelect($('selVivoA'), c.id);
+    aviso(`Creado ${c.id}: ${cambios.join('; ') || 'sin cambios'}.`);
+  };
+}
+function piFase(i) {
+  const f = PF.PROTOCOLO[i];
+  pi.i = i; pi.tF = pi.t; pi.avisos = f.id === 'reaccion' ? [...PF.AVISOS_REACCION] : []; pi.objetivo = f.postura;
+  $('piPaso').textContent = `Paso ${i + 1} de ${PF.PROTOCOLO.length}`;
+  $('piTitulo').textContent = { calentar: 'Calentamiento', sentada: 'Ritmo cómodo sentada', 'de-pie': 'Ritmo cómodo de pie', n1: 'Escalera · nivel 1', n2: 'Escalera · nivel 2', n3: 'Escalera · nivel 3', n4: 'Escalera · nivel 4', reaccion: 'Reacción de postura', enfriar: 'Enfriamiento' }[f.id];
+  $('piTexto').textContent = f.texto; $('piNivel').textContent = 'N' + f.nivel;
+  $('piNoAguanto').hidden = !f.escalera;
+  beep(); say(f.texto);
+}
+function piTick() {
+  const now = performance.now(); pi.t = (now - pi.t0) / 1000;
+  let f = PF.PROTOCOLO[pi.i];
+  if (pi.t - pi.tF >= f.dur_s) { if (pi.i + 1 >= PF.PROTOCOLO.length) return piFin(); piFase(pi.i + 1); f = PF.PROTOCOLO[pi.i]; }
+  if (pi.avisos.length && pi.t - pi.tF >= pi.avisos[0].t) {
+    const a = pi.avisos.shift(); pi.objetivo = a.a; pi.cambioDemo = pi.t + 1.2 + Math.random();
+    pi.eventos.push({ t_s: +pi.t.toFixed(2), tipo: 'aviso-postura', fase: f.id, a: a.a }); beep(990, 90); say(a.a === 'standing' ? 'De pie' : 'Siéntate');
+  }
+  const postDemo = f.id === 'reaccion' ? (pi.t >= (pi.cambioDemo || 0) ? pi.objetivo : pi.objetivo === 'standing' ? 'seated' : 'standing') : f.postura;
+  const x = leerEntradas(now, { rpm: f.id === 'de-pie' ? 55 : 80 - (f.nivel - 1) * 4, posture: postDemo }, pi.t);
+  pi.muestras.push({ t_s: +pi.t.toFixed(2), fase: f.id, rpm: x.rpm, rpmEstado: x.rpmEstado, postura: x.postura });
+  $('piTiempo').textContent = mmss(Math.max(0, f.dur_s - (pi.t - pi.tF)));
+  $('piRpm').textContent = x.rpm == null ? '—' : Math.round(x.rpm); $('piPost').textContent = POST_TXT[x.postura];
+  const total = PF.PROTOCOLO.reduce((a, q) => a + q.dur_s, 0), hecho = PF.PROTOCOLO.slice(0, pi.i).reduce((a, q) => a + q.dur_s, 0) + (pi.t - pi.tF);
+  $('piBar').style.width = Math.min(100, (hecho / total) * 100) + '%';
+}
+function piFin() {
+  clearInterval(pi.timer);
+  const p = { ...PF.calcularPerfil(pi.muestras, pi.eventos), demo };
+  localStorage.setItem(CLAVE_PERFIL, JSON.stringify(p));
+  try { const hist = JSON.parse(localStorage.getItem(CLAVE_PERFIL + '.historial')) || []; hist.push(p); localStorage.setItem(CLAVE_PERFIL + '.historial', JSON.stringify(hist.slice(-20))); } catch (e) {}
+  pi = null; $('pruebaIni').hidden = true; try { wake?.release(); } catch (e) {}
+  say('Prueba terminada. Tu perfil está listo.'); renderPerfil();
+  $('perfilCard').scrollIntoView({ behavior: 'smooth' });
+}
+$('bPerfil').onclick = () => {
+  if (sesion || pi) return;
+  if (!demo && !cad.dispositivo) return aviso('Conecta primero el sensor de cadencia (o activa el simulador).', true);
+  if (!demo && (!cam.encendida || !cam.calib)) aviso('Sin cámara calibrada no se medirá la postura ni la reacción; las cadencias sí.');
+  pi = { t0: performance.now(), t: 0, muestras: [], eventos: [] };
+  $('pruebaIni').hidden = false; window.scrollTo(0, 0); keepAwake();
+  piFase(0); pi.timer = setInterval(piTick, 100);
+};
+$('piNoAguanto').onclick = () => {
+  if (!pi) return; const f = PF.PROTOCOLO[pi.i]; if (!f.escalera) return;
+  pi.eventos.push({ t_s: +pi.t.toFixed(2), tipo: 'no-aguanto', fase: f.id });
+  say('Bien. Baja a nivel 1.');
+  piFase(PF.PROTOCOLO.findIndex((q) => q.id === 'reaccion'));
+};
+$('piCancelar').onclick = () => { if (!pi || !confirm('¿Cancelar la prueba inicial? No se guarda nada.')) return; clearInterval(pi.timer); pi = null; $('pruebaIni').hidden = true; };
+
 /* ================= Biblioteca de grabaciones ================= */
 async function renderGrabaciones() {
   let gs = [];
@@ -881,10 +962,10 @@ $('fImportGrab').onchange = async (ev) => {
 };
 
 /* ================= Refresco de sensores fuera de sesión ================= */
-setInterval(() => { if (!sesion) pintarSensores(leerEntradas(performance.now(), buscar($('selVivoA').value)?.segments[0], performance.now() / 1000)); }, 250);
+setInterval(() => { if (!sesion && !pi) pintarSensores(leerEntradas(performance.now(), buscar($('selVivoA').value)?.segments[0], performance.now() / 1000)); }, 250);
 
 /* ================= Inicio ================= */
 await cargar();
-renderLista(); renderEditor();
+renderLista(); renderEditor(); renderPerfil();
 if (!navigator.bluetooth) document.querySelectorAll('[data-sensor]').forEach((b) => { b.disabled = true; b.title = 'Este navegador no tiene Web Bluetooth'; });
-window.__lab = { M, escenarios: () => escenarios, ultimo: () => ultimo }; // para pruebas automatizadas
+window.__lab = { M, PF, escenarios: () => escenarios, ultimo: () => ultimo }; // para pruebas automatizadas

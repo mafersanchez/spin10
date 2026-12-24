@@ -123,3 +123,18 @@ test('Comparación causal por tramo con grabación: sin cambio de configuración
   const r = X.compararPorTramo(P.RECORRIDO, P.RECORRIDO, g);
   for (const t of r.tramos) near(t.deltaTime_s, 0, 0.101, t.id);
 });
+
+test('variante de subida: apagada no cambia nada; al 0,9 la subida intensa se acerca al 90 % del crucero en llano', async () => {
+
+  const e = P.RECORRIDO_02, p0 = e.params;
+  const fl = P.tramo('f', 'tierra', { len: 300, grade: 0, level: 2 });
+  const vf = X.velocidadEstable(p0, e.beasts, fl, 0.8 * fl.referenceRpm, 'seated', { v02: true, L: 1, E: 1 });
+  const sub = P.tramo('s', 'tierra', { len: 300, grade: 6, level: 4 });
+  const ctx = { v02: true, L: M.factorNivel(p0, sub, null, 0), E: 1 };
+  const sin = X.velocidadEstable({ ...p0, climbMaxRatio: 0 }, e.beasts, sub, 80, 'standing', ctx);
+  const con = X.velocidadEstable({ ...p0, climbMaxRatio: 0.9 }, e.beasts, sub, 80, 'standing', ctx);
+  assert.ok(sin / vf > 1.05);
+  assert.ok(con / vf <= 0.9 + 1e-9 && con / vf > 0.88);
+  const suave = X.velocidadEstable({ ...p0, climbMaxRatio: 0.9 }, e.beasts, sub, 25, 'standing', ctx);
+  assert.equal(suave, X.velocidadEstable({ ...p0, climbMaxRatio: 0 }, e.beasts, sub, 25, 'standing', ctx));
+});

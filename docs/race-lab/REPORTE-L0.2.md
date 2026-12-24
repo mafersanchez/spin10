@@ -109,6 +109,36 @@ Mafer pide que la construcción tenga en cuenta que **los parámetros deben ser 
 
 **Propuesta de prueba inicial (~8 min, para los diseñadores):** 2 min sentada a ritmo cómodo en N2 (cadencia natural sentada); 1 min de pie en N2 (cadencia natural de pie); bloques de N1, N2, N3 y N4 sentada de 1 min con la indicación de "dejar de subir nivel si no puedes sostenerlo" (nivel máximo sostenible y su cadencia); 4 cambios de postura con aviso (tiempo de reacción). Con eso se genera un perfil que alimenta las referencias, la tolerancia y la escala de los circuitos. Calibrar fuerza sostenida en N3/N4 necesitaría pruebas más largas, que conviene repartir en las primeras carreras en lugar de una sola prueba.
 
+### Prueba inicial construida (24-dic)
+
+En "En vivo y grabaciones" → **Prueba inicial (perfil personal)**. Unos 9 min: calentar 1 min N1; 2 min sentada N2 a ritmo cómodo (se descartan los primeros 30 s); 1 min de pie N2 (descarta 15 s); escalera sentada N1→N4 de 45 s cada uno con botón **"No aguanto este nivel"** (corta la escalera: el laboratorio no ve la perilla, así que el nivel sostenido es el último completado); 1 min con 4 avisos de cambio de postura (reacción); 1 min de enfriamiento. Código en `lab/perfil.js`, pruebas en `tests/perfil.test.mjs`.
+
+El perfil se guarda en la tablet y **"Ajustar escenario"** crea una copia `<escenario>-perfil` (el original queda igual) con:
+
+- referencia sentada = cadencia cómoda sentada ÷ 0,8; referencia de pie = esa referencia × (cadencia de pie ÷ cadencia sentada);
+- tolerancia de postura = reacción más lenta + 0,5 s, redondeada a 0,5 s (entre 1 y 5 s);
+- ningún tramo por encima del nivel sostenido;
+- **duraciones relativas**: sentada en el nivel máximo sostenido, como mucho 2 × lo que aguantó en la escalera (90 s si completó los 45 s), contando los tramos seguidos como un solo esfuerzo; lo que sobra pasa a un nivel menos. En F01 con un perfil N3, barro + subida-3a (≈170 s seguidos en N3 sentada el 23-dic) quedan en 90 s y el resto de subida-3a en N2;
+- la variante de subida al 90 % (abajo).
+
+### El 110 % en la primera subida (24-dic)
+
+Mafer vio 110 % "versus terreno plano" en la primera subida de F01. Origen, con las trazas y la grabación del 23-dic:
+
+1. **El indicador "Avance en este terreno"** comparaba la subida de pie (referencia de pie 65 rpm + bono) contra el llano **sentada** con referencia 100. A 57 rpm de pie, r = 0,88; en el llano sentada a esas mismas 57 rpm, r = 0,57. Por eso marcaba más de 100 %. Corregido: ahora compara con el mismo esfuerzo (cadencia, postura y nivel) en llano.
+2. **El modelo sí deja subir casi tan rápido como en llano.** Con la referencia de pie 65 y N3/N4, una subida del 6 % de pie da 105–125 % del crucero sentada en llano (19,6 km/h a 80 rpm N2). En la bici: calentar 18,2 km/h, subida-1 17,8 km/h media; en RECORRIDO-PRUEBA-02 subida 17,3 vs salida 17,7.
+
+**Variante propuesta (apagada por defecto, `climbMaxRatio`):** en subida, la velocidad se acerca sin pasarlo a 90 % del crucero de la persona en llano (sentada, cadencia cómoda = 0,8 × su referencia, N2, mismo terreno). No es un tope duro: hasta el 80 % del tope no cambia nada (`climbKnee` 0,8) y luego frena con una curva suave, así que el 90 % solo se ve con intensidad muy alta. El tope completo rige desde 4 % de pendiente (`climbCapFullGrade_pct`); en pendientes menores se reduce gradualmente desde 100 %. Es relativa porque el crucero sale de la referencia del perfil.
+
+| 6 % de pie, % del crucero en llano | 50 rpm N3 | 57 rpm N3 | 70 rpm N4 | 84 rpm N4 | 10 % 60 rpm N4 |
+|---|---|---|---|---|---|
+| Modelo 0.2 | 95 % | 105 % | 125 % | 125 % | 113 % |
+| Con variante 0,9 | 87 % | 89 % | 90 % | 90 % | 90 % |
+
+Repetida con la grabación de RECORRIDO-PRUEBA-02: la subida pasa de 62,6 s a 66,0 s (17,3 → 16,4 km/h). Disponible en la Matriz de configuraciones como "Tope de velocidad en subida" (sin tope / 90 % / 85 %). Fixtures 0.1 y defaults 0.2 sin cambio.
+
+Nota sobre repetir grabaciones con la variante: en recorridos por distancia, una subida más lenta desplaza los tramos siguientes respecto de lo que la persona hizo de verdad (se sentó cuando su carrera se lo pidió), así que la repetición de F01 completa no es comparable tramo a tramo después de la primera subida. Para evaluarla hay que correrla en vivo.
+
 ## 5. Decisiones pendientes de dirección creativa
 
 | Decisión | Propuesta |
@@ -121,7 +151,8 @@ Mafer pide que la construcción tenga en cuenta que **los parámetros deben ser 
 | Tolerancia, retención de cámara 1,5 s, aviso anticipado 5 s | Subir la tolerancia a 3 s (reacciones reales hasta 3 s); aviso y retención confirmados en bici |
 | Agilidad como mitigación | No adoptar todavía |
 | Perfil personal con prueba inicial (sección 4b) | Adoptar: referencias, tolerancia y duración de tramos exigentes salen del perfil |
-| Duración máxima de N3/N4 sentada seguida | Limitar hasta tener el perfil; F01 actual es demasiado duro (90 s en N3 sentada al 8 %) |
+| Duración máxima de N3/N4 sentada seguida | 2 × lo sostenido en la escalera de la prueba inicial (implementado en el ajuste por perfil); F01 sin perfil es demasiado duro |
+| Velocidad en subida respecto del llano | Adoptar la variante 0,9 relativa al crucero personal (sección 4b); probar en vivo |
 | Contingencia congela el reloj de carrera | Mantener (sin cambio desde L0.1) |
 
 ## 6. Instrucciones para las próximas pruebas en la tablet
