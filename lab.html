@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chimera · Race Lab L0.2</title>
+<link rel="stylesheet" href="lab/lab.css">
+</head>
+<body>
+<header class="top">
+  <div class="marca"><b>CHIMERA</b><span>Race Lab L0.2 · arcade-lab-0.1 y 0.2</span></div>
+  <nav class="tabs" role="tablist">
+    <button data-tab="escenarios" class="on">Escenarios</button>
+    <button data-tab="vivo">En vivo y grabaciones</button>
+    <button data-tab="comparar">Comparar</button>
+    <button data-tab="resultados">Resultados</button>
+  </nav>
+  <span class="exp" title="Las cifras son virtuales: no son mediciones reales ni recomendaciones de entrenamiento">Datos experimentales</span>
+</header>
+<div id="aviso" class="aviso" hidden></div>
+
+<main>
+  <!-- ============ ESCENARIOS ============ -->
+  <section id="tab-escenarios" class="tab on">
+    <div class="cols">
+      <aside class="panel lista">
+        <h2>Escenarios</h2>
+        <div id="listaEsc"></div>
+        <div class="botones">
+          <button id="bNuevo">Nuevo escenario</button>
+          <button id="bImportEsc">Importar JSON</button>
+          <input type="file" id="fImportEsc" accept=".json,application/json" hidden>
+        </div>
+      </aside>
+      <div class="panel editor" id="editor"></div>
+    </div>
+  </section>
+
+  <!-- ============ EN VIVO ============ -->
+  <section id="tab-vivo" class="tab">
+    <div id="carrera" hidden>
+      <div id="vivoModo" class="modo">—</div>
+      <div id="cBanner" class="banner"><div><small id="cTramoN">Tramo</small><b id="cTerreno">—</b><span id="cPide"></span></div><div class="bder"><small>Avance en este terreno</small><b id="cRend">—</b><span id="cRendTxt">de lo que avanzarías en tierra plana</span></div></div>
+      <div class="perfil"><canvas id="cPerfil"></canvas></div>
+      <div class="progreso"><div class="pbar"><i id="cBar"></i></div><b id="cProg">—</b></div>
+      <div id="cSig" class="sig">—</div>
+      <div class="grandes">
+        <div><small>Velocidad</small><b id="lvV">—</b><span>km/h</span></div>
+        <div><small>Cadencia</small><b id="lvRpm">—</b><span>rpm</span></div>
+        <div><small>Tiempo</small><b id="lvT">0:00</b><span id="lvTp"></span></div>
+        <div><small id="lvRestLab">Faltan</small><b id="lvRest">—</b><span id="lvRestU">m</span></div>
+        <div><small>Postura</small><b id="lvPostD" style="font-size:24px">—</b><span id="lvPostP"></span></div>
+        <div id="lvBbox" hidden><small>Distancia B</small><b id="lvXB">—</b><span>m</span></div>
+      </div>
+      <div id="cTec" class="tecbox" hidden><div><small>Técnica</small><b id="cTecReq">—</b></div><div><small>Efectividad técnica</small><b id="cTecE">—</b></div><div class="tecmsg" id="cTecMsg"></div></div>
+      <div id="cCurva" class="curvabox" hidden><div><b id="cCurvaTxt">Curva</b><small>Solo visual en esta versión: no cambia la velocidad.</small></div><div class="carriles"><span></span><span></span><span></span><i id="cCabeza"></i></div></div>
+      <div class="pie">
+        <div class="botones" style="margin:0"><button id="bPausa">Pausar</button><button id="bFin" class="go">Finalizar y guardar</button><button id="bDescartar">Descartar</button></div>
+        <div class="botones pruebas" style="margin:0"><button id="bCorte10" class="mini">Prueba A02: cortar cadencia 10 s</button><button id="bPausa20" class="mini">Prueba A03: pausa 20 s</button></div>
+        <small id="cSens" class="nota"></small>
+      </div>
+    </div>
+    <div id="pruebaIni" class="prueba" hidden>
+      <small id="piPaso">Paso</small>
+      <b id="piTitulo">—</b>
+      <div class="pitiempo" id="piTiempo">0:00</div>
+      <p id="piTexto"></p>
+      <div class="grandes">
+        <div><small>Nivel</small><b id="piNivel">—</b></div>
+        <div><small>Cadencia</small><b id="piRpm">—</b><span>rpm</span></div>
+        <div><small>Postura</small><b id="piPost" style="font-size:24px">—</b></div>
+      </div>
+      <div class="botones"><button id="piNoAguanto" class="grande" hidden>No aguanto este nivel</button><button id="piCancelar">Cancelar prueba</button></div>
+      <div class="pbar"><i id="piBar"></i></div>
+    </div>
+    <div class="cols vivo">
+      <div class="panel">
+        <h2>Sensores existentes</h2>
+        <div class="sensores">
+          <div class="sensor" id="sCad"><button data-sensor="cad">Conectar cadencia</button><div class="val"><b id="vRpm">—</b><span>rpm</span></div><small id="eCad">desconectada</small><small id="vVueltas"></small></div>
+          <div class="sensor" id="sHr"><button data-sensor="hr">Conectar pulso</button><div class="val"><b id="vHr">—</b><span>lpm</span></div><small id="eHr">desconectada</small></div>
+          <div class="sensor" id="sVel"><button data-sensor="vel">Conectar velocidad</button><div class="val"><b id="vVel">—</b><span>km/h rueda</span></div><small id="eVel">opcional · solo contexto</small></div>
+        </div>
+        <label class="demo"><input type="checkbox" id="chkDemo"> Simulador de sensores (sin bicicleta; las grabaciones quedan marcadas como demo)</label>
+        <button id="bCorte" class="mini" hidden>Simular 5 s sin señal de cadencia</button>
+        <h2>Cámara</h2>
+        <div class="camfila">
+          <div class="stage"><video id="vid" playsinline muted></video><canvas id="cv"></canvas><div id="camVacio">Cámara apagada. No se graba vídeo: solo números.</div></div>
+          <div class="camdatos">
+            <div class="botones"><button id="bCam">Encender cámara</button><select id="selCam"><option value="user">Frontal</option><option value="environment">Trasera</option></select></div>
+            <div class="botones"><button id="bCalib" disabled>Calibrar (15 s sentada + 15 s de pie)</button></div>
+            <div class="kv"><span>Postura</span><b id="vPost">—</b></div>
+            <div class="kv"><span>Confianza</span><b id="vConf">—</b></div>
+            <div class="kv"><span>Giro (cabeza)</span><b id="vGiro">—</b></div>
+            <div class="volante"><i id="vVol"></i><span>←</span><span>→</span></div>
+            <small id="camInfo"></small>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Sesión de prueba</h2>
+        <div id="vivoConfig">
+          <label>Escenario A <select id="selVivoA"></select></label>
+          <label>Escenario B (opcional, misma entrada) <select id="selVivoB"></select></label>
+          <label>Aviso anticipado de cambios (s) <input type="number" id="numAnticipa" value="5" min="0" max="30" step="1" style="width:70px"></label>
+          <p class="nota">El escenario define el recorrido (terreno, pendiente, curvas, nivel y postura requeridos, metros o tiempo de cada tramo). La cadencia y la postura salen de los sensores. El nivel lo pide el circuito: ajusta la perilla cuando lo indique (no hay que confirmarlo en la pantalla).</p>
+          <button id="bIniciar" class="go">Iniciar registro</button>
+        </div>
+        <h2>Prueba inicial (perfil personal)</h2>
+        <p class="nota">Unos 9 minutos para medir tu punto de partida: cadencia cómoda sentada y de pie, el nivel más alto que sostienes 45 s y tu reacción al cambiar de postura. Con el perfil, cualquier escenario se ajusta a ti (referencias, tolerancia y nivel máximo). Conecta la cadencia y calibra la cámara antes de empezar.</p>
+        <div class="botones"><button id="bPerfil" class="go">Iniciar prueba inicial</button></div>
+        <div id="perfilCard"></div>
+        <h2>Grabaciones</h2>
+        <div id="listaGrab"></div>
+        <div class="botones"><button id="bImportGrab">Importar grabación</button><input type="file" id="fImportGrab" accept=".json,application/json" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARAR ============ -->
+  <section id="tab-comparar" class="tab">
+    <div class="panel">
+      <h2>Comparar A / B</h2>
+      <div class="ab">
+        <label>Fuente
+          <select id="selFuente"><option value="sintetica">Sintética (cadencia y postura de cada tramo)</option></select>
+        </label>
+        <label>A <select id="selA"></select></label>
+        <label>B <select id="selB"></select></label>
+      </div>
+      <div class="botones"><button id="bDuplicar">Duplicar A → B y editar</button><button id="bComparar" class="go">Ejecutar comparación</button></div>
+      <div id="difsPrevias"></div>
+    </div>
+    <div class="panel">
+      <h2>Matriz de configuraciones</h2>
+      <p class="nota">Corre un escenario con varias configuraciones sobre la misma fuente (por ejemplo, tu grabación real) sin repetir el entrenamiento. Con una grabación y un recorrido por distancia, la tabla "por tramo" aísla el efecto de cada regla: cada tramo empieza con la misma velocidad y las mismas muestras que en la configuración de referencia.</p>
+      <div class="ab">
+        <label>Escenario base <select id="selMatBase"></select></label>
+        <label>Fuente <select id="selMatFuente"></select></label>
+        <label>Configuraciones <select id="selMatVar"></select></label>
+      </div>
+      <div class="botones"><button id="bMatriz" class="go">Ejecutar matriz</button></div>
+      <div id="matriz"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTADOS ============ -->
+  <section id="tab-resultados" class="tab">
+    <div id="resultados" class="panel"><p class="nota">Ejecuta un escenario o una comparación para ver resultados.</p></div>
+  </section>
+</main>
+<script type="module" src="lab/app.js"></script>
+</body>
+</html>

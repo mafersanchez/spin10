@@ -1,0 +1,10 @@
+{
+  "name": "spin10",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "evidencia": "node tests/evidencia.mjs",
+    "experimentos": "node tests/experimentos-L02.mjs"
+  }
+}
