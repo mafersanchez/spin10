@@ -4,7 +4,7 @@ Fecha: 22-dic-2026 · página `/lab.html` · rama `claude/project-thread-p44j0t`
 
 Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0.2/experimentos.md) (se regeneran con `node tests/experimentos-L02.mjs <grabación.json>`).
 
-**Estado de validación.** Todo lo de este reporte está probado de forma **sintética** (física con entradas fijas) o con la **grabación real** de la sesión del 21-dic. **Nada de L0.2 se ha probado todavía en la bici.** Las filas "bici" de la matriz quedan pendientes.
+**Estado de validación.** Lo sintético y lo de la grabación del 21-dic está en las secciones 2–4. El 23-dic hubo dos sesiones en la bici con L0.2 (sección 2b): RECORRIDO-PRUEBA-02 y F01-FUERZA.
 
 ---
 
@@ -33,11 +33,11 @@ Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0
 |---|---|---|---|---|
 | A01 Ventaja de pie (ref. 65, bono 0,6) | Sintética | De pie gana en subida con 53 rpm vs 80 sentada | 6 %: 8 % más rápido; 10 %: 16 %; 15 %: 37 %; 20 %: sentada atascada, de pie 10 km/h. Original: de pie era 41–76 % más lento | Aprobada |
 | A01 con grabación | Grabación | Subida más rápida con ref. 65 | Subida 80,1 s → 62,8 s (efecto aislado −17,3 s); el bono 0,6 solo aporta −1,0 s | Aprobada |
-| A01 en bici | Bici | Que se sienta la ventaja | — | Pendiente |
+| A01 en bici | Bici (23-dic) | Subida en ~63 s | Subida 62,6 s a 17,3 km/h (el 21-dic: 80,2 s a 13,5 km/h), de pie a 57 rpm, bono ×1,086 | Aprobada |
 | A02 Pérdida de señal | Sintética | Congela física y reloj, sin saltos, registra el corte | 10,0 s sin señal, velocidad 17,78 → 17,78 km/h, distancia final idéntica, 1 evento registrado | Aprobada |
-| A02 en bici | Bici | Igual con Bluetooth real | — | Pendiente |
+| A02 en bici | Bici (23-dic) | Corte de 10 s | No se pulsó el botón (sin evento en la grabación); solo hubo un corte natural de 0,2 s, bien registrado | Pendiente |
 | A03 Pausa 20 s | Sintética | Congela todo y reanuda | Pausa 20,0 s, distancia final idéntica | Aprobada |
-| A03 en bici | Bici | Igual | — | Pendiente |
+| A03 en bici | Bici (23-dic) | Pausa de 20 s | No se pulsó el botón (pausa 0 s) | Pendiente |
 | A04 A/B desde la tablet | Navegador (escritorio) | Matriz sobre grabación | Funciona en Chrome de escritorio con la matriz B01 | Pendiente en tablet |
 | A05 Señales | Grabación | Explicar muestras vs duración | Ver sección 3 | Hecha |
 | A05 Giro y postura de pie a la vez | Regla | No aplica | El giro solo se mide sentada; de pie = conducción automática | Cerrada por definición |
@@ -47,11 +47,13 @@ Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0
 | C02 Control = modelo actual | Sintética | Niveles en 1 = 0.1 | Idéntico (test) | Aprobada |
 | C03 Aislamiento N1–N4 | Sintética | Mayor nivel, más fuerza con igual entrada | N4 vs N1: +28 % (llano) a +58 % (8 %); con cadencia natural que baja con el nivel, solo +16 % | Hecha |
 | C04 Transiciones | Sintética | Sin saltos de velocidad | Cambio máximo 0,35 km/h por paso de 0,1 s; la rampa baja el salto de fuerza de 0,35 a 0,27 m/s² | Aprobada |
-| C01/C04 aviso anticipado | Navegador (simulador) | Aviso antes de cada cambio | Banner "de pie en 4 s" y voz; anticipación editable | Pendiente en bici |
+| C01/C04 aviso anticipado | Bici (23-dic) | Aviso antes de cada cambio | 7 avisos a 4,8–5,0 s de cada cambio en el recorrido; niveles seguidos sin tocar la pantalla | Aprobada |
 | D01 Efectividad técnica | Sintética | Pérdida según dificultad; libre e indeterminada sin pérdida | 55 % en alta; libre e indeterminada = 100 % (tests) | Aprobada |
 | D02 Tolerancia 1/2/3 s | Sintética | Transición normal sin castigo | Con 2 s, un retraso de 1,5 s cuesta 0,1 %; de 3,5 s, 2,5 % | Hecha |
 | D04 Estrategias | Sintética + cadencia real | Respetar gana; una postura fija no es óptima | Natural: respetar gana 7 % a siempre de pie y 13 % a siempre sentada. Cadencia real: 4 % y 11 % | Aprobada con la dificultad propuesta (sección 4) |
-| D04 en bici | Bici | Igual | — | Pendiente |
+| D04 en bici | Bici | Igual | F01 respetando posturas: 97 % correcta; D03 aún sin probar en bici | Pendiente |
+| D02 reacción real | Bici (23-dic) | Cambios normales dentro de la tolerancia | Reacciones 0,8 / 1,4 / 1,5 / 2,4 / 3,0 s; con tolerancia 2 s, dos cambios normales se penalizaron. Una de 11,4 s en raíces | Ajustar a 3 s |
+| Reproducción en bici (0.2) | Grabación 23-dic | Igual al vivo | RECORRIDO-PRUEBA-02 reproducido: 2.452,855 m y 521,2 s, idéntico | Aprobada |
 | D05 Registro técnico | Sintética + simulador | Métricas en resultados | En resultados, por tramo y exportadas | Hecha |
 | E01 Superficies | Sintética | Comportamientos distintos | Tierra 19,6 · hierba 17,5 · hielo 15,4 · arena 13,6 · barro 10,7 km/h | Hecha |
 | E02 Especies | Sintética | Ninguna siempre superior | H1: titanes peores en todo y atascados en barro. H2: titanes ganan subidas | No cumple aún (sección 4) |
@@ -59,6 +61,15 @@ Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0
 | F01–F04 Plantillas | Sintética | Duraciones objetivo | 18:45 · 14:57 · 25:17 · 12:29 | Hecha |
 | F05 Sesión larga | Bici | 30–60 min estables | — | Pendiente |
 | Reproducción = en vivo (0.2) | Sintética | Traza idéntica | Idéntica (test) | Aprobada |
+
+## 2b. Sesiones en la bici del 23-dic
+
+| Sesión | Resultado | Lo destacable |
+|---|---|---|
+| RECORRIDO-PRUEBA-02 (8:41, 2.453 m, completo) | De pie en la subida: 62,6 s vs 80,2 s el 21-dic. Postura indeterminada solo 4 muestras (0,4 s) | Las pruebas A02 y A03 no se hicieron. Muestreo efectivo 7,8 por segundo |
+| F01-FUERZA (20:50, 5.604 m, completo; plan 18:45) | 97 % en postura correcta; pérdida técnica media 0,4 % | Raíces: 11,4 s sentada antes de ponerse de pie (74 % correcta). Subida 3a sentada N3 al 8 %: 10 km/h a 52 rpm, la parte más lenta. No llegó la grabación (g-2026-12-23-18-28-1sh9) |
+
+Recomendación nueva: **tolerancia 3 s** (sus reacciones normales llegan a 3 s; con 2 s se castigan cambios correctos).
 
 ## 3. A05: muestras, tiempo y calidad de señal (sesión 1)
 
@@ -88,7 +99,7 @@ Resultados numéricos completos: [`evidencia-L0.2/experimentos.md`](evidencia-L0
 | B03: curvas con cadencia de postura (H1) o de tramo (H2) | No elegir aún; primero recalibrar curvas de especie al rango real |
 | Factores de nivel N1–N4 | Hipótesis 0,85 / 1 / 1,15 / 1,3 con rampa de 3 s |
 | Pérdidas técnicas 15 / 35 / 55 % | Mantener; las rectas sentadas necesitan dificultad baja o más |
-| Tolerancia 2 s, retención de cámara 1,5 s, aviso anticipado 5 s | Mantener y confirmar en bici |
+| Tolerancia, retención de cámara 1,5 s, aviso anticipado 5 s | Subir la tolerancia a 3 s (reacciones reales hasta 3 s); aviso y retención confirmados en bici |
 | Agilidad como mitigación | No adoptar todavía |
 | Contingencia congela el reloj de carrera | Mantener (sin cambio desde L0.1) |
 
