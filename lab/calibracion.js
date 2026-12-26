@@ -23,7 +23,7 @@ export const TIPOS = {
 };
 
 /** Criterios de validez por defecto (editables por bloque en `validez`). */
-export const VALIDEZ = { minDuracionPct: 80, minValidasPct: 75, maxSinSenal_s: 5, minConfianzaCamara: 0.6 };
+export const VALIDEZ = { minDuracionPct: 80, minValidasPct: 75, maxSinSenal_s: 5, minConfianzaCamara: 0.6, minPosturaPct: 60 };
 
 /**
  * Protocolo por defecto (~21 min). Editable desde el laboratorio: orden, activo, nivel, postura, duración,
@@ -42,7 +42,7 @@ export const PROTOCOLO_DEFECTO = {
     { id: 'rec-3', tipo: 'recuperar', nivel: 1, postura: 'seated', dur_s: 90, texto: 'Nivel 1, recupera.' },
     { id: 'cal04', tipo: 'cal04', nivel: 3, postura: 'standing', dur_s: 30, descarte_s: 5, pregunta: true, texto: 'Nivel 3, de pie. Ritmo alto que puedas sostener 30 segundos.' },
     { id: 'rec-4', tipo: 'recuperar', nivel: 1, postura: 'seated', dur_s: 120, texto: 'Siéntate. Nivel 1, recupera bien antes del bloque de fuerza.' },
-    { id: 'cal05', tipo: 'cal05', nivel: 4, postura: 'seated', dur_s: 45, descarte_s: 5, pregunta: true, esfuerzo: true, texto: 'Nivel 4. Ritmo que puedas sostener los 45 segundos. Si necesitas, baja el nivel: no pasa nada.' },
+    { id: 'cal05', tipo: 'cal05', nivel: 4, postura: 'seated', posturaLibre: true, dur_s: 45, descarte_s: 5, pregunta: true, esfuerzo: true, texto: 'Nivel 4. Ritmo que puedas sostener los 45 segundos. Si necesitas, baja el nivel: no pasa nada.' },
     { id: 'cal06', tipo: 'cal06', nivel: 2, postura: 'seated', dur_s: 60, descarte_s: 0, pregunta: true, repiteDe: 'cal02', inmediato: true, texto: 'Baja a nivel 2, sentada. Igual que antes: desde tu ritmo cómodo, sube poco a poco hasta uno alto que controles.' },
     { id: 'cal07', tipo: 'cal07', nivel: 1, postura: 'seated', dur_s: 120, texto: 'Nivel 1, sentada. Pedalea suave y recupera.' },
     { id: 'cal08', tipo: 'cal08', nivel: 1, postura: 'seated', dur_s: 60, avisos: [{ t: 6, a: 'standing' }, { t: 20, a: 'seated' }, { t: 34, a: 'standing' }, { t: 48, a: 'seated' }], texto: 'Nivel 1. Cambia de postura cada vez que te lo pida, en cuanto lo oigas.' },
@@ -131,18 +131,26 @@ export function analizarBloque(intento, ctx = {}) {
   const b = intento.bloque, tipo = TIPOS[b.tipo], val = { ...VALIDEZ, ...(b.validez || {}) };
   const dur = round(intento.t1_s - intento.t0_s, 1), desc = b.descarte_s || 0;
   const todas = intento.muestras.map((m) => ({ ...m, t_s: m.t_s - intento.t0_s }));
-  const medibles = todas.filter((m) => m.t_s >= desc && (!b.postura || b.tipo === 'cal08' || m.postura == null || m.postura === 'indeterminate' || m.postura === b.postura));
+  // Señal y postura se evalúan por separado: estar en otra postura no es pérdida de señal.
+  const tras = todas.filter((m) => m.t_s >= desc);
+  const conCam = tras.filter((m) => m.postura === 'seated' || m.postura === 'standing');
+  const enPostura = conCam.filter((m) => m.postura === b.postura).length;
+  const posturaPct = conCam.length ? round((enPostura / conCam.length) * 100, 0) : null;
+  const libre = b.posturaLibre ?? b.tipo === 'cal05'; // CAL-05: postura configurable; se registra la real
+  const posturaReal = conCam.length ? (conCam.filter((m) => m.postura === 'standing').length > conCam.length / 2 ? 'standing' : 'seated') : b.postura;
+  const medibles = tras.filter((m) => libre || b.tipo === 'cal08' || m.postura == null || m.postura === 'indeterminate' || m.postura === b.postura);
   const { limpias, sospechosas } = limpiarCadencia(medibles);
-  const esperadas = todas.filter((m) => m.t_s >= desc).length;
-  const validasPct = esperadas ? round((limpias.length / esperadas) * 100, 0) : 0;
+  const validasTodas = limpiarCadencia(tras).limpias.length;
+  const validasPct = tras.length ? round((validasTodas / tras.length) * 100, 0) : 0;
   const sinSenal_s = tiempoSinSenal(todas, 0, dur);
   const r = { id: b.id, tipo: b.tipo, nombre: tipo?.nombre || b.tipo, nivel: b.nivel, postura: b.postura, dur_plan_s: b.dur_s, dur_s: dur,
     motivoFin: intento.motivoFin || 'completo', respetoNivel: intento.respetoNivel ?? null, esfuerzo: intento.esfuerzo ?? null,
-    muestras: todas.length, validasPct, sospechosas: sospechosas.length, sinSenal_s, metricas: {}, serie: [] };
+    muestras: todas.length, validasPct, sospechosas: sospechosas.length, sinSenal_s, posturaPct, posturaReal, posturaLibre: libre, metricas: {}, serie: [] };
   // Estado: omitido · incompleto · señal · no-respetado · válido (en ese orden de prioridad)
   if (intento.motivoFin === 'omitido') r.estado = 'omitido';
   else if (dur < (b.dur_s * val.minDuracionPct) / 100) r.estado = 'incompleto';
   else if (tipo.mide && tipo.mide !== 'reaccion' && (validasPct < val.minValidasPct || sinSenal_s > val.maxSinSenal_s)) r.estado = 'senal';
+  else if (tipo.mide && tipo.mide !== 'reaccion' && !libre && posturaPct != null && posturaPct < val.minPosturaPct) r.estado = 'postura';
   else if (intento.respetoNivel === false) r.estado = 'no-respetado';
   else r.estado = 'valido';
   r.serie = medianasMoviles(limpias.map((m) => ({ ...m })), 3, 1).map((p) => ({ ...p, t_s: round(p.t_s + desc, 1) }));
@@ -195,6 +203,7 @@ function porSegundo(m, k) {
  * CAL-08: reacción = aviso → primera detección de la postura pedida; transición = aviso → postura pedida estable
  * 1 s seguido; consistencia = desviación de las transiciones. Confianza media de cámara durante el bloque.
  */
+const contraria = (p) => (p === 'standing' ? 'seated' : 'standing');
 export function analizarReaccion(muestras, eventos, minConf = 0.6) {
   const avisos = eventos.filter((e) => e.tipo === 'aviso-postura');
   const det = avisos.map((av) => {
@@ -203,7 +212,8 @@ export function analizarReaccion(muestras, eventos, minConf = 0.6) {
     let estable = null;
     for (let i = 0; i < sig.length && !estable; i++) {
       if (sig[i].postura !== av.a) continue;
-      let j = i; while (j < sig.length && sig[j].postura === av.a) { if (sig[j].t_s - sig[i].t_s >= 1) { estable = sig[i]; break; } j++; }
+      // la cámara pierde confianza mientras te levantas: 'indeterminada' no rompe la estabilidad, solo la postura contraria
+      let j = i; while (j < sig.length && sig[j].postura !== contraria(av.a)) { if (sig[j].t_s - sig[i].t_s >= 1) { estable = sig[i]; break; } j++; }
     }
     return { a: av.a, reaccion_s: p ? round(p.t_s - av.t_s, 2) : null, transicion_s: estable ? round(estable.t_s - av.t_s, 2) : null };
   });

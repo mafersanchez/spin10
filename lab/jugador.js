@@ -20,7 +20,7 @@ export const ATRIBUTOS = [
   { id: 'velSentada', nombre: 'Velocidad sentada (cadencia alta sostenible)', unidad: 'rpm', fuente: 'CAL-03', de: (c) => metrica(c, 'cal03', 'sostenida') },
   { id: 'velPie', nombre: 'Velocidad de pie (cadencia alta sostenible)', unidad: 'rpm', fuente: 'CAL-04', de: (c) => metrica(c, 'cal04', 'sostenida') },
   { id: 'fuerzaRel', nombre: 'Fuerza sostenida relativa (cadencia en N4 ÷ natural sentada)', unidad: '×', fuente: 'CAL-05',
-    de: (c, cadNat) => { const f = metrica(c, 'cal05', 'sostenida'); return f && cadNat ? { ...f, valor: round(f.valor / cadNat, 3), detalle: { rpm: f.valor, perdida_pct: c.bloques.cal05.metricas.perdida_pct, esfuerzo: c.bloques.cal05.esfuerzo } } : null; } },
+    de: (c, cadNat) => { const f = metrica(c, 'cal05', 'sostenida'); return f && cadNat ? { ...f, valor: round(f.valor / cadNat, 3), detalle: { rpm: f.valor, perdida_pct: c.bloques.cal05.metricas.perdida_pct, esfuerzo: c.bloques.cal05.esfuerzo, postura: c.bloques.cal05.posturaReal } } : null; } },
   { id: 'fatiga', nombre: 'Resistencia a la fatiga (pérdida de cadencia máx. tras N4)', unidad: '% pérdida', fuente: 'CAL-02 vs CAL-06',
     de: (c) => (c.fatiga?.comparable && c.fatiga.perdida_pct != null ? { valor: c.fatiga.perdida_pct, confianza: c.fatiga.inmediato ? 'media' : 'baja', n: 1, detalle: { inmediato: c.fatiga.inmediato } } : null) },
   { id: 'recuperacion', nombre: 'Recuperación (bajada de pulso en 60 s)', unidad: 'lpm', fuente: 'CAL-07', de: (c) => metrica(c, 'cal07', 'caida60_lpm') },
@@ -65,7 +65,8 @@ function toleranciaDeCalibracion(c) {
     if (!b || !TIPOS[b.tipo]?.mide || b.tipo === 'cal08' || b.estado !== 'valido' || b.nivel < 2) continue;
     if (b.respetoNivel !== true) continue; // solo cuenta lo que confirmó haber hecho en el nivel pedido
     const s = Math.round(b.dur_s);
-    t[b.postura][b.nivel] = Math.max(t[b.postura][b.nivel] || 0, s); n++;
+    const post = b.posturaLibre ? b.posturaReal : b.postura;
+    t[post][b.nivel] = Math.max(t[post][b.nivel] || 0, s); n++;
   }
   return n ? { valor: t, n, confianza: 'baja', detalle: {} } : null;
 }

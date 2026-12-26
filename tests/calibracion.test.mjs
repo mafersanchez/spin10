@@ -208,3 +208,22 @@ test('perfil L0.2 se importa como perfil de jugador', () => {
   assert.equal(J.referencias(p).referenceRpm, 98);
   assert.equal(p.atributos.toleranciaNivel.vigente.seated[3], 45);
 });
+
+test('postura: estar en otra postura no es pérdida de señal; CAL-05 acepta la postura real', () => {
+  const sim = C.simularCalibracion(PROTO, {});
+  for (const it of sim.intentos) if (it.bloque.id === 'cal05' || it.bloque.id === 'cal04') for (const m of it.muestras) m.postura = it.bloque.id === 'cal05' ? 'standing' : 'seated';
+  const cal = C.analizarCalibracion(sim);
+  assert.equal(cal.bloques.cal05.estado, 'valido');
+  assert.equal(cal.bloques.cal05.posturaReal, 'standing');
+  assert.equal(cal.bloques.cal04.estado, 'postura');
+  assert.equal(J.aplicarCalibracion(null, cal).perfil.atributos.toleranciaNivel.vigente.standing[4], 45);
+});
+
+test('reacción: la postura indeterminada mientras te levantas no alarga la transición', () => {
+  const m = [], ev = [{ t_s: 0, tipo: 'aviso-postura', a: 'standing' }];
+  const seq = [[0, 'seated'], [2, 'standing'], [2.6, 'indeterminate'], [3.2, 'standing']];
+  for (let t = 0; t < 6; t += 0.1) m.push({ t_s: t, postura: seq.filter((s) => s[0] <= t + 1e-9).at(-1)[1], posturaConfianza: 0.9 });
+  const r = C.analizarReaccion(m, ev);
+  assert.equal(r.avisos[0].transicion_s, 2);
+  assert.equal(r.tolerancia_s, 2.5);
+});

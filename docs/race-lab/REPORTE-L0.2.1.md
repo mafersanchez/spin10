@@ -96,7 +96,7 @@ Se excluyen las carreras con nivel no respetado (incluido "a ratos"), incompleta
 
 | ID | Automatizada (sintética) | En bicicleta |
 |---|---|---|
-| PP01 Calibración completa | ✓ | pendiente |
+| PP01 Calibración completa | ✓ | hecha 26-dic (con las dos correcciones de §6b) |
 | PP02 Calibración parcial | ✓ (omitir CAL-04 y CAL-07, detener CAL-05) | pendiente |
 | PP03 Fatiga | ✓ (pérdida simulada 10 % → medida 9,9 %; marca de no inmediata) | pendiente |
 | PP04 Perfiles diferentes | ✓ | pendiente (hace falta una segunda persona) |
@@ -104,12 +104,38 @@ Se excluyen las carreras con nivel no respetado (incluido "a ratos"), incompleta
 | PP06 Sesión atípica | ✓ | requiere sesiones |
 | PP07 Datos anómalos | ✓ (saltos, corte de señal, nivel no respetado) | pendiente |
 | PP08 Recalibración | ✓ | pendiente |
-| PP09 Carrera en curso | ✓ | pendiente |
+| PP09 Carrera en curso | ✓ | primera carrera con perfil 26-dic (RECORRIDO-PRUEBA, perfil v1 congelado) |
 | PP10 Reproducción | ✓ | pendiente |
 | PP11 Interrupción | ✓ (lógica); continuar tras cerrar probado en navegador con simulador | pendiente |
 | PP12 Equidad relativa | ✓ | requiere dos personas |
 
 Regresión: L0.1 fixtures 100/100, pruebas L0.1 y L0.2 sin cambios (51/51 en total).
+
+## 6b. Primera calibración real (26-dic)
+
+Calibración completa en bici (15 bloques, sin interrupciones, cadencia y pulso al 100 %, cámara con confianza media 0,89) y un RECORRIDO-PRUEBA con el perfil.
+
+| Medida | Valor |
+|---|---|
+| Cadencia natural sentada / de pie | 76,3 / 51,1 rpm → referencias 95 / 64 |
+| CAL-02 aceleración | de 76 a 97 rpm (máx. robusta), 1,7 rpm/s, 110 % de su natural a los 12 s |
+| CAL-03 velocidad sentada (N3) | sostenida 95,9, máx. robusta 97,7 rpm (subió durante el bloque, +15 %) |
+| CAL-04 velocidad de pie (N3) | sostenida 80,3, máx. robusta 84,7 rpm |
+| CAL-05 fuerza (N4) | se puso de pie el 72 % del tiempo; 54 rpm sostenida, cae 31 % del primer al último tercio, esfuerzo 8/10 |
+| CAL-06 fatiga | máx. robusta 97,1 → 90,6 (−6,7 %), media −14 %; empezó en 51 rpm al venir de N4 |
+| CAL-07 recuperación | pulso 157 → 153 en 60 s (140 a los 2 min), pedaleando a 74 rpm en N1 |
+| CAL-08 reacción | 1,35–2,28 s; tolerancia 3 s |
+
+Dos correcciones del análisis tras esta calibración (la calibración se vuelve a importar y da el perfil corregido):
+
+1. **CAL-05 salió como "pérdida de señal"** porque el bloque pedía sentada y ella se puso de pie: las muestras de pie se descartaban. Ahora señal y postura se evalúan por separado (estado nuevo "otra postura" si menos del 60 % está en la postura pedida) y CAL-05 acepta la postura real (postura configurable del brief) y la registra; su evidencia de tolerancia cuenta para esa postura.
+2. **La tolerancia salía en 5 s** porque al levantarse la cámara pasa 1–2 s por "indeterminada" y eso rompía la "postura estable". Ahora solo la postura contraria rompe la estabilidad: transiciones 1,35–2,28 s, tolerancia 3 s (lo mismo que se recomendó con las carreras del 23-dic).
+
+Cadencia máxima: no hace falta una prueba específica. CAL-02 y CAL-03 ya dan una máxima robusta (97–98 rpm) sin pedir un esfuerzo máximo absoluto, como pide el brief.
+
+Observaciones para los diseñadores: CAL-07 con 74 rpm en N1 casi no baja el pulso (4 lpm en 60 s); si se quiere medir recuperación, el bloque debería pedir pedaleo muy suave o más tiempo. CAL-06 empieza desde la cadencia de pie de N4, así que su "aceleración" no es comparable con CAL-02 (por eso sale +40 %); la comparación útil es máx. robusta, media y sostenida.
+
+RECORRIDO-PRUEBA con perfil (modelo 0.1, la plantilla original): 7:15 de carrera. Subida 6 % a 18,0 km/h frente a salida en llano a 19,9 (90 %). A02 y A03 hechas en bici: el corte de cadencia generó una contingencia de 12,3 s y la pausa 19,9 s; el reloj de carrera se congeló en ambas (467,6 s de reloj real frente a 435,1 s de carrera). El perfil partió la subida (N2 de pie, 60 s de evidencia) y la arena (N3 sentada, 30 s).
 
 ## 7. Decisiones pendientes de aprobación creativa
 
