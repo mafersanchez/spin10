@@ -7,7 +7,8 @@ import { grafico } from './graficos.js';
 import { TERRENOS, terrenoDe, COLOR_OTRO } from './terrenos.js';
 import * as PL from './plantillas.js';
 import * as X from './experimentos.js';
-import * as PF from './perfil.js';
+import * as CA from './calibracion.js';
+import * as J from './jugador.js';
 
 const $ = (id) => document.getElementById(id);
 const h = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -68,8 +69,9 @@ function irA(tab) {
   document.querySelectorAll('.tabs button').forEach((b) => b.classList.toggle('on', b.dataset.tab === tab));
   document.querySelectorAll('.tab').forEach((s) => s.classList.toggle('on', s.id === 'tab-' + tab));
   if (tab === 'comparar') { renderComparar(); renderMatrizSel(); }
-  if (tab === 'vivo') { llenarSelect($('selVivoA'), $('selVivoA').value || selId); llenarSelect($('selVivoB'), $('selVivoB').value, true); renderGrabaciones(); }
+  if (tab === 'vivo') { llenarSelect($('selVivoA'), $('selVivoA').value || selId); llenarSelect($('selVivoB'), $('selVivoB').value, true); opcionesPerfil($('selPerfilVivo'), $('selPerfilVivo').value ?? perfilActivo()?.id ?? ''); renderGrabaciones(); }
   if (tab === 'resultados' && ultimo) requestAnimationFrame(dibujarGraficos);
+  if (tab === 'perfil') renderPerfilTab();
 }
 document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => irA(b.dataset.tab)));
 
@@ -603,8 +605,14 @@ async function keepAwake() { try { wake = await navigator.wakeLock.request('scre
 document.addEventListener('visibilitychange', () => { if (sesion && document.visibilityState === 'visible') keepAwake(); });
 
 $('bIniciar').onclick = () => {
-  const a = buscar($('selVivoA').value), b = $('selVivoB').value ? buscar($('selVivoB').value) : null;
+  let a = buscar($('selVivoA').value), b = $('selVivoB').value ? buscar($('selVivoB').value) : null;
   if (!a) return aviso('Elige el escenario A.', true);
+  // Perfil del jugador: se aplica y se congela al inicio (la carrera no cambia aunque el perfil se actualice después)
+  const pj = $('selPerfilVivo').value ? perfilPorId($('selPerfilVivo').value) : null;
+  if (pj) {
+    const conP = (e) => { const r = J.aplicarPerfil(e, pj); r.escenario.id = `${e.id}@${pj.nombre}-v${pj.version}`; return r.escenario; };
+    a = conP(a); if (b) b = conP(b);
+  }
   const carreras = [];
   try { for (const e of [a, b].filter(Boolean)) carreras.push(new M.Carrera(e)); }
   catch (e) { return aviso('El escenario tiene errores: ' + (e.errores || []).map((x) => x.ruta + ' ' + x.mensaje).join('; '), true); }
@@ -625,6 +633,7 @@ $('bIniciar').onclick = () => {
     },
   };
   sesion.perfil = construirPerfil(carreras[0].input);
+  if (pj) { sesion.perfilJugadorId = pj.id; sesion.g.perfilJugador = { id: pj.id, nombre: pj.nombre, version: pj.version, referencias: J.referencias(pj) }; }
   $('tab-vivo').classList.add('corriendo'); $('carrera').hidden = false; $('lvBbox').hidden = !b; $('bPausa').textContent = 'Pausar';
   window.scrollTo(0, 0);
   keepAwake(); beep(); say('Registro iniciado.');
@@ -851,84 +860,305 @@ async function finalizar() {
     muestrasInfo: infoGrab(s.g, R[0]),
     nota: igual ? 'Verificación de reproducción: la grabación guardada, reproducida con el mismo escenario, da exactamente el mismo resultado.' : 'Atención: la reproducción de la grabación no coincide con el resultado en vivo. Exporta la grabación y las trazas para revisarlo.' };
   renderResultados(); irA('resultados'); renderGrabaciones();
+  if (s.perfilJugadorId) preguntarObservacion(s.g, s.g.escenarios[0], s.perfilJugadorId);
 }
 
-/* ================= Prueba inicial y perfil personal ================= */
-const CLAVE_PERFIL = 'chimera.lab.perfil';
-let pi = null;
-const leerPerfil = () => { try { return JSON.parse(localStorage.getItem(CLAVE_PERFIL)); } catch (e) { return null; } };
-function renderPerfil() {
-  const p = leerPerfil(), el = $('perfilCard'); if (!el) return;
-  if (!p) { el.innerHTML = '<p class="nota">Aún no hay perfil.</p>'; return; }
-  const d = p.derivados, esc = p.escalera.map((e) => `N${e.nivel} ${e.completo ? '✓' : `✗ (${fmt(e.dur_s, 0)} s)`}${e.rpm ? ` ${fmt(e.rpm, 0)} rpm` : ''}`).join(' · ');
-  el.innerHTML = `<div class="perfil-card"><b>Tu perfil · ${h(p.creado.slice(0, 16).replace('T', ' '))}${p.demo ? ' (simulador)' : ''}</b>
-    <table><tbody>
-    <tr><td>Cadencia cómoda sentada</td><td class="num">${fmt(p.cadSentada, 0)} rpm</td><td>→ referencia sentada <b>${d.referenceRpm ?? '—'}</b> rpm</td></tr>
-    <tr><td>Cadencia cómoda de pie</td><td class="num">${fmt(p.cadPie, 0)} rpm</td><td>→ referencia de pie <b>${d.standingReferenceRpm ?? '—'}</b> rpm</td></tr>
-    <tr><td>Nivel sostenido 45 s</td><td class="num">N${p.nivelMax || '—'}</td><td>${h(esc)}</td></tr>
-    <tr><td>Reacción al cambiar de postura</td><td class="num">${p.reaccionMediana_s == null ? '—' : fmt(p.reaccionMediana_s, 1) + ' s'}</td><td>→ tolerancia <b>${d.techTolerance_s ?? '—'}</b> s (más lenta ${p.reaccionMax_s == null ? '—' : fmt(p.reaccionMax_s, 1) + ' s'})</td></tr>
-    </tbody></table>
-    ${p.avisos.sinCadencia ? '<p class="errlist">No hubo cadencia válida: el perfil no sirve para las referencias.</p>' : ''}${p.avisos.sinPostura ? '<p class="nota">No se midió la reacción (sin cámara o sin cambios detectados): la tolerancia queda como estaba.</p>' : ''}
-    <div class="botones"><label>Ajustar escenario <select id="selPerfilEsc"></select></label><button id="bAplicarPerfil">Crear copia ajustada a mi perfil</button><button id="bExpPerfil">Exportar perfil</button></div></div>`;
-  llenarSelect($('selPerfilEsc'), selId);
-  $('bExpPerfil').onclick = () => descargar(`perfil-${sello()}.json`, JSON.stringify(p, null, 1));
-  $('bAplicarPerfil').onclick = () => {
-    const e = buscar($('selPerfilEsc').value); if (!e) return;
-    const { escenario: c, cambios } = PF.aplicarPerfil(e, p);
-    c.id = idUnico(e.id + '-perfil'); c.nombre = (e.nombre || e.id) + ' (mi perfil)'; delete c.plantilla;
-    escenarios.splice(escenarios.indexOf(e) + 1, 0, c); guardar(); renderLista(); llenarSelect($('selVivoA'), c.id);
-    aviso(`Creado ${c.id}: ${cambios.join('; ') || 'sin cambios'}.`);
+/* ================= Perfil del jugador y calibración (L0.2.1) ================= */
+const CLAVE_PJ = 'chimera.lab.jugador.perfiles', CLAVE_PJ_ACT = 'chimera.lab.jugador.activo', CLAVE_PROTO = 'chimera.lab.calibracion.protocolo';
+const CLAVE_CALS = 'chimera.lab.calibraciones', CLAVE_CAL_CURSO = 'chimera.lab.calibracion.enCurso', CLAVE_PERFIL_L02 = 'chimera.lab.perfil';
+const leerLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
+const guardarLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { aviso('No se pudo guardar en la tablet (espacio lleno). Exporta los datos.', true); return false; } };
+let perfiles = leerLS(CLAVE_PJ, []);
+let protocolo = leerLS(CLAVE_PROTO, null) || CA.protocoloDefecto();
+// migración: el perfil de la prueba inicial L0.2 pasa a ser un perfil de jugador
+if (!perfiles.length) { const old = leerLS(CLAVE_PERFIL_L02, null); if (old?.cadSentada) { perfiles.push(J.desdePerfilL02(old, 'Mi perfil (prueba L0.2)')); guardarLS(CLAVE_PJ, perfiles); } }
+const perfilPorId = (id) => perfiles.find((p) => p.id === id);
+const perfilActivo = () => perfilPorId(localStorage.getItem(CLAVE_PJ_ACT)) || perfiles[0] || null;
+function guardarPerfil(p) { const i = perfiles.findIndex((x) => x.id === p.id); if (i >= 0) perfiles[i] = p; else perfiles.push(p); guardarLS(CLAVE_PJ, perfiles); localStorage.setItem(CLAVE_PJ_ACT, p.id); }
+const ESTADO_BLOQUE = { valido: 'válido', incompleto: 'incompleto', senal: 'pérdida de señal', 'no-respetado': 'nivel no respetado', omitido: 'omitido' };
+const POSTURA_TXT = { seated: 'sentada', standing: 'de pie' };
+const valorTxt = (id, v) => {
+  if (v == null) return '—';
+  if (id === 'toleranciaNivel') return ['seated', 'standing'].map((p) => `${POSTURA_TXT[p]}: ${[2, 3, 4].map((l) => `N${l} ${v[p]?.[l] ? v[p][l] + ' s' : '—'}`).join(' · ')}`).join('<br>');
+  return h(typeof v === 'number' ? fmt(v, id === 'fuerzaRel' ? 2 : 1) : String(v));
+};
+function opcionesPerfil(sel, valor, absoluto = true) {
+  sel.innerHTML = (absoluto ? '<option value="">Sin perfil · parámetros absolutos</option>' : '') + perfiles.map((p) => `<option value="${h(p.id)}">${h(p.nombre)} · v${p.version}</option>`).join('');
+  if (valor != null && (valor === '' ? absoluto : perfilPorId(valor))) sel.value = valor;
+}
+
+function renderPerfilTab() {
+  const act = perfilActivo();
+  opcionesPerfil($('selPerfil'), act?.id ?? '', false);
+  $('bCalContinuar').hidden = !leerLS(CLAVE_CAL_CURSO, null);
+  renderPerfilVista(); renderEditorCal(); renderReglas();
+  llenarSelect($('selCmpEsc'), $('selCmpEsc').value || selId);
+  opcionesPerfil($('selCmpA'), $('selCmpA').value || act?.id || ''); opcionesPerfil($('selCmpB'), $('selCmpB').value ?? '');
+}
+function renderPerfilVista() {
+  const p = perfilActivo(), el = $('perfilVista');
+  if (!p) { el.innerHTML = '<p class="nota">Aún no hay perfil. Crea uno o inicia la calibración (crea el perfil al terminar).</p>'; return; }
+  const R = J.referencias(p), pend = J.pendientes(p);
+  const filas = J.ATRIBUTOS.map((a) => {
+    const x = p.atributos[a.id];
+    const hist = x?.historial?.length > 1 ? x.historial.map((e) => (typeof e.valor === 'number' ? fmt(e.valor, 1) : '·')).join(' → ') : '';
+    return `<tr><td>${h(a.nombre)}<br><small>${h(a.fuente)}</small></td><td class="num">${x ? valorTxt(a.id, x.inicial) : '—'}</td><td class="num"><b>${x ? valorTxt(a.id, x.vigente) : '<span class="est-incompleto">pendiente</span>'}</b></td><td>${h(a.unidad)}</td><td class="num">${x?.n ?? '—'}</td><td class="conf-${x?.confianza || 'baja'}">${h(x?.confianza || '—')}</td><td><small>${x ? h(x.fecha.slice(0, 10)) + ' · ' + h(x.historial.at(-1).fuente) : ''}${hist ? '<br>' + h(hist) : ''}</small></td></tr>`;
+  }).join('');
+  const cals = leerLS(CLAVE_CALS, []).filter((c) => p.calibraciones.some((x) => x.id === c.id));
+  const obs = p.observaciones.slice(-12).reverse();
+  el.innerHTML = `<div class="perfil-card"><b>${h(p.nombre)} · versión ${p.version}</b> <small>actualizado ${h(p.actualizado.slice(0, 16).replace('T', ' '))}</small>
+    <p class="nota">Referencias que usará una carrera con este perfil: sentada <b>${R.referenceRpm ?? '—'}</b> rpm · de pie <b>${R.standingReferenceRpm ?? '—'}</b> rpm · tolerancia de postura <b>${R.techTolerance_s ?? '—'}</b> s. El perfil no suma velocidad: solo ajusta referencias, tolerancias y duraciones exigentes.</p>
+    <div class="tabla"><table><thead><tr><th>Atributo</th><th class="num">Inicial</th><th class="num">Vigente</th><th>Unidad</th><th class="num">Obs.</th><th>Confianza</th><th>Fuente e historial</th></tr></thead><tbody>${filas}</tbody></table></div>
+    ${pend.length ? `<p class="nota">Pendiente de suficiente evidencia: ${pend.map((x) => h(x.nombre)).join(', ')}.</p>` : ''}
+    <h3>Versiones</h3><div class="tabla"><table><thead><tr><th class="num">v</th><th>Fecha</th><th>Motivo</th><th>Cambios</th></tr></thead><tbody>${p.versiones.slice().reverse().map((v) => `<tr><td class="num">${v.version}</td><td>${h(v.fecha.slice(0, 16).replace('T', ' '))}</td><td>${h(v.motivo)}</td><td><small>${h(v.cambios.map((c) => c.atributo + (typeof c.despues === 'number' ? ' ' + fmt(c.antes, 1) + '→' + fmt(c.despues, 1) : '')).join(', '))}</small></td></tr>`).join('')}</tbody></table></div>
+    <h3>Calibraciones</h3>${cals.length ? `<div class="ab"><label>Ver <select id="selCalVer">${cals.slice().reverse().map((c) => `<option value="${h(c.id)}">${h(c.creada.slice(0, 16).replace('T', ' '))}${c.demo ? ' (simulador)' : ''} · ${c.completa ? 'completa' : 'parcial'}</option>`).join('')}</select></label></div><div id="calDetalle"></div>` : '<p class="nota">Sin calibraciones guardadas en esta tablet.</p>'}
+    <h3>Observaciones de carreras</h3>${obs.length ? `<div class="tabla"><table><thead><tr><th>Fecha</th><th>Atributo</th><th>Condición</th><th class="num">Valor</th><th>Uso</th></tr></thead><tbody>${obs.map((o) => `<tr><td>${h(o.fecha.slice(0, 10))}</td><td>${h(o.atributo)}</td><td>N${o.nivel} ${POSTURA_TXT[o.postura] || ''} · ${o.dur_s} s · ${o.validasPct} % válidas</td><td class="num">${fmt(o.valor, 1)}</td><td>${o.valida ? (o.atipica ? 'atípica' : o.usada ? 'usada' : 'válida') : h(o.motivo)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="nota">Aún no hay observaciones. Se agregan al terminar una carrera con este perfil.</p>'}
+  </div>`;
+  if (cals.length) { $('selCalVer').onchange = () => renderCalDetalle(cals.find((c) => c.id === $('selCalVer').value)); renderCalDetalle(cals.at(-1)); }
+}
+function renderCalDetalle(c) {
+  const el = $('calDetalle'); if (!el || !c) return;
+  const met = (b) => Object.entries(b.metricas || {}).filter(([k, v]) => v != null && typeof v !== 'object').map(([k, v]) => `${k} ${typeof v === 'number' ? fmt(v, Number.isInteger(v) ? 0 : 1) : v}`).join(' · ');
+  const f = c.fatiga;
+  el.innerHTML = `<div class="tabla"><table><thead><tr><th>Bloque</th><th>Estado</th><th class="num">Duración</th><th class="num">Válidas</th><th>¿Nivel?</th><th>Medidas</th></tr></thead><tbody>${Object.values(c.bloques).filter((b) => CA.TIPOS[b.tipo]?.mide).map((b) => `<tr><td>${h(b.nombre)}<br><small>N${b.nivel} ${POSTURA_TXT[b.postura]}${b.intentos > 1 ? ` · ${b.intentos} intentos` : ''}</small></td><td class="est-${b.estado}">${ESTADO_BLOQUE[b.estado]}</td><td class="num">${fmt(b.dur_s, 0)}/${b.dur_plan_s} s</td><td class="num">${b.validasPct} %${b.sospechosas ? `<br><small>${b.sospechosas} sospechosas</small>` : ''}</td><td>${b.respetoNivel == null ? '—' : b.respetoNivel ? 'sí' : 'bajó'}${b.esfuerzo ? `<br><small>esfuerzo ${b.esfuerzo}/10</small>` : ''}</td><td><small>${h(met(b))}</small></td></tr>`).join('')}</tbody></table></div>
+    ${f ? `<h3>Antes y después de N4 (CAL-02 vs CAL-06)</h3><p class="nota">${f.comparable ? '' : 'No comparable (algún bloque no es válido). '}${f.inmediato ? 'Hecha justo después de N4.' : 'Con recuperación previa: no es el protocolo inmediato.'} Es una estimación de la pérdida acumulada en la calibración, no una medida fisiológica.</p>
+    <div class="tabla"><table><thead><tr><th></th><th class="num">Cadencia máx. robusta</th><th class="num">Media</th><th class="num">Aceleración</th><th class="num">Tiempo a 110 %</th><th class="num">Sostenida</th><th class="num">Pulso máx.</th></tr></thead><tbody>
+    ${[['Antes', f.antes], ['Después', f.despues]].map(([n, x]) => `<tr><td>${n}</td><td class="num">${fmt(x.maxRobusto, 1)}</td><td class="num">${fmt(x.media, 1)}</td><td class="num">${fmt(x.tasa_rpm_s, 2)} rpm/s</td><td class="num">${x.t_al_110_s == null ? '—' : x.t_al_110_s + ' s'}</td><td class="num">${fmt(x.sostenida, 1)}</td><td class="num">${x.hrMax ?? '—'}</td></tr>`).join('')}
+    <tr><td>Cambio</td><td class="num">${fmt(f.cambio_pct.maxRobusto, 1)} %</td><td class="num">${fmt(f.cambio_pct.media, 1)} %</td><td class="num">${fmt(f.cambio_pct.tasa, 1)} %</td><td></td><td class="num">${fmt(f.cambio_pct.sostenida, 1)} %</td><td></td></tr></tbody></table></div>` : ''}
+    <h3>Cadencia (medianas de 3 s) y pulso por bloque</h3><canvas id="cvCal" class="curva"></canvas>`;
+  requestAnimationFrame(() => dibujarCurvasCal(c));
+}
+function dibujarCurvasCal(c) {
+  const cv = $('cvCal'); if (!cv || !cv.clientWidth) return;
+  const W = (cv.width = cv.clientWidth * devicePixelRatio), H = (cv.height = cv.clientHeight * devicePixelRatio), g = cv.getContext('2d');
+  const bl = Object.values(c.bloques); let t = 0; const ptsR = [], ptsH = [], marcas = [];
+  for (const b of bl) { marcas.push({ t, b }); for (const p of b.serie || []) ptsR.push([t + p.t_s, p.rpm]); for (const p of b.hr?.serie || []) ptsH.push([t + p.t_s, p.hr]); t += Math.max(b.dur_s, 1); }
+  if (!ptsR.length) return;
+  const maxR = Math.max(120, ...ptsR.map((p) => p[1])), X = (s) => (s / t) * W, Y = (v, m) => H - (v / m) * (H - 14) - 4;
+  g.font = `${11 * devicePixelRatio}px system-ui`; g.fillStyle = '#5b6b60';
+  for (const m of marcas) { g.strokeStyle = '#e3dccb'; g.beginPath(); g.moveTo(X(m.t), 0); g.lineTo(X(m.t), H); g.stroke(); if (CA.TIPOS[m.b.tipo]?.mide) g.fillText(m.b.tipo.replace('cal0', 'C'), X(m.t) + 2, 12 * devicePixelRatio); }
+  const linea = (pts, m, col) => { g.strokeStyle = col; g.lineWidth = 1.5 * devicePixelRatio; g.beginPath(); pts.forEach(([x, y], i) => (i ? g.lineTo(X(x), Y(y, m)) : g.moveTo(X(x), Y(y, m)))); g.stroke(); };
+  linea(ptsR, maxR, '#2f6b3f'); if (ptsH.length) linea(ptsH, Math.max(200, ...ptsH.map((p) => p[1])), '#b4532a');
+}
+
+/* ---- Editor de calibración ---- */
+function renderEditorCal() {
+  const E = CA.validarProtocolo(protocolo), total = CA.bloquesActivos(protocolo).reduce((a, b) => a + b.dur_s, 0);
+  $('editorCal').innerHTML = `<p class="nota">${h(protocolo.nombre)} · ${CA.bloquesActivos(protocolo).length} bloques activos · ${mmss(total)}. Aviso anticipado <input type="number" id="caAnticipa" value="${protocolo.avisoAnticipado_s ?? 5}" min="0" max="20" step="1"> s.</p>
+    <div class="tabla"><table><thead><tr><th></th><th>Bloque</th><th>Nivel</th><th>Postura</th><th class="num">Duración s</th><th class="num">Descarte s</th><th>Pregunta</th><th class="num">Válido si % muestras ≥</th><th></th></tr></thead><tbody>
+    ${protocolo.bloques.map((b, i) => `<tr data-i="${i}"><td><input type="checkbox" data-k="activo" ${b.activo !== false ? 'checked' : ''} title="activo"></td><td><b>${h(CA.TIPOS[b.tipo]?.nombre || b.tipo)}</b> <small>${h(b.id)}</small><input type="text" data-k="texto" value="${h(b.texto || '')}"></td>
+      <td><select data-k="nivel">${[1, 2, 3, 4].map((n) => `<option ${b.nivel === n ? 'selected' : ''}>${n}</option>`).join('')}</select></td>
+      <td><select data-k="postura"><option value="seated" ${b.postura === 'seated' ? 'selected' : ''}>sentada</option><option value="standing" ${b.postura === 'standing' ? 'selected' : ''}>de pie</option></select></td>
+      <td class="num"><input type="number" data-k="dur_s" value="${b.dur_s}" min="5" max="1800" step="5"></td>
+      <td class="num">${CA.TIPOS[b.tipo]?.mide ? `<input type="number" data-k="descarte_s" value="${b.descarte_s || 0}" min="0" step="1">` : ''}</td>
+      <td>${CA.TIPOS[b.tipo]?.mide && b.tipo !== 'cal08' ? `<input type="checkbox" data-k="pregunta" ${b.pregunta ? 'checked' : ''}>` : ''}</td>
+      <td class="num">${CA.TIPOS[b.tipo]?.mide ? `<input type="number" data-k="minValidasPct" value="${b.validez?.minValidasPct ?? CA.VALIDEZ.minValidasPct}" min="0" max="100" step="5">` : ''}</td>
+      <td><button class="mini" data-a="up">↑</button><button class="mini" data-a="down">↓</button><button class="mini" data-a="rec">+ recuperación</button>${['calentar', 'recuperar', 'enfriar'].includes(b.tipo) ? '<button class="mini" data-a="del">✕</button>' : ''}</td></tr>`).join('')}
+    </tbody></table></div>${E.length ? `<p class="errlist">${E.map(h).join('<br>')}</p>` : ''}
+    <div class="botones"><button id="bProtoDef">Restaurar protocolo por defecto</button><button id="bProtoExp">Exportar protocolo</button><button id="bProtoImp">Importar protocolo</button><input type="file" id="fProtoImp" accept=".json,application/json" hidden></div>`;
+  const tb = $('editorCal');
+  tb.onchange = (ev) => {
+    const tr = ev.target.closest('tr[data-i]'); if (!tr) { if (ev.target.id === 'caAnticipa') { protocolo.avisoAnticipado_s = Math.max(0, +ev.target.value || 0); guardarLS(CLAVE_PROTO, protocolo); } return; }
+    const b = protocolo.bloques[+tr.dataset.i], k = ev.target.dataset.k;
+    if (k === 'activo' || k === 'pregunta') b[k] = ev.target.checked;
+    else if (k === 'nivel' || k === 'dur_s' || k === 'descarte_s') b[k] = +ev.target.value;
+    else if (k === 'minValidasPct') b.validez = { ...(b.validez || {}), minValidasPct: +ev.target.value };
+    else b[k] = ev.target.value;
+    guardarLS(CLAVE_PROTO, protocolo); if (k !== 'texto') renderEditorCal();
+  };
+  tb.onclick = (ev) => {
+    const a = ev.target.dataset.a; if (!a) return;
+    const i = +ev.target.closest('tr').dataset.i, B = protocolo.bloques;
+    if (a === 'up' && i > 0) [B[i - 1], B[i]] = [B[i], B[i - 1]];
+    if (a === 'down' && i < B.length - 1) [B[i + 1], B[i]] = [B[i], B[i + 1]];
+    if (a === 'rec') { let n = 1; while (B.some((x) => x.id === 'rec-x' + n)) n++; B.splice(i + 1, 0, { id: 'rec-x' + n, tipo: 'recuperar', nivel: 1, postura: 'seated', dur_s: 60, texto: 'Nivel 1, recupera.' }); }
+    if (a === 'del') B.splice(i, 1);
+    guardarLS(CLAVE_PROTO, protocolo); renderEditorCal();
+  };
+  $('bProtoDef').onclick = () => { if (!confirm('¿Restaurar el protocolo por defecto? Se pierden tus cambios.')) return; protocolo = CA.protocoloDefecto(); guardarLS(CLAVE_PROTO, protocolo); renderEditorCal(); };
+  $('bProtoExp').onclick = () => descargar(`protocolo-calibracion-${sello()}.json`, JSON.stringify(protocolo, null, 1));
+  $('bProtoImp').onclick = () => $('fProtoImp').click();
+  $('fProtoImp').onchange = async (ev) => { const f = ev.target.files[0]; ev.target.value = ''; if (!f) return; try { const p = JSON.parse(await leerArchivo(f)), E2 = CA.validarProtocolo(p); if (E2.length) return aviso('Protocolo inválido: ' + E2.join(' '), true); protocolo = p; guardarLS(CLAVE_PROTO, protocolo); renderEditorCal(); aviso('Protocolo importado.'); } catch (e) { aviso('No se pudo importar: ' + e.message, true); } };
+}
+const REGLAS_TXT = { ventana: 'Observaciones recientes que se miran', minObservaciones: 'Mínimo de sesiones para mover un valor', umbral_pct: 'Diferencia mínima consistente (%)', maxCambio_pct: 'Cambio máximo por actualización (%)', atipico_z: 'Umbral de atípico (z robusto)', minValidas_pct: 'Señal mínima de una observación (%)', minDurNatural_s: 'Duración mínima de un tramo N2 sentada para cadencia natural (s)', maxCrecimientoTolerancia_pct: 'Crecimiento máximo de la tolerancia por nivel (%)', extensionDuracion: 'Extensión sobre la tolerancia demostrada (× , 1 = solo lo demostrado)', bajadaSostenida_pct: 'Caída de cadencia que invalida "sostuvo el nivel" (%)' };
+function renderReglas() {
+  const p = perfilActivo(), el = $('editorReglas');
+  if (!p) { el.innerHTML = '<p class="nota">Las reglas se guardan con cada perfil.</p>'; return; }
+  const R = { ...J.REGLAS_DEFECTO, ...(p.reglas || {}) };
+  el.innerHTML = `<div class="tabla"><table><tbody>${Object.keys(J.REGLAS_DEFECTO).map((k) => `<tr><td>${h(REGLAS_TXT[k] || k)}</td><td class="num"><input type="number" data-r="${k}" value="${R[k]}" step="any" style="width:80px"></td></tr>`).join('')}</tbody></table></div><div class="botones"><button id="bReglasDef">Restaurar reglas por defecto</button></div>`;
+  el.onchange = (ev) => { const k = ev.target.dataset.r; if (!k) return; const q = perfilActivo(); q.reglas = { ...R, [k]: +ev.target.value }; guardarPerfil(q); };
+  $('bReglasDef').onclick = () => { const q = perfilActivo(); q.reglas = M.clone(J.REGLAS_DEFECTO); guardarPerfil(q); renderReglas(); };
+}
+
+/* ---- Perfiles: crear, exportar, importar ---- */
+$('selPerfil').onchange = () => { localStorage.setItem(CLAVE_PJ_ACT, $('selPerfil').value); renderPerfilTab(); };
+$('bPerfNuevo').onclick = () => { const n = prompt('Nombre del perfil', 'Jugador ' + (perfiles.length + 1)); if (!n) return; guardarPerfil(J.nuevoPerfil(n)); renderPerfilTab(); };
+$('bPerfRen').onclick = () => { const p = perfilActivo(); if (!p) return; const n = prompt('Nuevo nombre', p.nombre); if (!n) return; p.nombre = n; guardarPerfil(p); renderPerfilTab(); };
+$('bPerfDel').onclick = () => { const p = perfilActivo(); if (!p || !confirm(`¿Eliminar el perfil ${p.nombre}? Exporta antes si quieres conservarlo.`)) return; perfiles = perfiles.filter((x) => x.id !== p.id); guardarLS(CLAVE_PJ, perfiles); localStorage.removeItem(CLAVE_PJ_ACT); renderPerfilTab(); };
+$('bPerfExp').onclick = () => { const p = perfilActivo(); if (!p) return; const cals = leerLS(CLAVE_CALS, []).filter((c) => p.calibraciones.some((x) => x.id === c.id)); descargar(`perfil-${p.nombre.replace(/\W+/g, '-')}-v${p.version}-${sello()}.json`, JSON.stringify({ ...p, calibracionesDetalle: cals }, null, 1)); };
+$('bPerfImp').onclick = () => $('fPerfImp').click();
+$('fPerfImp').onchange = async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try {
+    let p = JSON.parse(await leerArchivo(f));
+    if (p.format === 'chimera-racelab-perfil-v1') p = J.desdePerfilL02(p, 'Perfil importado (L0.2)');
+    const E = J.validarPerfil(p); if (E.length) return aviso('Perfil inválido: ' + E.join(' '), true);
+    if (p.calibracionesDetalle) { const cs = leerLS(CLAVE_CALS, []); for (const c of p.calibracionesDetalle) if (!cs.some((x) => x.id === c.id)) cs.push(c); guardarLS(CLAVE_CALS, cs.slice(-30)); delete p.calibracionesDetalle; }
+    if (perfilPorId(p.id) && !confirm(`Ya existe ${p.nombre}. ¿Reemplazarlo por el importado (v${p.version})?`)) p.id += '-imp';
+    guardarPerfil(p); renderPerfilTab(); aviso(`Perfil ${p.nombre} v${p.version} importado.`);
+  } catch (e) { aviso('No se pudo importar: ' + e.message, true); }
+};
+$('bCalImp').onclick = () => $('fCalImp').click();
+$('fCalImp').onchange = async (ev) => {
+  const f = ev.target.files[0]; ev.target.value = ''; if (!f) return;
+  try { const cruda = JSON.parse(await leerArchivo(f)); if (!Array.isArray(cruda.intentos)) return aviso('No es una calibración exportada (faltan los intentos).', true); guardarCalibracion(cruda); }
+  catch (e) { aviso('No se pudo importar: ' + e.message, true); }
+};
+
+/* ---- Ejecución de la calibración ---- */
+let ca = null;
+const caBloques = () => ca.bloques;
+function caIniciarBloque(i, opciones = {}) {
+  const b = caBloques()[i];
+  ca.i = i; ca.tB = ca.t; ca.muestras = []; ca.eventos = []; ca.avisos = (b.avisos || []).map((x) => ({ ...x })); ca.objetivo = b.postura; ca.anticipado = false;
+  ca.inmediato = opciones.inmediato ?? (b.inmediato ? !ca.recuperoAntes : null);
+  $('caPaso').textContent = `Bloque ${i + 1} de ${caBloques().length}`;
+  $('caTitulo').textContent = CA.TIPOS[b.tipo]?.nombre || b.tipo;
+  $('caTexto').textContent = b.texto || ''; $('caNivel').textContent = 'N' + b.nivel;
+  $('caRecuperar').hidden = !(b.tipo === 'cal06' && ca.inmediato);
+  $('caPausa').textContent = 'Pausa';
+  caMostrarPreguntas(); beep(); say(b.texto || '');
+}
+function caAnticipar(b, sig) {
+  const s = protocolo.avisoAnticipado_s ?? 5;
+  if (!sig || ca.anticipado || ca.t - ca.tB < b.dur_s - s) return;
+  ca.anticipado = true; beep(990, 90);
+  const cambio = [sig.nivel !== b.nivel ? `nivel ${sig.nivel}` : null, sig.postura !== b.postura ? (sig.postura === 'standing' ? 'de pie' : 'sentada') : null].filter(Boolean).join(', ');
+  say(`En ${s} segundos: ${CA.TIPOS[sig.tipo]?.nombre.split('·').pop().trim() || ''}${cambio ? ', ' + cambio : ''}.`);
+}
+function caTick() {
+  if (ca.pausa) return;
+  const now = performance.now(); ca.t = ca.tAcum + (now - ca.tR) / 1000;
+  const b = caBloques()[ca.i], tb = ca.t - ca.tB;
+  if (tb >= b.dur_s) return caCerrarBloque('completo');
+  caAnticipar(b, caBloques()[ca.i + 1]);
+  if (ca.avisos.length && tb >= ca.avisos[0].t) {
+    const a = ca.avisos.shift(); ca.objetivo = a.a; ca.cambioDemo = ca.t + 1 + Math.random() * 1.5;
+    ca.eventos.push({ t_s: +ca.t.toFixed(2), tipo: 'aviso-postura', a: a.a }); beep(990, 90); say(a.a === 'standing' ? 'De pie' : 'Siéntate');
+  }
+  const postDemo = b.tipo === 'cal08' ? (ca.t >= (ca.cambioDemo || 0) ? ca.objetivo : ca.objetivo === 'standing' ? 'seated' : 'standing') : b.postura;
+  const rpmDemo = { cal02: 80 + Math.min(20, tb * 0.6), cal06: 80 + Math.min(14, tb * 0.45), cal03: 88, cal04: 62, cal05: 62 - tb * 0.1 }[b.tipo] ?? (b.postura === 'standing' ? 55 : 80 - (b.nivel === 1 ? 5 : 0));
+  const x = leerEntradas(now, { rpm: rpmDemo, posture: postDemo }, ca.t);
+  ca.muestras.push({ t_s: +ca.t.toFixed(2), rpm: x.rpm, rpmEstado: x.rpmEstado, hr: x.hr ?? null, postura: x.postura, posturaConfianza: x.posturaConfianza });
+  $('caTiempo').textContent = mmss(Math.max(0, b.dur_s - tb));
+  $('caRpm').textContent = x.rpm == null ? '—' : Math.round(x.rpm); $('caPost').textContent = POST_TXT[x.postura]; $('caHr').textContent = x.hr ?? '—';
+  const total = caBloques().reduce((a, q) => a + q.dur_s, 0), hecho = caBloques().slice(0, ca.i).reduce((a, q) => a + q.dur_s, 0) + tb;
+  $('caBar').style.width = Math.min(100, (hecho / total) * 100) + '%';
+}
+function caCerrarBloque(motivo, siguiente = null) {
+  const b = caBloques()[ca.i];
+  const it = { bloque: M.clone(b), t0_s: +ca.tB.toFixed(2), t1_s: motivo === 'omitido' ? +ca.tB.toFixed(2) : +ca.t.toFixed(2), muestras: ca.muestras, eventos: ca.eventos, motivoFin: motivo, respetoNivel: null, esfuerzo: null, inmediato: ca.inmediato };
+  ca.intentos.push(it);
+  if (b.pregunta && motivo !== 'omitido') ca.preguntas.push({ k: ca.intentos.length - 1, nivel: b.nivel, nombre: CA.TIPOS[b.tipo].nombre, esfuerzo: !!b.esfuerzo });
+  caGuardarProgreso();
+  if (siguiente === 'repetir') return caIniciarBloque(ca.i);
+  if (ca.i + 1 >= caBloques().length) return caFin();
+  caIniciarBloque(ca.i + 1);
+}
+// Preguntas: solo se muestran en bloques sentada sin medición (o en la pantalla final), nunca de pie.
+function caMostrarPreguntas(final = false) {
+  const el = $('caPreg'), b = ca && caBloques()[ca.i];
+  const visible = ca && ca.preguntas.length && (final || (b.postura === 'seated' && !CA.TIPOS[b.tipo]?.mide) || b.tipo === 'cal07');
+  if (!visible) { el.hidden = true; return; }
+  const q = ca.preguntas[0], it = ca.intentos[q.k];
+  el.hidden = false;
+  el.innerHTML = q.paso !== 'esfuerzo'
+    ? `<b>${h(q.nombre)}:</b> ¿mantuviste el nivel ${q.nivel}? <button data-r="si">Sí</button><button data-r="no">Bajé el nivel</button><button data-r="nose">No sé</button>`
+    : `<b>${h(q.nombre)}:</b> esfuerzo percibido (1 = muy fácil, 10 = máximo)<div class="rpe">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => `<button data-e="${n}">${n}</button>`).join('')}</div>`;
+  el.onclick = (ev) => {
+    const r = ev.target.dataset.r, e = ev.target.dataset.e; if (!r && !e) return;
+    if (r) { it.respetoNivel = r === 'si' ? true : r === 'no' ? false : null; if (q.esfuerzo) q.paso = 'esfuerzo'; else ca.preguntas.shift(); }
+    if (e) { it.esfuerzo = +e; ca.preguntas.shift(); }
+    caGuardarProgreso(); caMostrarPreguntas(final);
+    if (final && !ca.preguntas.length) caGuardarFinal();
   };
 }
-function piFase(i) {
-  const f = PF.PROTOCOLO[i];
-  pi.i = i; pi.tF = pi.t; pi.avisos = f.id === 'reaccion' ? [...PF.AVISOS_REACCION] : []; pi.objetivo = f.postura;
-  $('piPaso').textContent = `Paso ${i + 1} de ${PF.PROTOCOLO.length}`;
-  $('piTitulo').textContent = { calentar: 'Calentamiento', sentada: 'Ritmo cómodo sentada', 'de-pie': 'Ritmo cómodo de pie', n1: 'Escalera · nivel 1', n2: 'Escalera · nivel 2', n3: 'Escalera · nivel 3', n4: 'Escalera · nivel 4', reaccion: 'Reacción de postura', enfriar: 'Enfriamiento' }[f.id];
-  $('piTexto').textContent = f.texto; $('piNivel').textContent = 'N' + f.nivel;
-  $('piNoAguanto').hidden = !f.escalera;
-  beep(); say(f.texto);
+function caCruda() { return { id: ca.id, creada: ca.creada, demo: ca.demo, protocolo: M.clone(protocolo), intentos: ca.intentos, interrumpida: !!ca.interrumpida, perfilId: ca.perfilId }; }
+function caGuardarProgreso() { try { localStorage.setItem(CLAVE_CAL_CURSO, JSON.stringify({ ...caCruda(), i: ca.i, preguntas: ca.preguntas })); } catch (e) { /* sin espacio: se exporta al final */ } }
+function caFin() {
+  clearInterval(ca.timer); ca.timer = null;
+  $('caTitulo').textContent = 'Calibración terminada'; $('caTexto').textContent = ca.preguntas.length ? 'Responde las preguntas pendientes para guardar.' : '';
+  $('caTiempo').textContent = ''; say('Calibración terminada.');
+  for (const id of ['caDetener', 'caRecuperar', 'caRepetir', 'caOmitir', 'caPausa', 'caTerminar']) $(id).hidden = true;
+  if (ca.preguntas.length) caMostrarPreguntas(true); else caGuardarFinal();
 }
-function piTick() {
-  const now = performance.now(); pi.t = (now - pi.t0) / 1000;
-  let f = PF.PROTOCOLO[pi.i];
-  if (pi.t - pi.tF >= f.dur_s) { if (pi.i + 1 >= PF.PROTOCOLO.length) return piFin(); piFase(pi.i + 1); f = PF.PROTOCOLO[pi.i]; }
-  if (pi.avisos.length && pi.t - pi.tF >= pi.avisos[0].t) {
-    const a = pi.avisos.shift(); pi.objetivo = a.a; pi.cambioDemo = pi.t + 1.2 + Math.random();
-    pi.eventos.push({ t_s: +pi.t.toFixed(2), tipo: 'aviso-postura', fase: f.id, a: a.a }); beep(990, 90); say(a.a === 'standing' ? 'De pie' : 'Siéntate');
-  }
-  const postDemo = f.id === 'reaccion' ? (pi.t >= (pi.cambioDemo || 0) ? pi.objetivo : pi.objetivo === 'standing' ? 'seated' : 'standing') : f.postura;
-  const x = leerEntradas(now, { rpm: f.id === 'de-pie' ? 55 : 80 - (f.nivel - 1) * 4, posture: postDemo }, pi.t);
-  pi.muestras.push({ t_s: +pi.t.toFixed(2), fase: f.id, rpm: x.rpm, rpmEstado: x.rpmEstado, postura: x.postura });
-  $('piTiempo').textContent = mmss(Math.max(0, f.dur_s - (pi.t - pi.tF)));
-  $('piRpm').textContent = x.rpm == null ? '—' : Math.round(x.rpm); $('piPost').textContent = POST_TXT[x.postura];
-  const total = PF.PROTOCOLO.reduce((a, q) => a + q.dur_s, 0), hecho = PF.PROTOCOLO.slice(0, pi.i).reduce((a, q) => a + q.dur_s, 0) + (pi.t - pi.tF);
-  $('piBar').style.width = Math.min(100, (hecho / total) * 100) + '%';
+function caGuardarFinal() { const cruda = caCruda(); ca = null; $('calib').hidden = true; try { wake?.release(); } catch (e) {} localStorage.removeItem(CLAVE_CAL_CURSO); guardarCalibracion(cruda, true); }
+function guardarCalibracion(cruda, exportar = false) {
+  const cal = CA.analizarCalibracion(cruda);
+  if (!cal.hechos.length) { aviso('La calibración no tiene ningún bloque de medición hecho: no se guarda.', true); renderPerfilTab(); return; }
+  const cs = leerLS(CLAVE_CALS, []); cs.push(cal); guardarLS(CLAVE_CALS, cs.slice(-30));
+  let p = perfilPorId(cruda.perfilId) || perfilActivo();
+  if (!p) p = J.nuevoPerfil(prompt('Nombre del perfil', 'Mi perfil') || 'Mi perfil');
+  const { perfil, cambios } = J.aplicarCalibracion(p, cal);
+  guardarPerfil(perfil); renderPerfilTab(); irA('perfil');
+  if (exportar) descargar(`calibracion-${cal.id}.json`, JSON.stringify(cruda)); // archivo completo con todas las muestras, para analizar
+  aviso(`Calibración guardada${cal.completa ? '' : ' (parcial: ' + cal.pendientes.join(', ') + ' sin dato válido)'}. Perfil ${perfil.nombre} v${perfil.version}: ${cambios.length} atributos actualizados.`);
 }
-function piFin() {
-  clearInterval(pi.timer);
-  const p = { ...PF.calcularPerfil(pi.muestras, pi.eventos), demo };
-  localStorage.setItem(CLAVE_PERFIL, JSON.stringify(p));
-  try { const hist = JSON.parse(localStorage.getItem(CLAVE_PERFIL + '.historial')) || []; hist.push(p); localStorage.setItem(CLAVE_PERFIL + '.historial', JSON.stringify(hist.slice(-20))); } catch (e) {}
-  pi = null; $('pruebaIni').hidden = true; try { wake?.release(); } catch (e) {}
-  say('Prueba terminada. Tu perfil está listo.'); renderPerfil();
-  $('perfilCard').scrollIntoView({ behavior: 'smooth' });
+function caEmpezar(previa = null) {
+  if (sesion || ca) return;
+  if (!demo && !cad.dispositivo) return aviso('Conecta primero el sensor de cadencia (o activa el simulador en "En vivo y grabaciones").', true);
+  const E = CA.validarProtocolo(protocolo); if (E.length) return aviso('El protocolo tiene errores: ' + E.join(' '), true);
+  if (!demo && (!cam.encendida || !cam.calib)) aviso('Sin cámara calibrada no se medirá la postura ni la reacción (CAL-08); lo demás sí.');
+  if (!demo && !hr.dispositivo) aviso('Sin pulso no se medirá la recuperación (CAL-07) ni el pulso de cada bloque.');
+  ca = { id: previa?.id || 'cal-' + sello() + '-' + Math.random().toString(36).slice(2, 5), creada: previa?.creada || new Date().toISOString(), demo, perfilId: previa?.perfilId || perfilActivo()?.id || null,
+    bloques: CA.bloquesActivos(protocolo).map((b) => M.clone(b)), intentos: previa?.intentos || [], preguntas: previa?.preguntas || [], t: 0, tAcum: 0, tR: performance.now(), pausa: false };
+  if (previa) { protocolo = previa.protocolo; ca.bloques = CA.bloquesActivos(protocolo).map((b) => M.clone(b)); const u = previa.intentos.at(-1); ca.t = ca.tAcum = u ? u.t1_s + 1 : 0; }
+  for (const id of ['caDetener', 'caRepetir', 'caOmitir', 'caPausa', 'caTerminar']) $(id).hidden = false;
+  $('calib').hidden = false; window.scrollTo(0, 0); keepAwake();
+  caIniciarBloque(previa ? Math.min((previa.i ?? -1) + 1, ca.bloques.length - 1) : 0);
+  ca.timer = setInterval(caTick, 100);
 }
-$('bPerfil').onclick = () => {
-  if (sesion || pi) return;
-  if (!demo && !cad.dispositivo) return aviso('Conecta primero el sensor de cadencia (o activa el simulador).', true);
-  if (!demo && (!cam.encendida || !cam.calib)) aviso('Sin cámara calibrada no se medirá la postura ni la reacción; las cadencias sí.');
-  pi = { t0: performance.now(), t: 0, muestras: [], eventos: [] };
-  $('pruebaIni').hidden = false; window.scrollTo(0, 0); keepAwake();
-  piFase(0); pi.timer = setInterval(piTick, 100);
+$('bCalibrar').onclick = () => { if (leerLS(CLAVE_CAL_CURSO, null) && !confirm('Hay una calibración interrumpida. ¿Empezar una nueva? (la interrumpida se descarta; puedes guardarla con "Continuar" y luego "Terminar")')) return; localStorage.removeItem(CLAVE_CAL_CURSO); caEmpezar(); };
+$('bCalContinuar').onclick = () => { const p = leerLS(CLAVE_CAL_CURSO, null); if (p) caEmpezar(p); };
+$('caDetener').onclick = () => { if (!ca?.timer) return; say('Bloque detenido. Sin problema.'); caCerrarBloque('detenido'); };
+$('caOmitir').onclick = () => { if (!ca?.timer) return; ca.muestras = []; caCerrarBloque('omitido'); };
+$('caRepetir').onclick = () => { if (!ca?.timer) return; say('Repetimos el bloque.'); caCerrarBloque('detenido', 'repetir'); };
+$('caRecuperar').onclick = () => {
+  if (!ca?.timer) return; const b = caBloques()[ca.i]; if (b.tipo !== 'cal06') return;
+  ca.eventos.push({ t_s: +ca.t.toFixed(2), tipo: 'recuperacion-previa' });
+  ca.bloques.splice(ca.i, 0, { id: 'rec-cal06', tipo: 'recuperar', nivel: 1, postura: 'seated', dur_s: 120, texto: 'Recupera dos minutos en nivel 1. Luego repetimos la prueba de aceleración.' });
+  ca.recuperoAntes = true; // CAL-06 queda marcada como no inmediata (brief: diferenciarla del protocolo inmediato)
+  caIniciarBloque(ca.i);
 };
-$('piNoAguanto').onclick = () => {
-  if (!pi) return; const f = PF.PROTOCOLO[pi.i]; if (!f.escalera) return;
-  pi.eventos.push({ t_s: +pi.t.toFixed(2), tipo: 'no-aguanto', fase: f.id });
-  say('Bien. Baja a nivel 1.');
-  piFase(PF.PROTOCOLO.findIndex((q) => q.id === 'reaccion'));
+$('caPausa').onclick = () => { if (!ca?.timer) return; if (ca.pausa) { ca.pausa = false; ca.tR = performance.now(); $('caPausa').textContent = 'Pausa'; say('Seguimos'); } else { ca.tAcum = ca.t; ca.pausa = true; $('caPausa').textContent = 'Seguir'; say('Pausa'); } };
+$('caTerminar').onclick = () => { if (!ca?.timer) return; ca.interrumpida = true; caCerrarBloque('detenido'); if (ca?.timer) { clearInterval(ca.timer); ca.timer = null; caFin(); } };
+$('caCancelar').onclick = () => { if (!ca || !confirm('¿Cancelar la calibración? Lo hecho queda guardado como interrumpido y puedes continuarla después.')) return; clearInterval(ca.timer); caGuardarProgreso(); ca = null; $('calib').hidden = true; renderPerfilTab(); };
+
+/* ---- Comparador de perfiles ---- */
+$('bCmpPerf').onclick = () => {
+  const esc = buscar($('selCmpEsc').value); if (!esc) return aviso('Elige un escenario.', true);
+  const ent = [$('selCmpA').value, $('selCmpB').value].map((id) => (id ? { nombre: perfilPorId(id).nombre + ' v' + perfilPorId(id).version, perfil: perfilPorId(id) } : { nombre: 'Parámetros absolutos', perfil: null, cadencias: { seated: perfilActivo()?.atributos.cadSentada?.vigente ?? 80, standing: perfilActivo()?.atributos.cadPie?.vigente ?? 55 } }));
+  const R = J.compararPerfiles(esc, ent, { intensidad: +$('numCmpK').value || 1, duraciones: $('chkCmpDur').checked });
+  $('cmpPerf').innerHTML = `<div class="tabla"><table><thead><tr><th></th><th>Modo</th><th class="num">Cadencia usada (sentada / de pie)</th><th class="num">Referencia</th><th class="num">r relativo</th><th class="num">Tiempo</th><th class="num">Tramos</th></tr></thead><tbody>${R.map((r) => `<tr><td>${h(r.nombre)}</td><td>${r.modo}</td><td class="num">${fmt(r.rpm.seated, 0)} / ${fmt(r.rpm.standing, 0)}</td><td class="num">${r.ref.seated} / ${r.ref.standing ?? '—'}</td><td class="num">${fmt(r.rRel.seated, 2)} / ${fmt(r.rRel.standing, 2)}</td><td class="num">${r.tiempo_s == null ? 'error' : mmss(r.tiempo_s)}</td><td class="num">${r.tramos}</td></tr>`).join('')}</tbody></table></div>
+    ${R.map((r) => (r.cambios.length || r.pendientes.length ? `<p class="nota"><b>${h(r.nombre)}:</b> ${h(r.cambios.join('; '))}${r.pendientes.length ? ` · pendiente: ${h(r.pendientes.join(', '))}` : ''}</p>` : '')).join('')}
+    <p class="nota">Con perfiles, la misma intensidad relativa debería dar tiempos parecidos aunque las cadencias absolutas sean distintas (equidad relativa). Con parámetros absolutos gana quien pedalea más rápido.</p>`;
 };
-$('piCancelar').onclick = () => { if (!pi || !confirm('¿Cancelar la prueba inicial? No se guarda nada.')) return; clearInterval(pi.timer); pi = null; $('pruebaIni').hidden = true; };
+
+/* ---- Carreras con perfil: observación pasiva al terminar ---- */
+function preguntarObservacion(g, escPerfil, perfilId) {
+  const el = $('resultados'); if (!el) return;
+  const d = document.createElement('div'); d.className = 'perfil-card';
+  d.innerHTML = `<b>Perfil del jugador</b> · ¿Mantuviste los niveles que pedía el circuito? <button data-o="si">Sí</button> <button data-o="a-ratos">A ratos bajé</button> <button data-o="no">No</button> <small>Solo las carreras con el nivel respetado sirven como evidencia para tu perfil.</small>`;
+  el.prepend(d);
+  d.onclick = (ev) => {
+    const r = ev.target.dataset.o; if (!r) return;
+    const p = perfilPorId(perfilId); if (!p) { d.innerHTML = 'El perfil ya no existe.'; return; }
+    const obs = J.observarCarrera(g, escPerfil, { respeto: r, completa: true }, { ...J.REGLAS_DEFECTO, ...(p.reglas || {}) });
+    const { perfil, cambios } = J.actualizarPerfil(p, obs);
+    guardarPerfil(perfil);
+    d.innerHTML = `<b>Perfil del jugador</b> · ${obs.filter((o) => o.valida).length} de ${obs.length} observaciones válidas. ${cambios.length ? `Nueva versión v${perfil.version}: ${h(cambios.map((c) => c.atributo).join(', '))}.` : 'Sin cambios en el perfil (hace falta una tendencia consistente en varias sesiones).'}`;
+  };
+}
 
 /* ================= Biblioteca de grabaciones ================= */
 async function renderGrabaciones() {
@@ -962,10 +1192,10 @@ $('fImportGrab').onchange = async (ev) => {
 };
 
 /* ================= Refresco de sensores fuera de sesión ================= */
-setInterval(() => { if (!sesion && !pi) pintarSensores(leerEntradas(performance.now(), buscar($('selVivoA').value)?.segments[0], performance.now() / 1000)); }, 250);
+setInterval(() => { if (!sesion && !ca) pintarSensores(leerEntradas(performance.now(), buscar($('selVivoA').value)?.segments[0], performance.now() / 1000)); }, 250);
 
 /* ================= Inicio ================= */
 await cargar();
-renderLista(); renderEditor(); renderPerfil();
+renderLista(); renderEditor(); renderPerfilTab(); opcionesPerfil($('selPerfilVivo'), perfilActivo()?.id ?? '');
 if (!navigator.bluetooth) document.querySelectorAll('[data-sensor]').forEach((b) => { b.disabled = true; b.title = 'Este navegador no tiene Web Bluetooth'; });
-window.__lab = { M, PF, escenarios: () => escenarios, ultimo: () => ultimo }; // para pruebas automatizadas
+window.__lab = { M, CA, J, escenarios: () => escenarios, ultimo: () => ultimo }; // para pruebas automatizadas

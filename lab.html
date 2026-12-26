@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chimera · Race Lab L0.2</title>
+<title>Chimera · Race Lab L0.2.1</title>
 <link rel="stylesheet" href="lab/lab.css">
 </head>
 <body>
 <header class="top">
-  <div class="marca"><b>CHIMERA</b><span>Race Lab L0.2 · arcade-lab-0.1 y 0.2</span></div>
+  <div class="marca"><b>CHIMERA</b><span>Race Lab L0.2.1 · arcade-lab-0.1 y 0.2 · perfil del jugador</span></div>
   <nav class="tabs" role="tablist">
     <button data-tab="escenarios" class="on">Escenarios</button>
     <button data-tab="vivo">En vivo y grabaciones</button>
+    <button data-tab="perfil">Perfil del jugador</button>
     <button data-tab="comparar">Comparar</button>
     <button data-tab="resultados">Resultados</button>
   </nav>
@@ -60,19 +61,6 @@
         <small id="cSens" class="nota"></small>
       </div>
     </div>
-    <div id="pruebaIni" class="prueba" hidden>
-      <small id="piPaso">Paso</small>
-      <b id="piTitulo">—</b>
-      <div class="pitiempo" id="piTiempo">0:00</div>
-      <p id="piTexto"></p>
-      <div class="grandes">
-        <div><small>Nivel</small><b id="piNivel">—</b></div>
-        <div><small>Cadencia</small><b id="piRpm">—</b><span>rpm</span></div>
-        <div><small>Postura</small><b id="piPost" style="font-size:24px">—</b></div>
-      </div>
-      <div class="botones"><button id="piNoAguanto" class="grande" hidden>No aguanto este nivel</button><button id="piCancelar">Cancelar prueba</button></div>
-      <div class="pbar"><i id="piBar"></i></div>
-    </div>
     <div class="cols vivo">
       <div class="panel">
         <h2>Sensores existentes</h2>
@@ -102,17 +90,70 @@
         <div id="vivoConfig">
           <label>Escenario A <select id="selVivoA"></select></label>
           <label>Escenario B (opcional, misma entrada) <select id="selVivoB"></select></label>
+          <label>Perfil del jugador <select id="selPerfilVivo"></select></label>
           <label>Aviso anticipado de cambios (s) <input type="number" id="numAnticipa" value="5" min="0" max="30" step="1" style="width:70px"></label>
           <p class="nota">El escenario define el recorrido (terreno, pendiente, curvas, nivel y postura requeridos, metros o tiempo de cada tramo). La cadencia y la postura salen de los sensores. El nivel lo pide el circuito: ajusta la perilla cuando lo indique (no hay que confirmarlo en la pantalla).</p>
           <button id="bIniciar" class="go">Iniciar registro</button>
         </div>
-        <h2>Prueba inicial (perfil personal)</h2>
-        <p class="nota">Unos 9 minutos para medir tu punto de partida: cadencia cómoda sentada y de pie, el nivel más alto que sostienes 45 s y tu reacción al cambiar de postura. Con el perfil, cualquier escenario se ajusta a ti (referencias, tolerancia y nivel máximo). Conecta la cadencia y calibra la cámara antes de empezar.</p>
-        <div class="botones"><button id="bPerfil" class="go">Iniciar prueba inicial</button></div>
-        <div id="perfilCard"></div>
         <h2>Grabaciones</h2>
         <div id="listaGrab"></div>
         <div class="botones"><button id="bImportGrab">Importar grabación</button><input type="file" id="fImportGrab" accept=".json,application/json" hidden></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PERFIL DEL JUGADOR ============ -->
+  <section id="tab-perfil" class="tab">
+    <div id="calib" class="prueba" hidden>
+      <small id="caPaso">Paso</small>
+      <b id="caTitulo">—</b>
+      <div class="pitiempo" id="caTiempo">0:00</div>
+      <p id="caTexto"></p>
+      <div class="grandes">
+        <div><small>Nivel pedido</small><b id="caNivel">—</b></div>
+        <div><small>Cadencia</small><b id="caRpm">—</b><span>rpm</span></div>
+        <div><small>Postura</small><b id="caPost" style="font-size:24px">—</b></div>
+        <div><small>Pulso</small><b id="caHr">—</b><span>lpm</span></div>
+      </div>
+      <div id="caPreg" class="capreg" hidden></div>
+      <div class="botones">
+        <button id="caDetener" class="grande">Detener este bloque</button>
+        <button id="caRecuperar" hidden>Necesito recuperarme antes</button>
+        <button id="caRepetir">Repetir bloque</button>
+        <button id="caOmitir">Omitir bloque</button>
+        <button id="caPausa">Pausa</button>
+        <button id="caTerminar">Terminar y guardar lo válido</button>
+        <button id="caCancelar">Cancelar</button>
+      </div>
+      <small class="nota">Si estás de pie, siéntate antes de tocar la pantalla. Bajar el nivel o detener un bloque no te penaliza: queda registrado como incompleto.</small>
+      <div class="pbar"><i id="caBar"></i></div>
+    </div>
+    <div class="pila">
+      <div class="panel">
+        <h2>Perfiles</h2>
+        <div class="ab"><label>Perfil activo <select id="selPerfil"></select></label></div>
+        <div class="botones"><button id="bPerfNuevo">Nuevo perfil</button><button id="bPerfRen">Renombrar</button><button id="bPerfExp">Exportar</button><button id="bPerfImp">Importar</button><input type="file" id="fPerfImp" accept=".json,application/json" hidden><button id="bPerfDel">Eliminar</button></div>
+        <h2>Calibración</h2>
+        <p class="nota">Unos 21 minutos con el protocolo por defecto (CAL-01 a CAL-08, con calentamiento, recuperaciones y enfriamiento). Conecta cadencia y pulso, y calibra la cámara en "En vivo y grabaciones". Puedes detener, omitir o repetir cualquier bloque; lo válido se guarda aunque no termines. Al final de cada bloque exigente te preguntará, ya sentada, si mantuviste el nivel.</p>
+        <div class="botones"><button id="bCalibrar" class="go">Iniciar calibración</button><button id="bCalContinuar" hidden>Continuar calibración interrumpida</button><button id="bCalImp">Importar calibración</button><input type="file" id="fCalImp" accept=".json,application/json" hidden></div>
+        <div id="perfilVista"></div>
+      </div>
+      <div class="panel">
+        <h2>Editor de calibración</h2>
+        <div id="editorCal"></div>
+        <h2>Reglas de adaptación (propuesta, sujeta a aprobación)</h2>
+        <div id="editorReglas"></div>
+        <h2>Comparador de perfiles</h2>
+        <p class="nota">Mismo escenario y mismas bestias, con una entrada equivalente para cada perfil (intensidad × su cadencia natural en cada postura). "Parámetros absolutos" corre el modelo sin perfil, como en L0.2.</p>
+        <div class="ab">
+          <label>Escenario <select id="selCmpEsc"></select></label>
+          <label>Perfil A <select id="selCmpA"></select></label>
+          <label>Perfil B <select id="selCmpB"></select></label>
+          <label>Intensidad (× cadencia natural) <input type="number" id="numCmpK" value="1" min="0.5" max="1.5" step="0.05" style="width:80px"></label>
+        </div>
+        <label class="demo"><input type="checkbox" id="chkCmpDur" checked> Ajustar duraciones a la evidencia de cada perfil</label>
+        <div class="botones"><button id="bCmpPerf" class="go">Comparar perfiles</button></div>
+        <div id="cmpPerf"></div>
       </div>
     </div>
   </section>

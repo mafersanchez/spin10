@@ -125,3 +125,14 @@ tr.v02 td{background:#f6f8f4}
 .prueba button.grande{font-size:22px;padding:16px 26px;background:#b4532a;color:#fff;border-color:#b4532a}
 .perfil-card{background:#eef3ec;border-radius:12px;padding:12px 14px;margin:10px 0}
 .perfil-card table{width:100%}
+
+.capreg{background:#eef3ec;border-radius:12px;padding:12px 14px;margin:10px 0;font-size:18px}
+.capreg button{font-size:18px;padding:10px 16px;margin:4px}
+.capreg .rpe button{min-width:46px}
+
+.est-valido{color:#2f6b3f}.est-incompleto,.est-omitido{color:#8a6d1f}.est-senal,.est-no-respetado{color:#b4532a}
+.conf-alta{color:#2f6b3f}.conf-media{color:#5b6b60}.conf-baja{color:#8a6d1f}
+#editorCal input[type=number]{width:64px}#editorCal input[type=text]{display:block;width:100%;min-width:260px;margin-top:4px;font-size:13px}
+.pila>.panel{margin-bottom:14px}
+#editorCal td{vertical-align:top}
+canvas.curva{width:100%;height:160px;display:block;background:#fffdf6;border:1px solid #e3dccb;border-radius:8px;margin:6px 0}
