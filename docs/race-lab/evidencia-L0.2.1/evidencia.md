@@ -18,7 +18,7 @@ Generada con `npm run evidencia-l021`. Datos simulados: no sustituyen la calibra
 | Recuperación | N1 | sentada | 90 s |
 | CAL-04 · Velocidad de pie | N3 | de pie | 30 s |
 | Recuperación | N1 | sentada | 120 s |
-| CAL-05 · Fuerza sostenida | N4 | sentada | 45 s |
+| CAL-05 · Fuerza sostenida | N4 | de pie | 45 s |
 | CAL-06 · Pérdida por fatiga (repite CAL-02) | N2 | sentada | 60 s |
 | CAL-07 · Recuperación | N1 | sentada | 120 s |
 | CAL-08 · Reacción técnica | N1 | sentada | 60 s |
@@ -43,15 +43,15 @@ Generada con `npm run evidencia-l021`. Datos simulados: no sustituyen la calibra
 
 | Escenario | Intensidad | A relativo | B relativo | A absoluto | B absoluto |
 |---|---|---|---|---|---|
-| RECORRIDO-PRUEBA-02 | 0.9 | 9:28 | 9:28 | 9:55 | 8:22 |
-| RECORRIDO-PRUEBA-02 | 1 | 8:53 | 8:53 | 9:13 | 7:52 |
-| RECORRIDO-PRUEBA-02 | 1.1 | 8:25 | 8:25 | 8:40 | 7:32 |
+| RECORRIDO-PRUEBA-02 | 0.9 | 9:31 | 9:30 | 9:55 | 8:22 |
+| RECORRIDO-PRUEBA-02 | 1 | 8:55 | 8:55 | 9:13 | 7:52 |
+| RECORRIDO-PRUEBA-02 | 1.1 | 8:26 | 8:26 | 8:40 | 7:32 |
 | TECNICO-D03 | 0.9 | 1:55 | 1:55 | 1:55 | 1:55 |
 | TECNICO-D03 | 1 | 1:55 | 1:55 | 1:55 | 1:55 |
 | TECNICO-D03 | 1.1 | 1:55 | 1:55 | 1:55 | 1:55 |
-| F01-FUERZA | 0.9 | 21:32 | 21:30 | 21:19 | 17:41 |
-| F01-FUERZA | 1 | 20:07 | 20:05 | 19:42 | 16:39 |
-| F01-FUERZA | 1.1 | 19:04 | 19:04 | 18:25 | 16:01 |
+| F01-FUERZA | 0.9 | 21:14 | 21:13 | 21:19 | 17:41 |
+| F01-FUERZA | 1 | 19:58 | 19:57 | 19:42 | 16:39 |
+| F01-FUERZA | 1.1 | 19:00 | 18:59 | 18:25 | 16:01 |
 
 ## 4. CAL-02 vs CAL-06 (PP03)
 
@@ -93,4 +93,4 @@ Generada con `npm run evidencia-l021`. Datos simulados: no sustituyen la calibra
 - referencia de pie 69 rpm
 - tolerancia de postura 2 s
 - subidas: con intensidad muy alta te acercas al 90 % de tu velocidad en llano (variante)
-- duraciones según tu evidencia (× 1): subida-1: 30 s en N3, el resto en N2; arena: 45 s en N3, el resto en N2; subida-2: N4 sin evidencia de pie → N3; subida-2: 30 s en N3, el resto en N2; barro: 45 s en N3, el resto en N2; subida-3a: 45 s en N3, el resto en N2; subida-3b: N4 sin evidencia de pie → N3; subida-3b: 30 s en N3, el resto en N2; raices: 30 s en N3, el resto en N2; subida-final: N4 sin evidencia de pie → N3; subida-final: 30 s en N3, el resto en N2
+- duraciones según tu evidencia (× 1): subida-1: 45 s en N3, el resto en N2; arena: 30 s en N3, el resto en N2; subida-2: 45 s en N4, el resto en N3; barro: 30 s en N3, el resto en N2; subida-3a: 30 s en N3, el resto en N2; subida-3b: 45 s en N4, el resto en N3; subida-final: 45 s en N4, el resto en N3

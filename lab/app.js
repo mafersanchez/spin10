@@ -869,7 +869,7 @@ const CLAVE_CALS = 'chimera.lab.calibraciones', CLAVE_CAL_CURSO = 'chimera.lab.c
 const leerLS = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch (e) { return d; } };
 const guardarLS = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { aviso('No se pudo guardar en la tablet (espacio lleno). Exporta los datos.', true); return false; } };
 let perfiles = leerLS(CLAVE_PJ, []);
-let protocolo = leerLS(CLAVE_PROTO, null) || CA.protocoloDefecto();
+let protocolo = CA.migrarProtocolo(leerLS(CLAVE_PROTO, null)) || CA.protocoloDefecto();
 // migración: el perfil de la prueba inicial L0.2 pasa a ser un perfil de jugador
 if (!perfiles.length) { const old = leerLS(CLAVE_PERFIL_L02, null); if (old?.cadSentada) { perfiles.push(J.desdePerfilL02(old, 'Mi perfil (prueba L0.2)')); guardarLS(CLAVE_PJ, perfiles); } }
 const perfilPorId = (id) => perfiles.find((p) => p.id === id);

@@ -97,8 +97,8 @@ test('PP05 mejora progresiva: detecta una tendencia consistente en sesiones comp
   assert.equal(p.atributos.cadSentada.historial.filter((h) => h.fuente.startsWith('sesiones')).length, 1);
   assert.equal(p.atributos.cadSentada.historial.at(-1).fuente, 'sesiones (3)');
   assert.ok(p.version > v0);
-  // N3 sentada: calibración 30 s, pero N4 45 s ya implica 45 s en N3; dos carreras de 40 s no la cambian
-  assert.equal(p.atributos.toleranciaNivel.vigente.seated[3], 30);
+  // N3 sentada: 30 s en la calibración; tres carreras con 40 s seguidos sostenidos la suben a 40 (repetida, ≤ +50 %)
+  assert.equal(p.atributos.toleranciaNivel.vigente.seated[3], 40);
 });
 
 test('PP06 sesión atípica: una sola sesión excepcional no cambia el perfil', () => {
@@ -226,4 +226,19 @@ test('reacción: la postura indeterminada mientras te levantas no alarga la tran
   const r = C.analizarReaccion(m, ev);
   assert.equal(r.avisos[0].transicion_s, 2);
   assert.equal(r.tolerancia_s, 2.5);
+});
+
+test('N4 sentada: CAL-05 es de pie por defecto y ningún circuito ajustado pide N4 sentada sin evidencia', () => {
+  assert.equal(PROTO.bloques.find((b) => b.id === 'cal05').postura, 'standing');
+  const viejo = C.protocoloDefecto(); delete viejo.version; viejo.bloques.find((b) => b.id === 'cal05').postura = 'seated';
+  assert.equal(C.migrarProtocolo(viejo).bloques.find((b) => b.id === 'cal05').postura, 'standing');
+  const p = J.aplicarCalibracion(null, calibrar()).perfil;
+  assert.equal(p.atributos.toleranciaNivel.vigente.seated[4], undefined);
+  for (const e of [...P.PLANTILLAS_02, P.RECORRIDO]) {
+    const { escenario } = J.aplicarPerfil(e, p);
+    for (const s of escenario.segments) {
+      const sentada = s.requiredPosture === 'seated' || (s.requiredPosture !== 'standing' && s.posture !== 'standing');
+      assert.ok(!(sentada && s.level === 4), `${e.id}/${s.id} pide N4 sentada`);
+    }
+  }
 });

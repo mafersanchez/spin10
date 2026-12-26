@@ -32,7 +32,7 @@ Se conservan L0.1 (fixtures 100/100) y L0.2 (modelo 0.2, plantillas y experiment
 | 8 | Recuperación | N1 | sentada | 90 s | — |
 | 9 | CAL-04 Velocidad de pie | N3 | de pie | 30 s | igual que CAL-03 |
 | 10 | Recuperación | N1 | sentada | 120 s | — |
-| 11 | CAL-05 Fuerza sostenida | N4 | sentada (configurable) | 45 s | cadencia sostenible, pérdida del primer al último tercio, tiempo completado, esfuerzo percibido 1–10 |
+| 11 | CAL-05 Fuerza sostenida | N4 | de pie por defecto (configurable; se registra la postura real) | 45 s | cadencia sostenible, pérdida del primer al último tercio, tiempo completado, esfuerzo percibido 1–10 |
 | 12 | CAL-06 Fatiga | N2 | sentada | 60 s | repite CAL-02 justo después de N4; botón "Necesito recuperarme antes" inserta 2 min y la marca como no inmediata |
 | 13 | CAL-07 Recuperación | N1 | sentada | 120 s | pulso inicial, a 60 s, caída en 60 s, tiempo a la mitad de la caída |
 | 14 | CAL-08 Reacción técnica | N1 | cambios | 60 s, 4 avisos | reacción, transición (postura estable 1 s), consistencia, confianza de cámara → tolerancia |
@@ -71,7 +71,7 @@ Confianza: alta (señal ≥ 90 %, pocas sospechosas, variación ≤ 8 % y nivel 
 - **Duraciones.** Sin la regla 45 → 90 s. Límite = lo sostenido con evidencia en ese nivel y postura × `extensionDuracion` (1). Es monótono: si sostuvo N4 45 s, N3 vale al menos 45 s. Los tramos seguidos del mismo nivel y postura cuentan juntos; lo que sobra baja un nivel. Un nivel sin evidencia baja al más alto que sí la tenga.
 - **Modo absoluto.** "Sin perfil · parámetros absolutos" en el selector de carrera y en el comparador corre el modelo como en L0.2.
 
-Consecuencia, con la calibración real de Mafer (estimado, ver §6c): los tramos exigentes quedan acotados a lo demostrado (N3 sentada 30 s, N3 de pie 30 s, N4 de pie 45 s) y lo que sobra baja un nivel. No hay evidencia de N4 sentada (en CAL-05 se puso de pie), así que un N4 sentada bajaría a N3.
+Consecuencia, con la calibración real de Mafer (estimado, ver §6c): los tramos exigentes quedan acotados a lo demostrado (N3 sentada 30 s, N3 de pie 30 s, N4 de pie 45 s) y lo que sobra baja un nivel. No hay evidencia de N4 sentada, así que ningún circuito ajustado pide N4 sentada: baja a N3 (comprobado en todas las plantillas; la única con N4 sentada es NIVELES-C04, 60 s). Mafer confirma que N4 sentada solo es posible en esfuerzos muy cortos y que 30 s ya es casi imposible.
 
 ## 5. Propuesta técnica de algoritmos adaptativos (para aprobación)
 
@@ -157,7 +157,7 @@ El tramo que el 23-dic obligó a bajar la perilla (N3 sentada seguido casi 3 min
 | # | Decisión | Datos | Propuesta |
 |---|---|---|---|
 | 1 | Cuánto se puede pedir por encima de lo demostrado (`extensionDuracion`) | Con 1, F01 baja N3 sentada de 216 a 90 s (§6c) | Empezar en 1 y dejar que crezca con sesiones; o fijar 1,25 si F01 debe seguir siendo un circuito de fuerza desde el primer día |
-| 2 | Postura de CAL-05 (N4) | Mafer se puso de pie el 72 % del tiempo sin que se lo pidieran | Elegir: N4 de pie (lo natural), N4 sentada (hace falta indicarlo y aceptarlo más difícil) o las dos con 30 s cada una |
+| 2 | N4 sentada | Mafer: posible solo en esfuerzos muy cortos; 30 s es casi imposible. En CAL-05 se puso de pie el 72 % del tiempo | Ya aplicado: CAL-05 es de pie por defecto y sin evidencia no se pide N4 sentada. Falta definir cuánto puede durar un N4 sentada (no hay cifra todavía) y si la calibración debe medirlo con un bloque corto |
 | 3 | CAL-07 Recuperación | A 74 rpm en N1 el pulso bajó solo 4 lpm en 60 s | Pedir pedaleo muy suave (p. ej. 50 % de la cadencia natural) o alargar a 3 min; si no, quitar el atributo |
 | 4 | CAL-06 Fatiga | Empieza viniendo de N4 de pie (51 rpm), así que su aceleración no se compara con CAL-02 | Comparar solo máx. robusta, media y sostenida (ya es lo que usa el atributo), o meter 10 s de transición en N2 antes |
 | 5 | Duración de la calibración | ~21 min; la hizo completa | Mantener para la primera vez; para recalibrar, versiones cortas con los bloques que cambian |

@@ -30,7 +30,7 @@ export const VALIDEZ = { minDuracionPct: 80, minValidasPct: 75, maxSinSenal_s: 5
  * descarte inicial, avisos y validez. `pregunta` = al terminar se pregunta si respetó el nivel (siempre sentada).
  */
 export const PROTOCOLO_DEFECTO = {
-  format: FORMATO_PROTOCOLO, id: 'cal-l021', nombre: 'Calibración L0.2.1', avisoAnticipado_s: 5,
+  format: FORMATO_PROTOCOLO, id: 'cal-l021', version: 2, nombre: 'Calibración L0.2.1', avisoAnticipado_s: 5,
   bloques: [
     { id: 'calentar', tipo: 'calentar', nivel: 1, postura: 'seated', dur_s: 120, texto: 'Calentamiento. Sentada, nivel 1, ritmo suave.' },
     { id: 'cal01-sentada', tipo: 'cal01-sentada', nivel: 2, postura: 'seated', dur_s: 120, descarte_s: 30, pregunta: true, texto: 'Nivel 2, sentada. Pedalea a tu ritmo cómodo, el que podrías mantener mucho rato.' },
@@ -42,7 +42,7 @@ export const PROTOCOLO_DEFECTO = {
     { id: 'rec-3', tipo: 'recuperar', nivel: 1, postura: 'seated', dur_s: 90, texto: 'Nivel 1, recupera.' },
     { id: 'cal04', tipo: 'cal04', nivel: 3, postura: 'standing', dur_s: 30, descarte_s: 5, pregunta: true, texto: 'Nivel 3, de pie. Ritmo alto que puedas sostener 30 segundos.' },
     { id: 'rec-4', tipo: 'recuperar', nivel: 1, postura: 'seated', dur_s: 120, texto: 'Siéntate. Nivel 1, recupera bien antes del bloque de fuerza.' },
-    { id: 'cal05', tipo: 'cal05', nivel: 4, postura: 'seated', posturaLibre: true, dur_s: 45, descarte_s: 5, pregunta: true, esfuerzo: true, texto: 'Nivel 4. Ritmo que puedas sostener los 45 segundos. Si necesitas, baja el nivel: no pasa nada.' },
+    { id: 'cal05', tipo: 'cal05', nivel: 4, postura: 'standing', posturaLibre: true, dur_s: 45, descarte_s: 5, pregunta: true, esfuerzo: true, texto: 'Nivel 4, de pie. Ritmo que puedas sostener los 45 segundos. Si necesitas, baja el nivel: no pasa nada.' }, // de pie por defecto (Mafer 26-dic: N4 sentada solo en esfuerzos muy cortos)
     { id: 'cal06', tipo: 'cal06', nivel: 2, postura: 'seated', dur_s: 60, descarte_s: 0, pregunta: true, repiteDe: 'cal02', inmediato: true, texto: 'Baja a nivel 2, sentada. Igual que antes: desde tu ritmo cómodo, sube poco a poco hasta uno alto que controles.' },
     { id: 'cal07', tipo: 'cal07', nivel: 1, postura: 'seated', dur_s: 120, texto: 'Nivel 1, sentada. Pedalea suave y recupera.' },
     { id: 'cal08', tipo: 'cal08', nivel: 1, postura: 'seated', dur_s: 60, avisos: [{ t: 6, a: 'standing' }, { t: 20, a: 'seated' }, { t: 34, a: 'standing' }, { t: 48, a: 'seated' }], texto: 'Nivel 1. Cambia de postura cada vez que te lo pida, en cuanto lo oigas.' },
@@ -268,6 +268,15 @@ export function compararFatiga(a, b) {
 }
 
 export const protocoloDefecto = () => clone(PROTOCOLO_DEFECTO);
+
+/** Actualiza un protocolo guardado de una versión anterior del laboratorio (v1: CAL-05 sentada → de pie). */
+export function migrarProtocolo(p) {
+  if (!p || p.id !== PROTOCOLO_DEFECTO.id || (p.version || 1) >= PROTOCOLO_DEFECTO.version) return p;
+  const q = clone(p), b = q.bloques.find((x) => x.id === 'cal05'), d = PROTOCOLO_DEFECTO.bloques.find((x) => x.id === 'cal05');
+  if (b && b.postura === 'seated') { b.postura = d.postura; b.texto = d.texto; }
+  q.version = PROTOCOLO_DEFECTO.version;
+  return q;
+}
 
 /**
  * Calibración sintética (para pruebas automatizadas, evidencia y el simulador del laboratorio).
