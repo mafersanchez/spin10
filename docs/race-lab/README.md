@@ -101,4 +101,4 @@ Para probar la experiencia sin gráficos finales ni rivales:
 - Reporte, algoritmos adaptativos, decisiones pendientes e instrucciones de tablet: [REPORTE-L0.2.1.md](REPORTE-L0.2.1.md).
 - Módulos nuevos: `lab/calibracion.js` (protocolo CAL-01…CAL-08 editable, análisis robusto, calibración sintética) y `lab/jugador.js` (atributos, versiones, aplicación a escenarios, observación pasiva, adaptación, comparador). La prueba inicial de L0.2 (`lab/perfil.js`) se sustituye; sus perfiles se importan.
 - Pestaña "Perfil del jugador": calibración, editor de protocolo, vista de perfil e historial, reglas de adaptación y comparador de perfiles. En "En vivo", selector de perfil (o parámetros absolutos).
-- Pruebas: `npm test` (51, incluye PP01–PP12). Evidencia sintética: `npm run evidencia-l021` → `docs/race-lab/evidencia-L0.2.1/`.
+- Pruebas: `npm test` (53, incluye PP01–PP12). Evidencia sintética: `npm run evidencia-l021` → `docs/race-lab/evidencia-L0.2.1/`.

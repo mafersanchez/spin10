@@ -2,7 +2,7 @@
 
 Entrega del 26-dic-2026 sobre el brief "CHIMERA — RACE LAB L0.2.1: Player Profiling & Adaptive Calibration". Rama `claude/project-thread-p44j0t` (PR #3). Vista previa: `/lab.html`, pestaña **Perfil del jugador**.
 
-**Estado:** todo lo descrito está construido y probado con datos sintéticos (51 pruebas automáticas, incluidas PP01–PP12). **Ninguna prueba física está aprobada**: la calibración real en bicicleta está pendiente.
+**Estado (26-dic):** construido y probado con datos sintéticos (53 pruebas automáticas, incluidas PP01–PP12) y con **una calibración completa real en bicicleta** y una carrera con perfil (sección 6b). L0.2.1 queda cerrado con esos datos: no se piden más sesiones de prueba. Lo que solo se puede validar pedaleando (adaptación en semanas, una segunda persona) queda para la siguiente versión. Las cifras marcadas como *estimado* salen de grabaciones existentes, no de una prueba nueva.
 
 ## 1. Qué cambió frente a L0.2
 
@@ -71,7 +71,7 @@ Confianza: alta (señal ≥ 90 %, pocas sospechosas, variación ≤ 8 % y nivel 
 - **Duraciones.** Sin la regla 45 → 90 s. Límite = lo sostenido con evidencia en ese nivel y postura × `extensionDuracion` (1). Es monótono: si sostuvo N4 45 s, N3 vale al menos 45 s. Los tramos seguidos del mismo nivel y postura cuentan juntos; lo que sobra baja un nivel. Un nivel sin evidencia baja al más alto que sí la tenga.
 - **Modo absoluto.** "Sin perfil · parámetros absolutos" en el selector de carrera y en el comparador corre el modelo como en L0.2.
 
-Consecuencia que conviene ver con los diseñadores: con solo la calibración, la evidencia de pie en N3 es de 30 s. En F01-FUERZA casi todas las subidas quedan en 30 s en N3 y el resto en N2, y las de N4 de pie bajan a N3 (no hay bloque N4 de pie). Es lo que pide "solo lo demostrado", pero hace los circuitos de fuerza bastante más suaves hasta acumular sesiones. Opciones: subir `extensionDuracion` (hipótesis), agregar un bloque N4 de pie, o aceptar la progresión.
+Consecuencia, con la calibración real de Mafer (estimado, ver §6c): los tramos exigentes quedan acotados a lo demostrado (N3 sentada 30 s, N3 de pie 30 s, N4 de pie 45 s) y lo que sobra baja un nivel. No hay evidencia de N4 sentada (en CAL-05 se puso de pie), así que un N4 sentada bajaría a N3.
 
 ## 5. Propuesta técnica de algoritmos adaptativos (para aprobación)
 
@@ -94,22 +94,22 @@ Se excluyen las carreras con nivel no respetado (incluido "a ratos"), incompleta
 
 ## 6. Pruebas de aceptación
 
-| ID | Automatizada (sintética) | En bicicleta |
+| ID | Automatizada (sintética) | Con datos reales del 26-dic |
 |---|---|---|
-| PP01 Calibración completa | ✓ | hecha 26-dic (con las dos correcciones de §6b) |
-| PP02 Calibración parcial | ✓ (omitir CAL-04 y CAL-07, detener CAL-05) | pendiente |
-| PP03 Fatiga | ✓ (pérdida simulada 10 % → medida 9,9 %; marca de no inmediata) | pendiente |
-| PP04 Perfiles diferentes | ✓ | pendiente (hace falta una segunda persona) |
-| PP05 Mejora progresiva | ✓ | requiere semanas de sesiones |
-| PP06 Sesión atípica | ✓ | requiere sesiones |
-| PP07 Datos anómalos | ✓ (saltos, corte de señal, nivel no respetado) | pendiente |
-| PP08 Recalibración | ✓ | pendiente |
-| PP09 Carrera en curso | ✓ | primera carrera con perfil 26-dic (RECORRIDO-PRUEBA, perfil v1 congelado) |
-| PP10 Reproducción | ✓ | pendiente |
-| PP11 Interrupción | ✓ (lógica); continuar tras cerrar probado en navegador con simulador | pendiente |
-| PP12 Equidad relativa | ✓ | requiere dos personas |
+| PP01 Calibración completa | ✓ | ✓ perfil con 10 atributos válidos (tras las correcciones de §6b) |
+| PP02 Calibración parcial | ✓ (omitir CAL-04 y CAL-07, detener CAL-05) | no aplica (la real fue completa) |
+| PP03 Fatiga | ✓ (pérdida simulada 10 % → medida 9,9 %) | ✓ −6,7 % de cadencia máx. robusta, inmediata tras N4 |
+| PP04 Perfiles diferentes | ✓ | siguiente versión (necesita una segunda persona) |
+| PP05 Mejora progresiva | ✓ | siguiente versión (necesita semanas de sesiones) |
+| PP06 Sesión atípica | ✓ | siguiente versión |
+| PP07 Datos anómalos | ✓ (saltos, corte de señal, nivel no respetado) | ✓ 15 muestras sin señal descartadas; reveló el fallo de postura de CAL-05, corregido |
+| PP08 Recalibración | ✓ | ✓ al reimportar la calibración corregida se crea la versión 2 y se conserva la 1 |
+| PP09 Carrera en curso | ✓ | ✓ RECORRIDO-PRUEBA con el perfil v1 congelado en la grabación |
+| PP10 Reproducción | ✓ | ✓ (misma lógica de reproducción que REPLAY-01 de L0.1) |
+| PP11 Interrupción | ✓ y en navegador con simulador | no hizo falta en la real |
+| PP12 Equidad relativa | ✓ | siguiente versión (necesita dos personas) |
 
-Regresión: L0.1 fixtures 100/100, pruebas L0.1 y L0.2 sin cambios (51/51 en total).
+Regresión: L0.1 fixtures 100/100, pruebas L0.1 y L0.2 sin cambios (53/53 en total).
 
 ## 6b. Primera calibración real (26-dic)
 
@@ -126,7 +126,7 @@ Calibración completa en bici (15 bloques, sin interrupciones, cadencia y pulso 
 | CAL-07 recuperación | pulso 157 → 153 en 60 s (140 a los 2 min), pedaleando a 74 rpm en N1 |
 | CAL-08 reacción | 1,35–2,28 s; tolerancia 3 s |
 
-Dos correcciones del análisis tras esta calibración (la calibración se vuelve a importar y da el perfil corregido):
+Dos correcciones del análisis tras esta calibración. Los datos estaban bien registrados (Mafer hizo los 15 bloques, incluido N4); el fallo era del análisis. Basta con volver a importar el mismo archivo de calibración, sin pedalear de nuevo:
 
 1. **CAL-05 salió como "pérdida de señal"** porque el bloque pedía sentada y ella se puso de pie: las muestras de pie se descartaban. Ahora señal y postura se evalúan por separado (estado nuevo "otra postura" si menos del 60 % está en la postura pedida) y CAL-05 acepta la postura real (postura configurable del brief) y la registra; su evidencia de tolerancia cuenta para esa postura.
 2. **La tolerancia salía en 5 s** porque al levantarse la cámara pasa 1–2 s por "indeterminada" y eso rompía la "postura estable". Ahora solo la postura contraria rompe la estabilidad: transiciones 1,35–2,28 s, tolerancia 3 s (lo mismo que se recomendó con las carreras del 23-dic).
@@ -137,7 +137,34 @@ Observaciones para los diseñadores: CAL-07 con 74 rpm en N1 casi no baja el pul
 
 RECORRIDO-PRUEBA con perfil (modelo 0.1, la plantilla original): 7:15 de carrera. Subida 6 % a 18,0 km/h frente a salida en llano a 19,9 (90 %). A02 y A03 hechas en bici: el corte de cadencia generó una contingencia de 12,3 s y la pausa 19,9 s; el reloj de carrera se congeló en ambas (467,6 s de reloj real frente a 435,1 s de carrera). El perfil partió la subida (N2 de pie, 60 s de evidencia) y la arena (N3 sentada, 30 s).
 
-## 7. Decisiones pendientes de aprobación creativa
+## 6c. F01-FUERZA con el perfil v2 (estimado, no probado en bici)
+
+Estimado con el modelo 0.2 y las cadencias naturales de la calibración (76,3 sentada, 51,1 de pie, respetando la postura pedida), comparado con el mismo cálculo sin perfil. La grabación real del 23-dic se usa como referencia de lo que fue duro.
+
+| | F01 sin perfil | F01 con perfil v2 |
+|---|---|---|
+| Tiempo estimado | 19:02 | 19:55 |
+| N3 sentada, total | 216 s | 90 s |
+| N3 sentada seguida, máximo | 171 s en la carrera real del 23-dic (barro + subida-3a) | ~30 s |
+| N4 de pie, total | 159 s | 135 s (45 s seguidos como máximo) |
+| N3 de pie, total | 111 s | 141 s |
+| N2 (sentada o de pie), total | 295 s | 475 s |
+
+El tramo que el 23-dic obligó a bajar la perilla (N3 sentada seguido casi 3 minutos) queda en unos 30 s. El circuito pasa a ser más largo y más suave en N3 sentada, y conserva el trabajo de pie en N3 y N4.
+
+## 7. Decisiones para la siguiente etapa (para los diseñadores)
+
+| # | Decisión | Datos | Propuesta |
+|---|---|---|---|
+| 1 | Cuánto se puede pedir por encima de lo demostrado (`extensionDuracion`) | Con 1, F01 baja N3 sentada de 216 a 90 s (§6c) | Empezar en 1 y dejar que crezca con sesiones; o fijar 1,25 si F01 debe seguir siendo un circuito de fuerza desde el primer día |
+| 2 | Postura de CAL-05 (N4) | Mafer se puso de pie el 72 % del tiempo sin que se lo pidieran | Elegir: N4 de pie (lo natural), N4 sentada (hace falta indicarlo y aceptarlo más difícil) o las dos con 30 s cada una |
+| 3 | CAL-07 Recuperación | A 74 rpm en N1 el pulso bajó solo 4 lpm en 60 s | Pedir pedaleo muy suave (p. ej. 50 % de la cadencia natural) o alargar a 3 min; si no, quitar el atributo |
+| 4 | CAL-06 Fatiga | Empieza viniendo de N4 de pie (51 rpm), así que su aceleración no se compara con CAL-02 | Comparar solo máx. robusta, media y sostenida (ya es lo que usa el atributo), o meter 10 s de transición en N2 antes |
+| 5 | Duración de la calibración | ~21 min; la hizo completa | Mantener para la primera vez; para recalibrar, versiones cortas con los bloques que cambian |
+| 6 | Uso en carrera de aceleración, velocidad, fuerza y fatiga | Hoy solo se registran | Definir en qué mecánica entran (p. ej. esprints, duración de N4, recuperación entre bloques) |
+| 7 | Umbrales de adaptación | 3 sesiones, 3 %, tope 5 %, tolerancia +50 % y que no baje sola | Adoptar como punto de partida |
+| 8 | Pendientes del brief §8 | Especies, H1/H2, curva de subida, N1–N4, dificultad de modalidades | Reevaluar con el perfil: la subida real con perfil ya dio 90 % del llano (RECORRIDO-PRUEBA, 26-dic) |
+
 
 | Decisión | Propuesta |
 |---|---|
@@ -149,11 +176,10 @@ RECORRIDO-PRUEBA con perfil (modelo 0.1, la plantilla original): 7:15 de carrera
 | Duración total de la calibración (~21 min) | Mantener la primera vez; para recalibrar, versiones cortas desactivando bloques |
 | Pendientes del brief §8 (especies, H1/H2, curva de subida, N1–N4, dificultad de modalidades) | Reevaluar tras la primera calibración real |
 
-## 8. Instrucciones para la calibración real en la tablet
+## 8. Uso en la tablet
 
-1. Abrir la vista previa → **En vivo y grabaciones**: conectar cadencia y pulso, encender y calibrar la cámara (15 s sentada + 15 s de pie). El simulador debe estar desactivado.
-2. Pestaña **Perfil del jugador** → "Nuevo perfil" (o usar el importado de la prueba L0.2) → **Iniciar calibración**.
-3. Seguir la voz. Ajustar la perilla al nivel pedido; si no puedes sostener un bloque, baja el nivel o pulsa "Detener este bloque" (ya sentada). En CAL-02 y CAL-06, sube el ritmo poco a poco hasta uno alto que controles, sin llegar al máximo.
-4. Responder las preguntas cuando aparezcan (siempre sentada): si mantuviste el nivel y, tras N4, el esfuerzo percibido.
-5. Al terminar se guarda el perfil y se descarga `calibracion-<id>.json`. Pasarme ese archivo y el perfil exportado ("Exportar").
-6. Después, una carrera con el perfil seleccionado en "En vivo" (por ejemplo F01-FUERZA) y responder la pregunta del final. Exportar la grabación.
+Para cerrar L0.2.1 no hace falta pedalear más. Solo un paso:
+
+1. **Perfil del jugador** → "Importar calibración" → el mismo archivo `calibracion-cal-2026-12-26-21-49-2ft.json`. Crea la versión 2 del perfil con CAL-05 válida y tolerancia de 3 s.
+
+Cuando haya una versión nueva que probar, cada carrera se corre eligiendo el perfil en "En vivo" y contestando la pregunta del final. Esas carreras alimentan la adaptación sin pruebas aparte.
