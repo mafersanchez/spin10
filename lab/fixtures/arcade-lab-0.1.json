@@ -1,0 +1,3422 @@
+{
+ "format": "chimera-racelab-fixtures-v1",
+ "modelVersion": "arcade-lab-0.1",
+ "origen": "Valores esperados copiados de la tabla de referencia del Development Brief 0.2 (§07). Los escenarios se reconstruyeron a partir del brief; T02-zero usa ascenso 10 % y velocidad inicial 4 m/s, única combinación que da 7,074 m.",
+ "tolerancias": {
+  "distance_m": 0.02,
+  "speed_mps": 0.002,
+  "revolutions": 0.001,
+  "time_s": 0.000001
+ },
+ "nota_revoluciones": "La tabla del brief da las vueltas con 3 decimales (18.333), así que se comparan con ±0,001.",
+ "casos": [
+  {
+   "id": "T01-A",
+   "scenario": {
+    "id": "T01-A",
+    "nombre": "Llanura 25 vueltas",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 87.478,
+    "endSpeed_mps": 5.23,
+    "revolutions": 25,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T01-B",
+   "scenario": {
+    "id": "T01-B",
+    "nombre": "Ascenso 10 % 25 vueltas",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "climb",
+      "duration_s": 20,
+      "grade_pct": 10,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 49.594,
+    "endSpeed_mps": 3.305,
+    "revolutions": 25,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T01-SEQ",
+   "scenario": {
+    "id": "T01-SEQ",
+    "nombre": "Llanura y luego ascenso",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     },
+     {
+      "id": "climb",
+      "duration_s": 20,
+      "grade_pct": 10,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 160.305,
+    "endSpeed_mps": 3.342,
+    "revolutions": 50,
+    "time_s": 40
+   }
+  },
+  {
+   "id": "T01-REV",
+   "scenario": {
+    "id": "T01-REV",
+    "nombre": "Ascenso y luego llanura",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "climb",
+      "duration_s": 20,
+      "grade_pct": 10,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     },
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 149.235,
+    "endSpeed_mps": 5.232,
+    "revolutions": 50,
+    "time_s": 40
+   }
+  },
+  {
+   "id": "T02-standing",
+   "scenario": {
+    "id": "T02-standing",
+    "nombre": "Ascenso 10 % de pie",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "climb",
+      "duration_s": 20,
+      "grade_pct": 10,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "standing",
+      "level": 2,
+      "standingAllowed": true
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 58.504,
+    "endSpeed_mps": 3.767,
+    "revolutions": 25,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T02-flat-standing",
+   "scenario": {
+    "id": "T02-flat-standing",
+    "nombre": "Llanura de pie",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "standing",
+      "level": 2,
+      "standingAllowed": true
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 87.478,
+    "endSpeed_mps": 5.23,
+    "revolutions": 25,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T02-zero-sit",
+   "scenario": {
+    "id": "T02-zero-sit",
+    "nombre": "Sin pedalear sentada (ascenso, 4 m/s)",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 4,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "zero",
+      "duration_s": 10,
+      "grade_pct": 10,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 0,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": true
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 7.074,
+    "endSpeed_mps": 0,
+    "revolutions": 0,
+    "time_s": 10
+   }
+  },
+  {
+   "id": "T02-zero-stand",
+   "scenario": {
+    "id": "T02-zero-stand",
+    "nombre": "Sin pedalear de pie (ascenso, 4 m/s)",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 4,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "zero",
+      "duration_s": 10,
+      "grade_pct": 10,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 0,
+      "referenceRpm": 100,
+      "posture": "standing",
+      "level": 2,
+      "standingAllowed": true
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 7.074,
+    "endSpeed_mps": 0,
+    "revolutions": 0,
+    "time_s": 10
+   }
+  },
+  {
+   "id": "T03-G5",
+   "scenario": {
+    "id": "T03-G5",
+    "nombre": "Pendiente 5 %",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "g5",
+      "duration_s": 20,
+      "grade_pct": 5,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 70.575,
+    "endSpeed_mps": 4.38,
+    "revolutions": 25,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T03-G15",
+   "scenario": {
+    "id": "T03-G15",
+    "nombre": "Pendiente 15 %",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "g15",
+      "duration_s": 20,
+      "grade_pct": 15,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 75,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 18.858,
+    "endSpeed_mps": 1.53,
+    "revolutions": 25,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T04-G0",
+   "scenario": {
+    "id": "T04-G0",
+    "nombre": "Inercia en llano desde 20 km/h",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 5.555555555555555,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "coast",
+      "duration_s": 10,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 0,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 23.916,
+    "endSpeed_mps": 0.773,
+    "revolutions": 0,
+    "time_s": 10
+   }
+  },
+  {
+   "id": "T04-G10",
+   "scenario": {
+    "id": "T04-G10",
+    "nombre": "Inercia en ascenso desde 20 km/h",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 5.555555555555555,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "coast",
+      "duration_s": 10,
+      "grade_pct": 10,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 0,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 11.237,
+    "endSpeed_mps": 0,
+    "revolutions": 0,
+    "time_s": 10
+   }
+  },
+  {
+   "id": "T04-G-10",
+   "scenario": {
+    "id": "T04-G-10",
+    "nombre": "Inercia en descenso desde 20 km/h",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 5.555555555555555,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "neutral",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.25,
+        1
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "coast",
+      "duration_s": 10,
+      "grade_pct": -10,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 0,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 40.553,
+    "endSpeed_mps": 3.529,
+    "revolutions": 0,
+    "time_s": 10
+   }
+  },
+  {
+   "id": "T05-titan-55",
+   "scenario": {
+    "id": "T05-titan-55",
+    "nombre": "Curva titan a 55 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 55,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 69.716,
+    "endSpeed_mps": 4.337,
+    "revolutions": 18.333,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-titan-80",
+   "scenario": {
+    "id": "T05-titan-80",
+    "nombre": "Curva titan a 80 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 80,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 64.266,
+    "endSpeed_mps": 4.061,
+    "revolutions": 26.667,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-titan-100",
+   "scenario": {
+    "id": "T05-titan-100",
+    "nombre": "Curva titan a 100 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 100,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 40.444,
+    "endSpeed_mps": 2.817,
+    "revolutions": 33.333,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-titan-110",
+   "scenario": {
+    "id": "T05-titan-110",
+    "nombre": "Curva titan a 110 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "titan",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.9
+       ],
+       [
+        0.55,
+        1
+       ],
+       [
+        0.75,
+        0.7
+       ],
+       [
+        1,
+        0.3
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 110,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 40.444,
+    "endSpeed_mps": 2.817,
+    "revolutions": 36.667,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-errante-55",
+   "scenario": {
+    "id": "T05-errante-55",
+    "nombre": "Curva errante a 55 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 55,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 53.091,
+    "endSpeed_mps": 3.487,
+    "revolutions": 18.333,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-errante-80",
+   "scenario": {
+    "id": "T05-errante-80",
+    "nombre": "Curva errante a 80 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 80,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 91.468,
+    "endSpeed_mps": 5.43,
+    "revolutions": 26.667,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-errante-100",
+   "scenario": {
+    "id": "T05-errante-100",
+    "nombre": "Curva errante a 100 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 100,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 95.317,
+    "endSpeed_mps": 5.622,
+    "revolutions": 33.333,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-errante-110",
+   "scenario": {
+    "id": "T05-errante-110",
+    "nombre": "Curva errante a 110 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "errante",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.45
+       ],
+       [
+        0.65,
+        0.9
+       ],
+       [
+        0.8,
+        1
+       ],
+       [
+        1,
+        0.85
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 110,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 95.317,
+    "endSpeed_mps": 5.622,
+    "revolutions": 36.667,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-velocista-55",
+   "scenario": {
+    "id": "T05-velocista-55",
+    "nombre": "Curva velocista a 55 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 55,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 34.534,
+    "endSpeed_mps": 2.489,
+    "revolutions": 18.333,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-velocista-80",
+   "scenario": {
+    "id": "T05-velocista-80",
+    "nombre": "Curva velocista a 80 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 80,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 85.009,
+    "endSpeed_mps": 5.106,
+    "revolutions": 26.667,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-velocista-100",
+   "scenario": {
+    "id": "T05-velocista-100",
+    "nombre": "Curva velocista a 100 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 100,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 106.148,
+    "endSpeed_mps": 6.164,
+    "revolutions": 33.333,
+    "time_s": 20
+   }
+  },
+  {
+   "id": "T05-velocista-110",
+   "scenario": {
+    "id": "T05-velocista-110",
+    "nombre": "Curva velocista a 110 rpm",
+    "modelVersion": "arcade-lab-0.1",
+    "params": {
+     "dt_s": 0.1,
+     "maxSpeed_mps": 12,
+     "basePropulsion_mps2": 1.7,
+     "gradeCoef_mps2_per_pct": 0.065,
+     "drag_per_m": 0.04,
+     "climbBonusMax": 0.4,
+     "massFactor": 1
+    },
+    "initialSpeed_mps": 0,
+    "beasts": [
+     {
+      "id": "B1",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B2",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B3",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     },
+     {
+      "id": "B4",
+      "preset": "velocista",
+      "speed": 0.5,
+      "traction": 0.5,
+      "curve": [
+       [
+        0,
+        0
+       ],
+       [
+        0.4,
+        0.25
+       ],
+       [
+        0.6,
+        0.55
+       ],
+       [
+        0.8,
+        0.9
+       ],
+       [
+        1,
+        1
+       ]
+      ]
+     }
+    ],
+    "segments": [
+     {
+      "id": "flat",
+      "duration_s": 20,
+      "grade_pct": 0,
+      "driveFactor": 1,
+      "rolling_mps2": 0.18,
+      "rpm": 110,
+      "referenceRpm": 100,
+      "posture": "seated",
+      "level": 2,
+      "standingAllowed": false
+     }
+    ]
+   },
+   "expected": {
+    "distance_m": 106.148,
+    "endSpeed_mps": 6.164,
+    "revolutions": 36.667,
+    "time_s": 20
+   }
+  }
+ ]
+}
