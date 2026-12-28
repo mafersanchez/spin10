@@ -1,0 +1,245 @@
+// Chimera · Laboratorio de criadero — catálogo y parámetros (módulo puro).
+// Origen de cada dato: 'acuerdo' (GDD), 'referencia' (valor de prueba que dan los documentos) o 'propuesta'
+// (lo puso ingeniería porque los documentos lo dejan abierto). Los nombres y perfiles de especie son provisionales.
+
+export const MODELO = 'criadero-lab-0.1';
+export const ATRIBUTOS = ['fuerza', 'velocidad', 'aceleracion', 'agilidad', 'energia', 'resistencia', 'recuperacion'];
+export const NOMBRE_ATR = { fuerza: 'Fuerza', velocidad: 'Velocidad', aceleracion: 'Aceleración', agilidad: 'Agilidad', energia: 'Capacidad energética', resistencia: 'Resistencia', recuperacion: 'Recuperación' };
+export const CORTO_ATR = { fuerza: 'FUE', velocidad: 'VEL', aceleracion: 'ACE', agilidad: 'AGI', energia: 'ENE', resistencia: 'RES', recuperacion: 'REC' };
+export const FAMILIAS = {
+  teramorfos: 'Teramorfos', velomorfos: 'Velomorfos', saurimorfos: 'Saurimorfos',
+  polipodos: 'Polípodos', quitinomorfos: 'Quitinomorfos', fleximorfos: 'Fleximorfos',
+};
+export const RAREZAS = { comun: 'Común', poco: 'Poco común', rara: 'Rara', excepcional: 'Excepcional' };
+export const COSTE_NOMINAL = { comun: 1, poco: 2, rara: 5, excepcional: 15 };
+export const CADENCIAS = { titan: 'Titán (cadencia baja)', errante: 'Errante (cadencia media)', velocista: 'Velocista (cadencia alta)' };
+export const TERRENOS_AF = ['tierra', 'hierba', 'hielo', 'arena', 'nieve', 'barro'];
+export const CUBIERTAS = ['lisa', 'rayada', 'moteada', 'luminosa']; // dominancia en este orden: la luminosa puede quedar oculta
+export const CRESTAS = ['curva', 'recta', 'ausente'];
+
+const CENTRO = { comun: 50, poco: 54, rara: 60, excepcional: 71 };
+const ESTAB = { comun: 92, poco: 88, rara: 84, excepcional: 80 };
+const MEDIO_RANGO = 11;
+// [id, nombre, familia, rareza, desvíos respecto al centro de su rareza, cadencia, terreno, vida, maduración, anatomía]
+const T = [
+  ['tarno', 'Tarno', 'teramorfos', 'comun', { fuerza: 14, resistencia: 4, velocidad: -10, agilidad: -8 }, 'titan', 'tierra', 80, 14, 'Cuadrúpedo macizo de cuello corto'],
+  ['bruco', 'Bruco', 'teramorfos', 'poco', { fuerza: 12, energia: 9, aceleracion: -9, velocidad: -8 }, 'titan', 'barro', 90, 16, 'Cuadrúpedo de carga con joroba'],
+  ['oxal', 'Oxal', 'teramorfos', 'rara', { fuerza: 13, resistencia: 8, agilidad: -10, velocidad: -6 }, 'titan', 'nieve', 100, 18, 'Cuadrúpedo de pelaje térmico'],
+  ['colosar', 'Colosar', 'teramorfos', 'excepcional', { fuerza: 16, energia: 8, velocidad: -8, agilidad: -9 }, 'titan', 'tierra', 110, 21, 'Coloso de osamenta mineral'],
+  ['galbo', 'Galbo', 'velomorfos', 'comun', { velocidad: 14, aceleracion: 6, fuerza: -11, energia: -5 }, 'velocista', 'hierba', 60, 12, 'Corredor de patas largas'],
+  ['cierzo', 'Cierzo', 'velomorfos', 'poco', { velocidad: 11, agilidad: 8, fuerza: -10, resistencia: -5 }, 'velocista', 'tierra', 55, 12, 'Corredor de torso estrecho'],
+  ['lirio', 'Lirio', 'velomorfos', 'poco', { aceleracion: 13, velocidad: 6, resistencia: -10, energia: -5 }, 'velocista', 'hierba', 50, 11, 'Saltador de tendones largos'],
+  ['aurigeo', 'Aurígeo', 'velomorfos', 'excepcional', { velocidad: 17, aceleracion: 9, fuerza: -12, energia: -6 }, 'velocista', 'hierba', 75, 16, 'Corredor de crin luminosa'],
+  ['varanco', 'Varanco', 'saurimorfos', 'comun', { recuperacion: 10, energia: 8, aceleracion: -7, agilidad: -5 }, 'errante', 'arena', 85, 15, 'Reptil de cola gruesa'],
+  ['escamo', 'Escamo', 'saurimorfos', 'comun', { resistencia: 11, fuerza: 5, velocidad: -7, recuperacion: -4 }, 'errante', 'arena', 90, 15, 'Reptil de placas dorsales'],
+  ['basalto', 'Basalto', 'saurimorfos', 'poco', { energia: 13, resistencia: 5, agilidad: -10, aceleracion: -4 }, 'titan', 'tierra', 95, 17, 'Reptil de piel mineral'],
+  ['draco', 'Dracolín', 'saurimorfos', 'rara', { aceleracion: 10, energia: 9, resistencia: -8, recuperacion: -4 }, 'velocista', 'arena', 70, 16, 'Reptil de cresta térmica'],
+  ['sexto', 'Sexto', 'polipodos', 'comun', { agilidad: 12, fuerza: 5, velocidad: -8, energia: -4 }, 'errante', 'barro', 75, 13, 'Seis patas y lomo bajo'],
+  ['ciempe', 'Trocho', 'polipodos', 'poco', { fuerza: 9, agilidad: 9, velocidad: -9, recuperacion: -5 }, 'titan', 'barro', 80, 14, 'Ocho patas prensiles'],
+  ['marcha', 'Marchal', 'polipodos', 'rara', { resistencia: 13, energia: 6, aceleracion: -10, velocidad: -3 }, 'errante', 'nieve', 105, 17, 'Seis patas de zancada larga'],
+  ['ondo', 'Ondero', 'polipodos', 'comun', { resistencia: 9, recuperacion: 7, aceleracion: -8, fuerza: -4 }, 'errante', 'tierra', 85, 13, 'Seis patas y cuerpo ondulante'],
+  ['carabo', 'Cárabo', 'quitinomorfos', 'comun', { fuerza: 11, energia: 6, recuperacion: -9, agilidad: -4 }, 'titan', 'arena', 70, 10, 'Caparazón articulado y cuernos'],
+  ['mantis', 'Mántido', 'quitinomorfos', 'poco', { aceleracion: 12, agilidad: 8, energia: -10, resistencia: -5 }, 'velocista', 'hierba', 45, 9, 'Patas delanteras plegadas'],
+  ['prisma', 'Prisma', 'quitinomorfos', 'rara', { velocidad: 10, agilidad: 9, fuerza: -9, energia: -5 }, 'velocista', 'hielo', 60, 12, 'Caparazón translúcido'],
+  ['escudo', 'Escudero', 'quitinomorfos', 'poco', { fuerza: 8, resistencia: 9, velocidad: -8, aceleracion: -5 }, 'titan', 'tierra', 90, 12, 'Placas dorsales anchas'],
+  ['nutrio', 'Nutrio', 'fleximorfos', 'comun', { agilidad: 11, recuperacion: 8, fuerza: -10, resistencia: -4 }, 'errante', 'hielo', 70, 12, 'Cuerpo alargado y membranas'],
+  ['anguil', 'Anguilo', 'fleximorfos', 'poco', { recuperacion: 12, agilidad: 6, fuerza: -9, aceleracion: -4 }, 'errante', 'barro', 75, 13, 'Cuerpo serpentino con aletas'],
+  ['cinta', 'Cintal', 'fleximorfos', 'rara', { agilidad: 13, velocidad: 6, fuerza: -10, energia: -4 }, 'velocista', 'hielo', 65, 14, 'Cuerpo acintado muy flexible'],
+  ['marea', 'Mareante', 'fleximorfos', 'excepcional', { resistencia: 13, recuperacion: 13, fuerza: -9, aceleracion: -8 }, 'errante', 'hielo', 120, 20, 'Cuerpo hidrodinámico de escama nacarada'],
+];
+export const ESPECIES = Object.fromEntries(T.map(([id, nombre, familia, rareza, dif, cadencia, terreno, vida, maduracion, anatomia]) => [id, {
+  id, nombre, familia, rareza, anatomia, cadencia, terreno, vida, maduracion, estabilidad: ESTAB[rareza],
+  rangos: Object.fromEntries(ATRIBUTOS.map((k) => { const c = CENTRO[rareza] + (dif[k] || 0); return [k, [c - MEDIO_RANGO, Math.min(100, c + MEDIO_RANGO)]]; })),
+}]));
+
+/** Programas: peso de desarrollo por atributo (los favorecidos vienen del GDD §4; los números son propuesta). */
+export const PROGRAMAS = {
+  fuerza: { nombre: 'Fuerza', intensidad: 1.2, peso: { fuerza: 1, energia: 0.7 } },
+  velocidad: { nombre: 'Velocidad', intensidad: 1, peso: { velocidad: 1, aceleracion: 0.7 } },
+  resistencia: { nombre: 'Resistencia', intensidad: 1, peso: { resistencia: 1, energia: 0.7 } },
+  dinamismo: { nombre: 'Dinamismo', intensidad: 1.1, peso: { agilidad: 1, recuperacion: 0.7 } },
+};
+/** Perfiles de carrera: pesos para puntuar una formación (propuesta; editables). */
+export const PERFILES = {
+  fuerza: { nombre: 'Fuerza', peso: { fuerza: 0.4, velocidad: 0.05, aceleracion: 0.1, agilidad: 0.05, energia: 0.2, resistencia: 0.15, recuperacion: 0.05 } },
+  velocidad: { nombre: 'Velocidad', peso: { fuerza: 0.05, velocidad: 0.4, aceleracion: 0.25, agilidad: 0.1, energia: 0.1, resistencia: 0.05, recuperacion: 0.05 } },
+  resistencia: { nombre: 'Resistencia', peso: { fuerza: 0.1, velocidad: 0.1, aceleracion: 0, agilidad: 0.05, energia: 0.2, resistencia: 0.35, recuperacion: 0.2 } },
+  dinamismo: { nombre: 'Dinamismo', peso: { fuerza: 0.1, velocidad: 0.1, aceleracion: 0.2, agilidad: 0.3, energia: 0.05, resistencia: 0.05, recuperacion: 0.2 } },
+};
+/** Nota fija que exige cada categoría (propuesta). No depende del jugador. */
+export const CATEGORIAS = [30, 40, 50, 60, 70, 80];
+
+/** Compatibilidad entre familias (0–1, simétrica; propuesta). Dentro de la familia: parámetro compatFamilia. */
+const CF = { 'teramorfos|velomorfos': 0.6, 'saurimorfos|teramorfos': 0.45, 'polipodos|teramorfos': 0.5, 'quitinomorfos|teramorfos': 0, 'fleximorfos|teramorfos': 0.25,
+  'saurimorfos|velomorfos': 0.4, 'polipodos|velomorfos': 0.35, 'quitinomorfos|velomorfos': 0, 'fleximorfos|velomorfos': 0.35, 'polipodos|saurimorfos': 0.45,
+  'quitinomorfos|saurimorfos': 0.15, 'fleximorfos|saurimorfos': 0.55, 'polipodos|quitinomorfos': 0.4, 'fleximorfos|polipodos': 0.3, 'fleximorfos|quitinomorfos': 0.1 };
+export const claveFam = (a, b) => [a, b].sort().join('|');
+export const COMPAT = { ...CF };
+
+/* ---------------- Parámetros ---------------- */
+const n = (clave, grupo, nombre, def, min, max, unidad, origen, ayuda = '', extra = {}) => ({ clave, grupo, nombre, def, min, max, unidad, origen, ayuda, ...extra });
+const op = (clave, grupo, nombre, def, opciones, origen, ayuda = '') => ({ clave, grupo, nombre, def, opciones, origen, ayuda });
+const si = (clave, grupo, nombre, def, origen, ayuda = '') => ({ clave, grupo, nombre, def, booleano: true, origen, ayuda });
+const E = { entero: true };
+export const PARAMS = [
+  n('semanas', 'Calendario', 'Horizonte', 26, 1, 260, 'semanas', 'referencia', 'Ventana de medición, no duración de campaña.', E),
+  n('sesionesSemana', 'Calendario', 'Sesiones por semana', 3, 0, 7, 'sesiones', 'referencia', 'Solo en modo automático.', E),
+  n('competicionesSemana', 'Calendario', 'De ellas, competiciones', 2, 0, 7, 'sesiones', 'propuesta', 'El resto son programas libres.', E),
+  op('programaAuto', 'Calendario', 'Programa', 'mixto', { mixto: 'Mixto (rota los cuatro)', fuerza: 'Fuerza', velocidad: 'Velocidad', resistencia: 'Resistencia', dinamismo: 'Dinamismo' }, 'referencia'),
+  n('duracionEstandar', 'Calendario', 'Sesión estándar', 30, 5, 180, 'min', 'propuesta'),
+  n('duracionLarga', 'Calendario', 'Sesión larga', 60, 5, 240, 'min', 'propuesta'),
+  n('largaCada', 'Calendario', 'Sesión larga cada', 2, 0, 52, 'semanas', 'referencia', '0 = nunca. 2 = semana alterna.', E),
+  { clave: 'semanasInactivas', grupo: 'Calendario', nombre: 'Semanas sin actividad', def: '', texto: true, unidad: 'lista', origen: 'referencia', ayuda: 'Números separados por coma, por ejemplo 5, 6.' },
+  n('formacion', 'Calendario', 'Bestias por formación', 4, 4, 6, 'bestias', 'acuerdo', '', E),
+  op('politicaFormacion', 'Calendario', 'Quién corre', 'mixta', { mejores: 'Las mejores del perfil', rotar: 'Las menos gastadas', desarrollo: 'Las promesas por desarrollar', mixta: 'Mitad mejores, mitad promesas' }, 'propuesta'),
+  n('ejecucion', 'Calendario', 'Ejecución del programa', 100, 0, 100, '%', 'propuesta', 'Pasar de 100 % no da nada.'),
+  n('categoria', 'Calendario', 'Categoría de competición', 2, 1, 6, '', 'propuesta', 'Dificultad fija; no se adapta al jugador.', E),
+
+  n('poblacionInicial', 'Adquisición', 'Bestias iniciales', 4, 4, 24, 'bestias', 'referencia', 'De especies distintas.', E),
+  op('rarezaInicial', 'Adquisición', 'Rareza inicial', 'comun', { comun: 'Comunes', poco: 'Comunes y poco comunes' }, 'propuesta'),
+  n('regaloSemana', 'Adquisición', 'Regalo en la semana', 0, 0, 260, 'semana', 'referencia', '0 = sin regalo.', E),
+  n('compraCada', 'Adquisición', 'Compra cada', 0, 0, 52, 'semanas', 'referencia', '0 = sin compras automáticas.', E),
+  si('llegaMadura', 'Adquisición', 'Las adquiridas llegan maduras', true, 'propuesta'),
+  si('mercadoRaras', 'Adquisición', 'Mercado de raras abierto', false, 'acuerdo'),
+  si('mercadoExcepcionales', 'Adquisición', 'Mercado de excepcionales abierto', false, 'acuerdo'),
+  si('infraCrianza', 'Adquisición', 'Infraestructura: crianza avanzada', false, 'acuerdo', 'Habilita ejemplares excepcionales completos.'),
+  si('infraInvestigacion', 'Adquisición', 'Infraestructura: investigación genética', false, 'acuerdo', 'Habilita la compra de muestras.'),
+  si('infraAlteracion', 'Adquisición', 'Infraestructura: alteración dirigida', false, 'acuerdo'),
+  si('infraCompat', 'Adquisición', 'Infraestructura: compatibilidad asistida avanzada', false, 'referencia'),
+  n('capacidadMuestras', 'Adquisición', 'Capacidad de muestras', 6, 0, 100, 'muestras', 'propuesta', '', E),
+  n('capacidadCriadero', 'Adquisición', 'Capacidad de referencia', 24, 4, 500, 'bestias', 'propuesta', 'Solo para el indicador de exceso; no bloquea.', E),
+
+  n('asistidaDuracion', 'Asistida', 'Duración', 7, 1, 60, 'días', 'acuerdo', '', E),
+  n('asistidaBloqueo', 'Asistida', 'Bloqueo de cada progenitor', 2, 0, 60, 'días', 'acuerdo', '', E),
+  n('asistidaPlazas', 'Asistida', 'Plazas', 1, 0, 20, 'plazas', 'propuesta', '', E),
+  n('asistidaCada', 'Asistida', 'Intento automático cada', 7, 1, 90, 'días', 'propuesta', '', E),
+  op('politicaCria', 'Asistida', 'Pareja automática', 'ninguna', { ninguna: 'Sin crianza asistida', mejores: 'Las de mejor potencial visible', cuidada: 'Mejor potencial, evita parientes', diversidad: 'Mezclar especies', consanguinea: 'Buscar parientes (prueba)', azar: 'Al azar' }, 'propuesta'),
+  op('objetivo', 'Asistida', 'Objetivo de crianza', 'fuerza', { fuerza: 'Perfil fuerza', velocidad: 'Perfil velocidad', resistencia: 'Perfil resistencia', dinamismo: 'Perfil dinamismo', global: 'Promedio general' }, 'propuesta'),
+  n('cooldown', 'Asistida', 'Descanso reproductivo', 7, 0, 120, 'días', 'propuesta', 'Desde que termina un proceso. Aplica a los dos modos.', E),
+  op('consumoMuestra', 'Asistida', 'La muestra se consume', 'nacimiento', { nacimiento: 'Al nacer una cría viable', intento: 'Al iniciar el intento' }, 'referencia'),
+  si('dosMuestras', 'Asistida', 'Permitir cruce de dos muestras', false, 'referencia', 'Experimental, sin aprobar.'),
+
+  si('naturalActiva', 'Natural', 'Reproducción natural', true, 'acuerdo'),
+  n('naturalDuracion', 'Natural', 'Duración', 14, 1, 90, 'días', 'acuerdo', '', E),
+  n('naturalBloqueo', 'Natural', 'Bloqueo de un progenitor', 7, 0, 90, 'días', 'acuerdo', 'No puede superar la duración.', E),
+  n('naturalPermanencia', 'Natural', 'Permanencia en base', 7, 0, 90, 'días', 'acuerdo', 'Correr o ir a campamento la reinicia.', E),
+  n('naturalProb', 'Natural', 'Probabilidad por pareja y día', 3, 0, 100, '%', 'propuesta', 'Se multiplica por la compatibilidad.'),
+  n('naturalPlazas', 'Natural', 'Plazas', 2, 0, 20, 'plazas', 'referencia', '', E),
+  n('naturalCompatMin', 'Natural', 'Compatibilidad mínima', 50, 0, 100, '%', 'propuesta'),
+
+  n('riesgoAsistida', 'Riesgo', 'Gestación de riesgo, asistida', 15, 0, 100, '%', 'referencia'),
+  n('riesgoNatural', 'Riesgo', 'Gestación de riesgo, natural', 15, 0, 100, '%', 'referencia'),
+  n('riesgoPerdida', 'Riesgo', 'Si hay riesgo: pérdida', 30, 0, 100, '%', 'propuesta', 'Riesgo no es pérdida segura.'),
+  n('riesgoRetardo', 'Riesgo', 'Si hay riesgo: retraso', 40, 0, 100, '%', 'propuesta'),
+  n('riesgoDanio', 'Riesgo', 'Si hay riesgo: daño en atributos', 15, 0, 100, '%', 'propuesta', 'Lo que falte hasta 100 % es sin consecuencias.'),
+  n('riesgoDias', 'Riesgo', 'Días extra por retraso', 5, 0, 60, 'días', 'propuesta', '', E),
+  n('danioMin', 'Riesgo', 'Daño mínimo (riesgo o parentesco)', 5, 0, 100, '%', 'propuesta'),
+  n('danioMax', 'Riesgo', 'Daño máximo (riesgo o parentesco)', 15, 0, 100, '%', 'propuesta'),
+
+  n('compatEspecie', 'Compatibilidad', 'Misma especie', 95, 0, 100, '%', 'propuesta'),
+  n('compatFamilia', 'Compatibilidad', 'Misma familia', 75, 0, 100, '%', 'propuesta'),
+  n('compatBonoInfra', 'Compatibilidad', 'Mejora con infraestructura avanzada', 25, 0, 100, 'puntos', 'propuesta', 'No convierte en viable un cruce con 0 %.'),
+  op('modoEstabilidad', 'Compatibilidad', 'Efecto de la estabilidad', 'suave', { suave: 'Curva suave', umbrales: 'Bandas del GDD' }, 'referencia'),
+  n('consanguinidad', 'Compatibilidad', 'Riesgo por parentesco', 2, 0, 10, '× F', 'propuesta', 'Probabilidad de daño = este valor × parentesco. Hermanos (0,25) = 50 %.'),
+  n('consanguinidadEstab', 'Compatibilidad', 'Parentesco: pérdida de estabilidad', 0, 0, 100, 'puntos × F', 'propuesta', 'Apagado para no castigar dos veces lo mismo.'),
+
+  n('mutacion', 'Genética', 'Mutación por componente', 2, 0, 100, '%', 'propuesta'),
+  n('mutacionTam', 'Genética', 'Tamaño de la mutación', 8, 0, 50, 'puntos', 'propuesta', 'Desviación típica sobre el componente.'),
+  n('dispersion', 'Genética', 'Variación al heredar', 1.5, 0, 20, 'puntos', 'propuesta', 'Con estabilidad 100. Crece al bajar la estabilidad.'),
+  n('variedadInterna', 'Genética', 'Variedad de componentes', 10, 0, 40, 'puntos', 'propuesta', 'Cuánto difieren los componentes dentro de un ejemplar adquirido.'),
+  n('margenEspecie', 'Genética', 'Margen sobre el rango de especie', 4, 0, 40, 'puntos', 'propuesta', 'Cuánto puede superar una cría el límite natural.'),
+  n('envolventeHibrida', 'Genética', 'Envolvente híbrida', 50, 0, 100, '%', 'propuesta', '0 = techo promedio de sus especies; 100 = el mejor techo de ellas en cada atributo.'),
+  n('techo', 'Genética', 'Techo común', 100, 1, 100, 'puntos', 'referencia'),
+  n('correlacion', 'Genética', 'Compensación entre opuestos', 40, 0, 100, '%', 'propuesta', 'Lo que pasa del umbral en un atributo resta esta parte a su opuesto.'),
+  n('correlacionDesde', 'Genética', 'Umbral de compensación', 75, 0, 100, 'puntos', 'propuesta'),
+  n('rangoVisible', 'Genética', 'Ancho del rango visible', 16, 0, 100, 'puntos', 'propuesta'),
+  n('estabVariacion', 'Genética', 'Variación de estabilidad', 4, 0, 40, 'puntos', 'propuesta'),
+  n('estabEspecies', 'Genética', 'Estabilidad: cruce entre especies', -6, -100, 0, 'puntos', 'propuesta'),
+  n('estabFamilias', 'Genética', 'Estabilidad: cruce entre familias', -14, -100, 0, 'puntos', 'propuesta'),
+
+  n('alterMax', 'Alteración', 'Mejora máxima', 15, 0, 15, '%', 'acuerdo', 'Hasta +15 % relativo.'),
+  n('alterDanioProb', 'Alteración', 'Probabilidad de daño', 50, 0, 100, '%', 'propuesta'),
+  n('alterDanioMin', 'Alteración', 'Daño mínimo', 10, 0, 100, '%', 'acuerdo'),
+  n('alterDanioMax', 'Alteración', 'Daño máximo', 20, 0, 100, '%', 'acuerdo'),
+  n('alterAtributos', 'Alteración', 'Atributos dañados', 2, 1, 6, '', 'propuesta', '', E),
+  n('alterEstab', 'Alteración', 'Efecto en estabilidad', -3, -100, 0, 'puntos', 'propuesta'),
+  si('alterAuto', 'Alteración', 'Alterar en los intentos automáticos', false, 'propuesta', 'Requiere la infraestructura.'),
+
+  n('actualCria', 'Desarrollo', 'Desarrollo al nacer', 35, 0, 100, '% del potencial', 'propuesta'),
+  n('actualAdquirida', 'Desarrollo', 'Desarrollo al adquirirla', 50, 0, 100, '% del potencial', 'propuesta'),
+  n('umbralGeneral', 'Desarrollo', 'Desarrollo general libre', 70, 0, 100, '% del potencial', 'propuesta'),
+  n('presupuestoAvanzado', 'Desarrollo', 'Presupuesto avanzado', 40, 0, 100, '% del tramo avanzado', 'propuesta', '100 = sin especialización: todo llega al máximo.'),
+  n('gananciaSesion', 'Desarrollo', 'Ganancia por sesión', 1.4, 0, 30, 'puntos', 'propuesta', 'En el atributo principal del programa.'),
+  n('gananciaOtros', 'Desarrollo', 'Peso de los demás atributos', 0.15, 0, 1, '×', 'propuesta'),
+  n('recursosSesion', 'Desarrollo', 'Recursos libres por sesión', 4, 0, 100, 'recursos', 'propuesta', '1 recurso = 1 punto de atributo.'),
+  op('politicaRecursos', 'Desarrollo', 'Reparto automático', 'mejor', { mejor: 'A la de mejor futuro, en su perfil', parejo: 'A la menos desarrollada', ninguno: 'No repartir' }, 'propuesta'),
+  n('experienciaMax', 'Desarrollo', 'Ventaja máxima por experiencia', 5, 0, 50, '%', 'propuesta'),
+  n('experienciaRitmo', 'Desarrollo', 'Competiciones para dos tercios', 15, 1, 200, 'competiciones', 'propuesta'),
+
+  n('campPlazas', 'Campamento', 'Plazas', 2, 0, 20, 'plazas', 'propuesta', '', E),
+  n('campDias', 'Campamento', 'Duración por defecto', 14, 7, 21, 'días', 'acuerdo', 'De 7 a 21 días.', E),
+  n('campGanancia', 'Campamento', 'Ganancia por día', 0.6, 0, 10, 'puntos', 'propuesta', 'Repartida en general; toda al foco si es específica.'),
+  n('campCoste', 'Campamento', 'Coste por día', 0.5, 0, 50, 'recursos', 'propuesta'),
+  si('campAuto', 'Campamento', 'Enviar automáticamente', false, 'referencia'),
+
+  n('vidaUnica', 'Vida deportiva', 'Vida igual para todas', 0, 0, 1000, 'carga', 'referencia', '0 = la de cada especie. Pruebas: 35, 70, 120.'),
+  op('vidaHibrida', 'Vida deportiva', 'Vida de los híbridos', 'media', { media: 'Promedio de sus especies', menor: 'La menor', mayor: 'La mayor' }, 'propuesta'),
+  n('cargaLibre', 'Vida deportiva', 'Desgaste del programa libre', 50, 0, 100, '% de la carga', 'propuesta'),
+  n('factorMaduracion', 'Vida deportiva', 'Maduración', 1, 0, 10, '× especie', 'propuesta'),
+];
+export const PARAM = Object.fromEntries(PARAMS.map((p) => [p.clave, p]));
+export const GRUPOS = [...new Set(PARAMS.map((p) => p.grupo))];
+export const OPUESTOS = [['fuerza', 'velocidad'], ['resistencia', 'aceleracion'], ['energia', 'agilidad']];
+
+export const clonar = (o) => JSON.parse(JSON.stringify(o));
+export function configBase(o = {}) {
+  return { id: 'REFERENCIA', nombre: 'Referencia', descripcion: '', semilla: 1, p: { ...Object.fromEntries(PARAMS.map((p) => [p.clave, p.def])), ...(o.p || {}) },
+    compat: { ...COMPAT }, programas: clonar(PROGRAMAS), perfiles: clonar(PERFILES), categorias: [...CATEGORIAS], especies: clonar(ESPECIES), ...Object.fromEntries(Object.entries(o).filter(([k]) => k !== 'p')) };
+}
+const fin = (v) => typeof v === 'number' && Number.isFinite(v);
+export function validarConfig(c) {
+  const e = [], err = (ruta, mensaje) => e.push({ ruta, mensaje });
+  if (!c || typeof c !== 'object' || !c.p) return [{ ruta: '', mensaje: 'La configuración no tiene parámetros.' }];
+  if (!Number.isInteger(c.semilla) || c.semilla < 0) err('semilla', 'La semilla debe ser un entero positivo.');
+  for (const d of PARAMS) {
+    const v = c.p[d.clave];
+    if (d.opciones) { if (!Object.hasOwn(d.opciones, v)) err(d.clave, `${d.nombre}: opción desconocida.`); }
+    else if (d.booleano) { if (typeof v !== 'boolean') err(d.clave, `${d.nombre}: debe ser sí o no.`); }
+    else if (d.texto) { if (typeof v !== 'string' || !/^[\d\s,]*$/.test(v)) err(d.clave, `${d.nombre}: usa números separados por coma.`); }
+    else if (!fin(v) || v < d.min || v > d.max || (d.entero && !Number.isInteger(v))) err(d.clave, `${d.nombre}: ${d.entero ? 'entero ' : ''}entre ${d.min} y ${d.max}.`);
+  }
+  const p = c.p, par = (a, b, t) => { if (fin(p[a]) && fin(p[b]) && p[a] > p[b]) err(a, t); };
+  par('naturalBloqueo', 'naturalDuracion', 'El bloqueo natural no puede superar su duración.');
+  par('asistidaBloqueo', 'asistidaDuracion', 'El bloqueo asistido no puede superar su duración.');
+  par('danioMin', 'danioMax', 'El daño mínimo supera al máximo.');
+  par('alterDanioMin', 'alterDanioMax', 'El daño mínimo de la alteración supera al máximo.');
+  par('competicionesSemana', 'sesionesSemana', 'Hay más competiciones que sesiones.');
+  if (p.riesgoPerdida + p.riesgoRetardo + p.riesgoDanio > 100) err('riesgoPerdida', 'Pérdida, retraso y daño suman más de 100 %.');
+  for (const k of Object.keys(COMPAT)) if (!fin(c.compat?.[k]) || c.compat[k] < 0 || c.compat[k] > 1) err('compat', `Compatibilidad ${k}: entre 0 y 100 %.`);
+  for (const [t, ref] of [['programas', PROGRAMAS], ['perfiles', PERFILES]]) for (const k of Object.keys(ref)) {
+    const w = c[t]?.[k]?.peso;
+    if (!w || typeof w !== 'object' || !Object.entries(w).every(([a, v]) => ATRIBUTOS.includes(a) && fin(v) && v >= 0) || !Object.values(w).some((v) => v > 0)) err(t, `${ref[k].nombre}: pesos inválidos.`);
+  }
+  for (const k of Object.keys(PROGRAMAS)) if (!(c.programas?.[k]?.intensidad > 0)) err('programas', `${PROGRAMAS[k].nombre}: intensidad inválida.`);
+  if (!Array.isArray(c.categorias) || c.categorias.length !== 6 || !c.categorias.every(fin)) err('categorias', 'Deben ser seis categorías.');
+  if (!c.especies || typeof c.especies !== 'object' || Object.keys(c.especies).length < 4) err('especies', 'Hacen falta al menos cuatro especies.');
+  else for (const [id, s] of Object.entries(c.especies)) {
+    if (s?.id !== id || typeof s.nombre !== 'string' || !Object.hasOwn(FAMILIAS, s.familia) || !Object.hasOwn(RAREZAS, s.rareza) || !Object.hasOwn(CADENCIAS, s.cadencia) || !TERRENOS_AF.includes(s.terreno)) { err('especies', `${id}: datos de especie inválidos.`); continue; }
+    if (!(s.vida > 0) || !(s.maduracion >= 0) || !(s.estabilidad >= 0 && s.estabilidad <= 100)) err('especies', `${s.nombre}: vida, maduración o estabilidad inválidas.`);
+    for (const k of ATRIBUTOS) { const r = s.rangos?.[k]; if (!Array.isArray(r) || !fin(r[0]) || !fin(r[1]) || r[0] < 0 || r[1] > 100 || r[0] > r[1]) err('especies', `${s.nombre}: rango de ${NOMBRE_ATR[k]} inválido.`); }
+  }
+  return e;
+}
+
+/* ---------------- Escenarios listos ---------------- */
+const esc = (id, nombre, descripcion, p = {}) => ({ id, nombre, descripcion, p });
+export const PRESETS = [
+  esc('REFERENCIA', 'Referencia: cuatro bestias, sin crianza asistida', 'Población mínima con reproducción natural activa. Sirve de control.'),
+  esc('EXPLORATORIO', 'Exploratorio: regalo y compras', 'Regalo en la semana 1 y compra cada 3 semanas, como el simulador exploratorio.', { regaloSemana: 1, compraCada: 3 }),
+  esc('CRIANZA', 'Crianza asistida cuidada', 'Compras y un cruce asistido por semana que evita parientes.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, semanas: 52 }),
+  esc('ALTERACION', 'Alteración en cada cruce', 'Prueba de acumulación: alteración dirigida en todos los intentos.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, infraAlteracion: true, alterAuto: true, semanas: 52 }),
+  esc('ENDOGAMIA', 'Criadero cerrado entre parientes', 'Sin compras y buscando parientes.', { politicaCria: 'consanguinea', asistidaPlazas: 2, semanas: 52 }),
+  esc('CORTA', 'Vida deportiva corta (35)', 'Todas duran 35 de carga.', { vidaUnica: 35, regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, semanas: 52 }),
+  esc('AUSENCIA', 'Un mes sin entrenar', 'Semanas 9 a 12 sin actividad.', { semanasInactivas: '9,10,11,12', regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2 }),
+];
+export const configDe = (id) => { const x = PRESETS.find((q) => q.id === id) || PRESETS[0]; return configBase(clonar(x)); };
