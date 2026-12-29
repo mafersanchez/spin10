@@ -3,7 +3,7 @@
 29 de diciembre de 2026 · modelo `criadero-lab-0.3` · entregables CL01-A, B y C integrados. Sustituye a los reportes anteriores: la progresión se recalibró con metas concretas y se repitieron todos los experimentos.
 
 ## Resultado principal
-**Las metas de progresión se pueden cumplir, pero la regla «cada adquisición supera a la anterior» deja sin función a la cría** si se compra cada 3 semanas. Con compras cada 6 semanas, criar pasa a ser necesario.
+**Las metas de progresión se cumplen con una bestia adquirida cada 6 semanas y crías que mejoran a sus progenitores.** Mafer eligió este ritmo el 29 de diciembre. Con compras cada 3 semanas las metas también se cumplían, pero criar no servía de nada.
 
 Son simulaciones con rutina automática y números propuestos por el desarrollo.
 
@@ -12,36 +12,35 @@ Son simulaciones con rutina automática y números propuestos por el desarrollo.
 |---|---|
 | Una bestia alcanza su potencial en 12 a 14 semanas | 12 a 13, si corre siempre |
 | Usando siempre las mismas, se retiran hacia la semana 16 | Primeros retiros en la 15 o 16; depende de la especie |
-| Mal manejo: algunas semanas de regresión | 6 semanas por debajo de su mejor nota, caída de 6 puntos (hasta 11) |
-| Semana 26: bestias sobre nivel 70 | Mejor bestia en 73; se cumple en 21 de 24 corridas |
-| Superar una carrera de nota 70 abre las legendarias | Hacia la semana 30 (entre la 25 y la 45) |
+| Mal manejo: algunas semanas de regresión | 7 semanas por debajo de su mejor nota, caída de 10 puntos |
+| Semana 26: bestias sobre nivel 70 | Mejor bestia en 77; se cumple en 21 de 24 corridas |
+| Superar una carrera de nota 70 abre las legendarias | Hacia la semana 27; una de 24 corridas no lo logra en el año |
 
-Con buen manejo también hay retrocesos: 4 semanas, caída de 5 puntos.
+Mal manejo = siempre las mismas, sin criar ni campamentos. Con buen manejo también hay retrocesos: 5 semanas, caída de 5 puntos.
 
-### Cuándo importa criar (12 semillas)
-| Condición | Nota sem. 26 | Nota sem. 52 | Corridas sin formación al año |
+### Qué aporta criar (24 semillas)
+| Condición | Puestos de carrera ocupados por crías | Corridas sin formación al año | Sesiones perdidas en el año |
 |---|---|---|---|
-| Compras cada 3 semanas, con cría | 69,5 | 78,1 | 0 de 12 |
-| Compras cada 3 semanas, sin cría | 70,2 | 86,3 | 0 de 12 |
-| Compras cada 6 semanas y crías que mejoran, con cría | 66,8 | 73,4 | 0 de 12 |
-| Lo mismo, sin cría | 66,6 (9 de 12 corridas) | 80,0 (5 de 12) | 7 de 12 |
+| Compras cada 6 semanas, con cría | 38 % | 0 de 24 | 0 |
+| Compras cada 6 semanas, sin cría | 0 % | 10 de 24 | 32 |
+| Compras cada 3 semanas, con cría | 1 % | 0 de 24 | 0 |
 
-Con compras cada 3 semanas, solo 1 % de los puestos en carrera los ocupan crías. La cría bloquea a las mejores y reparte el entrenamiento. Ni siquiera hacer que las crías mejoren mucho a sus progenitores lo cambia.
+Criar da continuidad, no mejor nota: mientras tiene cuatro bestias, quien solo compra saca una nota parecida o algo mayor.
 
 ## Otros hallazgos
-1. **Sin compras no hay progresión.** Con las mejoras solo en las compras, un criadero cerrado se queda en nota 49 y nunca llega a las legendarias.
+1. **Un criadero cerrado avanza, pero más lento.** Con crías que mejoran, sin compras llega a nota 63 en la semana 26 y se queda ahí; solo 2 de 12 corridas abren las legendarias en el año.
 2. **Los 8 puntos de retiro son simbólicos.** Equivalen a 1,1 niveles de una bestia. Quitarlos o subirlos a 30 no cambia el resultado más que el azar.
 3. **La mejora se agota.** Las compras tienen un tope de 88 de potencial y se acercan a él hacia el año. Después, solo las legendarias dan algo nuevo.
-4. **La población no tiene freno.** Con dos plazas asistidas hay unas 94 activas al año. Falta una salida: vender, ceder o una capacidad máxima.
-5. **La frecuencia de ejercicio decide el ritmo.** Con 2 sesiones por semana, un tercio de las corridas abre las legendarias en el año; con 4, todas.
+4. **La población no tiene freno.** En el escenario objetivo hay unas 72 activas al año. Falta una salida: vender, ceder o una capacidad máxima.
+5. **La frecuencia de ejercicio decide el ritmo.** Con 2 sesiones por semana, solo 4 de 24 corridas abren las legendarias en el año.
 6. **La vida deportiva sostiene la renovación.** Con vida 120 la nota al año sube a 87,6; con vida 35 se queda en 57,1.
 7. **Riesgo, estabilidad y parentesco casi no mueven el resultado.**
 8. **La alteración pierde sentido** si las compras ya mejoran solas: tres años alterando no suben la nota.
 
-Tabla completa: `evidencia/experimentos.md` y `.csv`.
+Los puntos 6, 7 y 8 se midieron con compras cada 3 semanas. Tabla completa: `evidencia/experimentos.md` y `.csv`.
 
 ## Decisiones que necesitamos
-1. ¿Cada cuánto llega una bestia adquirida? Es la decisión que define si criar importa. Recomendación: cada 6 semanas, con crías que mejoren a sus progenitores.
+1. ¿Qué premio da criar, además de no quedarse sin equipo? Hoy no da mejor nota que comprar.
 2. ¿Cómo se paga el desarrollo de una cría? Opciones para probar: entrenar a toda la base con cada sesión o puntos que crezcan con el criadero. Que nazca más desarrollada, por sí solo, no cambió nada.
 3. ¿Qué hace el jugador con las bestias que sobran?
 4. Con menos de cuatro disponibles, ¿se omite la sesión (así está hoy, según la especificación) o se permite un programa libre con menos?

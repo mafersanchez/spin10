@@ -8,10 +8,10 @@ import { csvComparacion } from '../criadero/exportar.js';
 
 const base = { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 1, semanas: 52 };
 const v = (g, id, p, semillas = 12) => ({ g, id, p: { ...base, ...p }, semillas });
-const prog = (o) => ({ ...K.PRESETS.find((x) => x.id === 'PROGRESION').p, premioAuto: true, semanas: 52, ...o }), cria = { ...K.PRESETS.find((x) => x.id === 'PROGRESION-CRIA').p }, sin = { politicaCria: 'ninguna', naturalActiva: false };
+const prog = (o) => ({ ...K.PRESETS.find((x) => x.id === 'PROGRESION').p, premioAuto: true, semanas: 52, ...o }), tres = { compraCada: 3, mejoraAdquisicion: 25, mejoraCria: 0 }, sin = { politicaCria: 'ninguna', naturalActiva: false };
 export const LISTA = [
   v('Progresión objetivo', 'Buen manejo: rota, cría y campamentos', prog({})), v('Progresión objetivo', 'Buen manejo, sin ninguna cría', prog(sin)), v('Progresión objetivo', 'Siempre las mismas, con cría y campamentos', prog({ politicaFormacion: 'fijas' })), v('Progresión objetivo', 'Siempre las mismas, sin cría ni campamentos', prog({ politicaFormacion: 'fijas', campAuto: false, ...sin })), v('Progresión objetivo', 'Buen manejo, sin compras', prog({ regaloSemana: 0, compraCada: 0 })), v('Progresión objetivo', 'Sin puntos de retiro', prog({ premioRetiro: 0 })), v('Progresión objetivo', '30 puntos de retiro', prog({ premioRetiro: 30 })),
-  v('Cuándo importa criar', 'Compras cada 6 semanas y crías que mejoran', prog(cria)), v('Cuándo importa criar', 'Lo mismo, sin ninguna cría', prog({ ...cria, ...sin })), v('Cuándo importa criar', 'Compras cada 3 semanas y crías que mejoran', prog({ mejoraCria: 50 })),
+v('Cuándo importa criar', 'Compras cada 3 semanas, con cría', prog(tres)), v('Cuándo importa criar', 'Compras cada 3 semanas, sin ninguna cría', prog({ ...tres, ...sin })), v('Cuándo importa criar', 'Compras cada 6 semanas, crías que no mejoran', prog({ mejoraCria: 0 })),
   v('Fuentes de bestias', 'Solo las cuatro iniciales', { regaloSemana: 0, compraCada: 0, politicaCria: 'ninguna' }),
   v('Fuentes de bestias', 'Compras, sin crianza asistida', { politicaCria: 'ninguna' }),
   v('Fuentes de bestias', 'Compras y crianza asistida (1 plaza)', {}),

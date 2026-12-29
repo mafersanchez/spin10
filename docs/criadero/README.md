@@ -38,7 +38,7 @@ Al importar una corrida no se copian los datos: se vuelve a calcular desde la se
 - **Éxito de un cruce.** Compatibilidad × viabilidad de la fuente menos estable. Viabilidad suave `1/(1+e^(−(estabilidad−45)/11))` o por bandas. El riesgo de gestación se sortea aparte: pérdida, retraso, daño o nada.
 - **Desarrollo.** Libre hasta 90 % del potencial; lo que se gana por correr crece con el potencial de la bestia, así todas tardan parecido; por encima gasta un presupuesto común (40 % del tramo avanzado). Nunca quita puntos.
 - **Puntos de entrenamiento.** Cada sesión da puntos además de lo que mejora cada bestia por correr. Se reparten solos al terminar la carrera entre las que corrieron: primero su desarrollo general, después la carrera en la que cada una más promete. También se puede dar todo a la de mejor futuro, a la menos desarrollada, o repartir a mano. No se gastan en nada más.
-- **Adquisiciones crecientes.** Cada bestia adquirida tiene más potencial que todas las anteriores: `anterior + 25 % × (tope − anterior)`, con tope 88 (100 para legendarias). Se suben por igual sus componentes, así conserva el perfil de su especie. El techo de su descendencia sube lo mismo.
+- **Adquisiciones crecientes.** Cada bestia adquirida tiene más potencial que todas las anteriores: `anterior + mejora × (tope − anterior)`, con mejora 45 % en el escenario objetivo (25 % por defecto) y tope 88 (100 para legendarias). Se suben por igual sus componentes, así conserva el perfil de su especie. El techo de su descendencia sube lo mismo.
 - **Vida deportiva.** La de su especie × 0,65: con 3,5 sesiones por semana, la que corre siempre se retira hacia la semana 16.
 - **Retiro.** Deja 8 puntos para la bestia que elija el jugador, si la retirada usó al menos la mitad de su vida deportiva (así no conviene criar y retirar solo por los puntos).
 - **Legendarias.** Son las que el GDD llama excepcionales. Se desbloquean al superar una carrera de nota 70; desde ahí la siguiente llegada programada es una de ellas.
@@ -53,7 +53,7 @@ Al importar una corrida no se copian los datos: se vuelve a calcular desde la se
 Tras la primera prueba de uso: categorías recalibradas, llegadas independientes de la rutina, campamento sin coste y abierto a juveniles, reparto automático de puntos, motivos y fechas cuando una bestia no está disponible, y asistente. Las corridas guardadas en 0.1 conservan sus condiciones y empiezan de cero; los valores por defecto antiguos pasan a los nuevos. Las cifras de la 0.1 no son comparables con las de la 0.2.
 
 ## Cambios de la 0.2 a la 0.3
-Progresión pedida por Mafer: 3,5 sesiones por semana, potencial completo en 12 a 14 semanas, retiro hacia la 16 y nivel 70 en la 26, con las cuatro mecánicas de arriba. Escenarios nuevos: *Progresión objetivo* y *Progresión con cría decisiva*. Parámetro *Cada cría mejora* para probar una cría más fuerte (apagado). La prueba T28 vigila las metas.
+Progresión pedida por Mafer: 3,5 sesiones por semana, potencial completo en 12 a 14 semanas, retiro hacia la 16 y nivel 70 en la 26, con las cuatro mecánicas de arriba. Escenarios nuevos: *Progresión objetivo* (compras cada 6 semanas y crías que recortan la mitad de la distancia entre sus progenitores y el tope) y *Compras cada 3 semanas*, para comparar. La prueba T28 vigila las metas.
 
 ## Limitaciones
 - El simulador exploratorio v0.1 no se recibió. El importador reconoce nombres de parámetros probables y muestra los que no entiende; falta probarlo con un archivo real.

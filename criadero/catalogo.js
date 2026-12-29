@@ -243,8 +243,8 @@ export function validarConfig(c) {
 /* ---------------- Escenarios listos ---------------- */
 const esc = (id, nombre, descripcion, p = {}) => ({ id, nombre, descripcion, p });
 export const PRESETS = [
-  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada vez mejores, crianza cuidada y campamentos. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
-  esc('PROGRESION-CRIA', 'Progresión con cría decisiva', 'Igual que la anterior, pero con compras cada 6 semanas y crías que mejoran a sus progenitores: sin criar, el equipo se hunde.', { regaloSemana: 1, compraCada: 6, mejoraAdquisicion: 40, mejoraCria: 50, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
+  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada 6 semanas y crías que mejoran a sus progenitores. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26.', { regaloSemana: 1, compraCada: 6, mejoraAdquisicion: 45, mejoraCria: 50, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
+  esc('COMPRAS-3', 'Compras cada 3 semanas (comparación)', 'La misma progresión sostenida solo con compras: criar casi no aporta.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
   esc('REFERENCIA', 'Referencia: cuatro bestias, sin crianza asistida', 'Población mínima con reproducción natural activa. Sirve de control.'),
   esc('EXPLORATORIO', 'Exploratorio: regalo y compras', 'Regalo en la semana 1 y compra cada 3 semanas, como el simulador exploratorio.', { regaloSemana: 1, compraCada: 3 }),
   esc('CRIANZA', 'Crianza asistida cuidada', 'Compras y un cruce asistido por semana que evita parientes.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, semanas: 52 }),
