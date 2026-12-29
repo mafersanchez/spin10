@@ -62,5 +62,5 @@ test('versión anterior: se conservan las condiciones elegidas y se actualizan l
   const v = K.configBase(); Object.assign(v.p, { categoria: 2, politicaRecursos: 'mejor', campGanancia: 0.6, campCoste: 0.5, vidaUnica: 70 }); delete v.p.campJuvenil; v.categorias = [30, 40, 50, 60, 70, 80];
   const r = X.migrar(X.condicionesDe(v, [{ tipo: 'parametro', clave: 'regaloSemana', valor: 2 }]), 'criadero-lab-0.1').config;
   assert.deepEqual(K.validarConfig(r), []); assert.deepEqual([r.p.categoria, r.p.politicaRecursos, r.p.campGanancia, r.p.vidaUnica, r.p.regaloSemana, r.categorias[0], r.p.campCoste], [0, 'formacion', 1.5, 70, 2, 20, undefined]);
-  const w = K.configBase(); Object.assign(w.p, { sesionesSemana: 3, umbralGeneral: 85, gananciaSesion: 1.4 }); delete w.p.premioRetiro; const q = X.migrar(w, 'criadero-lab-0.2').config; assert.deepEqual(K.validarConfig(q), []); assert.deepEqual([q.p.sesionesSemana, q.p.umbralGeneral, q.p.gananciaSesion, q.p.premioRetiro], [3.5, 85, 0.8, 8]);
+  const w = K.configBase(); Object.assign(w.p, { sesionesSemana: 3, umbralGeneral: 85, gananciaSesion: 1.4 }); delete w.p.premioRetiro; const q = X.migrar(w, 'criadero-lab-0.2').config; assert.deepEqual(K.validarConfig(q), []); assert.deepEqual([q.p.sesionesSemana, q.p.umbralGeneral, q.p.gananciaSesion, q.p.premioRetiro], [3.5, 85, 0.8, 30]);
 });

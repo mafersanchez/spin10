@@ -1,6 +1,6 @@
 # Experimentos del laboratorio de criadero
 
-Modelo criadero-lab-0.3. Generado con `npm run experimentos-criadero`. Rutina automática, objetivo perfil fuerza, 12 semillas por fila (6 en tres años). Salvo lo que dice cada fila: 3,5 sesiones por semana, regalo en la semana 1, una compra cada 3 semanas y una plaza asistida.
+Modelo criadero-lab-0.3.1. Generado con `npm run experimentos-criadero`. Rutina automática, objetivo perfil fuerza, 12 semillas por fila (6 en tres años). Salvo lo que dice cada fila: 3,5 sesiones por semana, regalo en la semana 1, una compra cada 3 semanas y una plaza asistida.
 
 Nota = media de las cuatro mejores maduras en el perfil fuerza. Potencial = media de las cuatro con más potencial en ese perfil. Categoría = la más alta que supera esa nota (media). "(n/12)" = corridas que aún tenían cuatro bestias maduras.
 
@@ -8,21 +8,21 @@ Nota = media de las cuatro mejores maduras en el perfil fuerza. Potencial = medi
 
 | Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Buen manejo: rota, cría y campamentos | 53,1 | 68,8 | 75,3 | 73,5 | 56,6 | 89,9 | 72,2 | 0,0 | 5,8 | 74,4 | 0,92 | 0,065 | 80,4 | 5,3 |
-| Buen manejo, sin ninguna cría | 51,1 | 68,8 (9/12) | 78,4 (5/12) | 77,8 (5/12) | 56,6 | 90,4 | 3,7 | 33,2 | 6,0 (5/12) | 76,6 | 1,00 | 0,000 | 81,6 | 0,0 |
-| Siempre las mismas, con cría y campamentos | 51,9 | 60,5 | 63,2 | 62,5 | 56,6 | 89,9 | 68,7 | 0,0 | 4,8 | 70,8 | 0,92 | 0,068 | 80,0 | 5,5 |
-| Siempre las mismas, sin cría ni campamentos | 53,8 | 63,9 | 76,6 (8/12) | 75,5 (8/12) | 56,6 | 89,6 | 3,8 | 31,1 | 5,9 (8/12) | 73,2 | 0,83 | 0,000 | 85,3 | 0,0 |
-| Buen manejo, sin compras | 46,3 | 63,0 | 61,6 | 59,4 | 51,3 | 88,1 | 58,3 | 0,5 | 4,7 | 66,4 | 0,17 | 0,170 | 80,6 | 7,2 |
+| Buen manejo: rota, cría y campamentos | 53,1 | 69,4 | 76,8 | 75,1 | 56,6 | 90,2 | 72,4 | 0,0 | 5,8 | 74,5 | 1,00 | 0,062 | 80,1 | 5,2 |
+| Buen manejo, sin ninguna cría | 51,1 | 70,9 (9/12) | 82,9 (8/12) | 82,4 (8/12) | 56,6 | 90,5 | 3,9 | 31,4 | 6,0 (8/12) | 78,1 | 1,00 | 0,000 | 82,0 | 0,0 |
+| Siempre las mismas, con cría y campamentos | 51,9 | 63,5 | 73,1 | 72,4 | 56,6 | 90,1 | 69,1 | 0,0 | 5,8 | 73,4 | 1,00 | 0,065 | 80,1 | 5,3 |
+| Siempre las mismas, sin cría ni campamentos | 53,9 | 66,6 | 80,1 (8/12) | 79,0 (8/12) | 56,6 | 89,7 | 3,8 | 30,5 | 6,0 (8/12) | 76,3 | 0,92 | 0,000 | 84,8 | 0,0 |
+| Buen manejo, sin compras | 46,3 | 63,9 | 64,3 | 62,5 | 51,3 | 88,1 | 58,5 | 0,5 | 4,9 | 67,1 | 0,58 | 0,167 | 80,8 | 7,4 |
 | Sin puntos de retiro | 53,1 | 68,6 | 74,5 | 73,1 | 56,6 | 89,9 | 72,2 | 0,0 | 5,8 | 74,4 | 1,00 | 0,064 | 80,5 | 5,4 |
-| 30 puntos de retiro | 53,1 | 69,4 | 76,9 | 75,2 | 56,6 | 90,2 | 72,4 | 0,0 | 5,8 | 74,5 | 1,00 | 0,062 | 80,1 | 5,2 |
+| 8 puntos de retiro | 53,1 | 68,8 | 75,3 | 73,5 | 56,6 | 89,9 | 72,2 | 0,0 | 5,8 | 74,4 | 0,92 | 0,065 | 80,4 | 5,3 |
 
 ## Cuándo importa criar
 
 | Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Compras cada 3 semanas, con cría | 53,3 | 69,5 | 78,1 | 76,9 | 54,8 | 90,6 | 94,2 | 0,0 | 6,0 | 73,1 | 1,00 | 0,039 | 82,0 | 4,2 |
-| Compras cada 3 semanas, sin ninguna cría | 50,2 | 70,2 | 86,3 | 86,0 | 54,8 | 90,5 | 14,9 | 0,5 | 6,0 | 72,1 | 1,00 | 0,000 | 88,1 | 0,0 |
-| Compras cada 6 semanas, crías que no mejoran | 53,3 | 64,7 | 68,1 | 66,4 | 56,6 | 89,1 | 71,8 | 0,0 | 5,3 | 74,6 | 0,92 | 0,070 | 81,3 | 4,6 |
+| Compras cada 3 semanas, con cría | 53,3 | 70,9 | 76,8 | 76,1 | 54,8 | 90,5 | 94,0 | 0,0 | 6,0 | 73,9 | 1,00 | 0,038 | 81,9 | 4,2 |
+| Compras cada 3 semanas, sin ninguna cría | 50,2 | 71,9 | 86,9 | 86,8 | 54,8 | 90,5 | 14,8 | 0,4 | 6,0 | 74,2 | 1,00 | 0,000 | 88,3 | 0,0 |
+| Compras cada 6 semanas, crías que no mejoran | 53,3 | 65,6 | 70,2 | 68,8 | 56,6 | 89,4 | 72,0 | 0,0 | 5,5 | 75,9 | 1,00 | 0,067 | 80,8 | 4,5 |
 
 ## Fuentes de bestias
 

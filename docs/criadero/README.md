@@ -1,6 +1,6 @@
 # Laboratorio de criadero · guía técnica
 
-Página: `/criadero.html`. Modelo `criadero-lab-0.3`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
+Página: `/criadero.html`. Modelo `criadero-lab-0.3.1`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
 
 **Objetivo:** comprobar si crecer, entrenar, elegir, reproducir, especializar y renovar bestias produce decisiones valiosas durante meses. Es un instrumento para medir reglas, no el juego.
 
@@ -40,7 +40,7 @@ Al importar una corrida no se copian los datos: se vuelve a calcular desde la se
 - **Puntos de entrenamiento.** Cada sesión da puntos además de lo que mejora cada bestia por correr. Se reparten solos al terminar la carrera entre las que corrieron: primero su desarrollo general, después la carrera en la que cada una más promete. También se puede dar todo a la de mejor futuro, a la menos desarrollada, o repartir a mano. No se gastan en nada más.
 - **Adquisiciones crecientes.** Cada bestia adquirida tiene más potencial que todas las anteriores: `anterior + mejora × (tope − anterior)`, con mejora 45 % en el escenario objetivo (25 % por defecto) y tope 88 (100 para legendarias). Se suben por igual sus componentes, así conserva el perfil de su especie. El techo de su descendencia sube lo mismo.
 - **Vida deportiva.** La de su especie × 0,65: con 3,5 sesiones por semana, la que corre siempre se retira hacia la semana 16.
-- **Retiro.** Deja 8 puntos para la bestia que elija el jugador, si la retirada usó al menos la mitad de su vida deportiva (así no conviene criar y retirar solo por los puntos).
+- **Retiro.** Deja 30 puntos para la bestia que elija el jugador (lo que no le quepa queda para otra), si la retirada usó al menos la mitad de su vida deportiva (así no conviene criar y retirar solo por los puntos).
 - **Legendarias.** Son las que el GDD llama excepcionales. Se desbloquean al superar una carrera de nota 70; desde ahí la siguiente llegada programada es una de ellas.
 - **Campamento.** Gratis, de 7 a 21 días. Pueden ir juveniles; mientras está fuera, la bestia no corre ni cría.
 - **Carrera.** Nota = media de (atributos × pesos del perfil) × experiencia (hasta +5 %) × ejecución. Cada categoría pide una nota fija (20, 30, 40, 50, 60, 70); por defecto la formación se inscribe en la más alta que supera. Carga = intensidad × duración/30 min; el programa libre gasta la mitad.

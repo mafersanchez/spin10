@@ -2,7 +2,7 @@
 // Origen de cada dato: 'acuerdo' (GDD), 'referencia' (valor de prueba que dan los documentos) o 'propuesta'
 // (lo puso ingeniería porque los documentos lo dejan abierto). Los nombres y perfiles de especie son provisionales.
 
-export const MODELO = 'criadero-lab-0.3';
+export const MODELO = 'criadero-lab-0.3.1';
 export const ATRIBUTOS = ['fuerza', 'velocidad', 'aceleracion', 'agilidad', 'energia', 'resistencia', 'recuperacion'];
 export const NOMBRE_ATR = { fuerza: 'Fuerza', velocidad: 'Velocidad', aceleracion: 'Aceleración', agilidad: 'Agilidad', energia: 'Capacidad energética', resistencia: 'Resistencia', recuperacion: 'Recuperación' };
 export const CORTO_ATR = { fuerza: 'FUE', velocidad: 'VEL', aceleracion: 'ACE', agilidad: 'AGI', energia: 'ENE', resistencia: 'RES', recuperacion: 'REC' };
@@ -188,7 +188,7 @@ export const PARAMS = [
   si('campAuto', 'Campamento', 'Enviar automáticamente', false, 'referencia'),
 
   n('factorVida', 'Vida deportiva', 'Duración de la vida deportiva', 0.65, 0.1, 5, '× especie', 'propuesta', 'Con 3,5 sesiones por semana, 0,65 retira hacia la semana 16 a la que corre siempre.'),
-  n('premioRetiro', 'Vida deportiva', 'Puntos al retirarse una bestia', 8, 0, 200, 'puntos', 'acuerdo', 'Van a la bestia que elijas.'),
+  n('premioRetiro', 'Vida deportiva', 'Puntos al retirarse una bestia', 30, 0, 200, 'puntos', 'acuerdo', 'Van a la bestia que elijas.'),
   n('premioVida', 'Vida deportiva', 'Vida usada para dar esos puntos', 50, 0, 100, '%', 'propuesta', 'Evita criar y retirar solo para cobrar los puntos.'),
   si('premioAuto', 'Vida deportiva', 'La rutina elige a quién dárselos', false, 'propuesta', 'Para simular muchas semanas sin decidir uno por uno.'),
   n('vidaUnica', 'Vida deportiva', 'Vida igual para todas', 0, 0, 1000, 'carga', 'referencia', '0 = la de cada especie. Pruebas: 35, 70, 120.'),

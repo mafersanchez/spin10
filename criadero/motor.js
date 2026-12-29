@@ -191,11 +191,11 @@ function retirar(s, b, causa) {
   const p = s.config.p; b.retiro = s.dia; evento(s, 'retiro', { bestia: b.id, causa });
   if (p.premioRetiro > 0 && b.carga >= (b.vida * p.premioVida) / 100 - 1e-9) s.premios.push({ de: b.id, puntos: p.premioRetiro, dia: s.dia });
 }
-/** Entrena a una bestia con un premio de retiro: primero su desarrollo general, luego la carrera en que más promete. */
+/** Entrena a una bestia con un premio de retiro; lo que no le quepa queda para otra. Orden: primero su desarrollo general, luego la carrera en que más promete. */
 function darPremio(s, id) {
   const p = s.config.p, b = bestia(s, id), pr = s.premios[0]; if (!pr) throw new Error('No hay puntos de retiro por entregar.');
   if (!b || b.retiro != null) throw new Error('Una bestia retirada ya no entrena.'); if (cabe(p, b) < 0.05) throw new Error(`${b.nombre} ya llegó a su máximo. Elige otra.`);
-  const g = repartirEn(s, [b], pr.puntos); s.premios.shift(); evento(s, 'premio', { bestia: id, de: pr.de, puntos: g }); return g;
+  const g = repartirEn(s, [b], pr.puntos); pr.puntos -= g; if (pr.puntos < 0.05) s.premios.shift(); evento(s, 'premio', { bestia: id, de: pr.de, puntos: g }); return g;
 }
 /** A quién convienen más los puntos de retiro: la de más potencial visible entre las que todavía pueden crecer. */
 export const candidataPremio = (s) => s.bestias.filter((b) => b.retiro == null && cabe(s.config.p, b) >= Math.min(8, s.premios[0]?.puntos ?? 8)).sort((a, b) => G.media(Object.values(estimado(b))) - G.media(Object.values(estimado(a))) || a.n - b.n)[0] || null;
