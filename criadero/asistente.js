@@ -44,6 +44,11 @@ export function consejos(s) {
     else di('puntos', 'espera', `Hay ${dec(s.recursos)} puntos guardados.`, 'Se reparten solos en la próxima carrera entre las que todavía puedan mejorar.');
   }
 
+  if (s.premios.length) {
+    const pr = s.premios[0], b = M.candidataPremio(s), tot = s.premios.reduce((a, x) => a + x.puntos, 0);
+    di('premio', 'hacer', `${M.bestia(s, pr.de).nombre} se retiró y te dejó ${dec(pr.puntos)} puntos de entrenamiento.`, (b ? `Elige a quién dárselos. Sugerencia: ${b.nombre}, la de más potencial que todavía puede crecer.` : 'Elige a quién dárselos cuando tengas una bestia que todavía pueda crecer.') + (s.premios.length > 1 ? ` En total hay ${s.premios.length} retiros por repartir (${dec(tot)} puntos).` : ''), { boton: 'Elegir bestia', accion: { ir: 'entrenar', ...(b ? { bestia: b.id } : {}) } });
+  }
+
   const c = M.candidataCampamento(s);
   if (c) di('campamento', 'hacer', `Hay ${nn(M.campPlazasLibres(s), 'plaza libre', 'plazas libres')} de campamento.`, M.estado(s, c) === 'juvenil' ? `${c.nombre} es juvenil: no puede correr hasta el día ${c.madura}, pero sí entrenar en campamento.` : `${c.nombre} es de las menos desarrolladas y no la necesitas para completar una formación.`, { boton: `Enviar a ${c.nombre} ${p.campDias} días`, accion: { hacer: { tipo: 'campamento', bestia: c.id, foco: 'general', dias: p.campDias } } });
 
@@ -54,6 +59,9 @@ export function consejos(s) {
   const L = M.proximasLlegadas(s)[0];
   if (L) di('llegada', 'espera', `${L.via === 'regalo' ? 'El regalo' : 'La próxima compra'} llega ${cuando(s, L.dia)}.`, L.dia % 7 === 0 ? `Al empezar la semana ${M.semanaDe(L.dia)}.` : 'Su semana ya empezó, así que llega enseguida.');
   else if (vivas.length <= n) di('llegada', 'aviso', 'No hay bestias nuevas programadas.', 'Con solo las que tienes, te quedarás sin formación cuando se retiren. Suma una en Acceso genético o programa compras en Escenario.', { boton: 'Sumar bestias', accion: { ir: 'acceso' } });
+
+  if (s.legendarias) { if (!s.bestias.some((b) => Object.keys(b.asc).some((e) => s.config.especies[e].rareza === 'excepcional'))) di('legendarias', 'aviso', 'Las legendarias están desbloqueadas.', 'La próxima llegada programada será una de ellas, o puedes sumarla ya en Acceso genético.', { boton: 'Ver legendarias', accion: { ir: 'acceso' } }); }
+  else if (p.legendariasNota > 0 && libres.length >= 4) { const mejor = Math.max(...Object.keys(s.config.perfiles).map((k) => G.media(M.elegirFormacion(s, k, 'mejores').map((b) => M.puntos(s, b, k))))); if (mejor >= p.legendariasNota - 20) di('legendarias', mejor >= p.legendariasNota ? 'hacer' : 'espera', mejor >= p.legendariasNota ? 'Ya puedes desbloquear las legendarias.' : `Te acercas a las legendarias: nota ${dec(mejor)} de ${dec(p.legendariasNota)}.`, `Se desbloquean al superar una carrera de nota ${dec(p.legendariasNota)}.`); }
 
   if (enCurso.length) { const x = [...enCurso].sort((a, b) => a.fin - b.fin)[0]; di('gestacion', 'espera', enCurso.length === 1 ? 'Hay una gestación en curso.' : `Hay ${enCurso.length} gestaciones en curso.`, `La de ${x.fuentes.map((i) => M.fuente(s, i).nombre).join(' y ')} termina ${cuando(s, x.fin)}.`); }
   const orden = { hacer: 0, aviso: 1, espera: 2 }; return out.sort((a, b) => orden[a.tipo] - orden[b.tipo]);

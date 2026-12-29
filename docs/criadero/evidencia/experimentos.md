@@ -1,86 +1,106 @@
 # Experimentos del laboratorio de criadero
 
-Modelo criadero-lab-0.2. Generado con `npm run experimentos-criadero`. Rutina automática, objetivo perfil fuerza, 12 semillas por fila (6 en tres años). Salvo lo que dice cada fila: 3 sesiones por semana, regalo en la semana 1, una compra cada 3 semanas y una plaza asistida.
+Modelo criadero-lab-0.3. Generado con `npm run experimentos-criadero`. Rutina automática, objetivo perfil fuerza, 12 semillas por fila (6 en tres años). Salvo lo que dice cada fila: 3,5 sesiones por semana, regalo en la semana 1, una compra cada 3 semanas y una plaza asistida.
 
 Nota = media de las cuatro mejores maduras en el perfil fuerza. Potencial = media de las cuatro con más potencial en ese perfil. Categoría = la más alta que supera esa nota (media). "(n/12)" = corridas que aún tenían cuatro bestias maduras.
 
+## Progresión objetivo
+
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Buen manejo: rota, cría y campamentos | 53,3 | 69,5 | 78,1 | 76,9 | 54,8 | 90,6 | 94,2 | 0,0 | 6,0 | 73,1 | 1,00 | 0,039 | 82,0 | 4,2 |
+| Buen manejo, sin ninguna cría | 50,2 | 70,2 | 86,3 | 86,0 | 54,8 | 90,5 | 14,9 | 0,5 | 6,0 | 72,1 | 1,00 | 0,000 | 88,1 | 0,0 |
+| Siempre las mismas, con cría y campamentos | 51,8 | 60,9 | 72,9 | 72,1 | 54,8 | 90,5 | 92,3 | 0,0 | 5,7 | 67,5 | 1,00 | 0,039 | 81,9 | 4,3 |
+| Siempre las mismas, sin cría ni campamentos | 52,2 | 66,3 | 73,6 | 73,0 | 54,8 | 90,4 | 10,9 | 0,0 | 5,7 | 71,8 | 1,00 | 0,000 | 87,7 | 0,0 |
+| Buen manejo, sin compras | 43,6 | 49,0 | 49,1 | 47,1 | 51,3 | 55,3 | 47,6 | 1,3 | 3,4 | 48,1 | 0,00 | 0,080 | 77,8 | 5,0 |
+| Sin puntos de retiro | 53,2 | 69,0 | 76,4 | 75,5 | 54,8 | 90,5 | 93,9 | 0,0 | 5,8 | 72,7 | 1,00 | 0,039 | 81,9 | 4,2 |
+| 30 puntos de retiro | 53,3 | 70,9 | 76,8 | 76,1 | 54,8 | 90,5 | 94,0 | 0,0 | 6,0 | 73,9 | 1,00 | 0,038 | 81,9 | 4,2 |
+
+## Cuándo importa criar
+
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Compras cada 6 semanas y crías que mejoran | 52,3 | 66,8 | 73,4 | 71,9 | 56,2 | 89,5 | 72,1 | 0,0 | 5,7 | 72,3 | 0,83 | 0,064 | 80,7 | 5,7 |
+| Lo mismo, sin ninguna cría | 51,3 | 66,6 (9/12) | 80,0 (5/12) | 79,0 (5/12) | 56,2 | 90,3 | 3,7 | 34,0 | 6,0 (5/12) | 75,1 | 1,00 | 0,000 | 81,3 | 0,0 |
+| Compras cada 3 semanas y crías que mejoran | 52,8 | 69,3 | 78,6 | 77,7 | 54,8 | 90,5 | 93,8 | 0,0 | 6,0 | 73,3 | 1,00 | 0,040 | 82,5 | 4,9 |
+
 ## Fuentes de bestias
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Solo las cuatro iniciales | 44,0 | — | 43,6 (2/12) | 42,9 (2/12) | 51,3 | 51,3 | 3,4 | 72,8 | 3,0 (2/12) | 0,037 | 86,9 | 1,3 |
-| Compras, sin crianza asistida | 43,5 | 47,1 | 45,3 | 44,5 | 52,9 | 58,9 | 35,8 | 0,0 | 3,0 | 0,029 | 86,2 | 2,8 |
-| Compras y crianza asistida (1 plaza) | 43,4 | 44,7 | 45,9 | 44,6 | 52,9 | 60,3 | 82,0 | 0,0 | 3,0 | 0,056 | 85,3 | 4,2 |
-| Compras y crianza asistida (2 plazas) | 42,9 | 44,0 | 45,1 | 43,7 | 52,9 | 60,0 | 113,0 | 0,0 | 3,0 | 0,038 | 84,7 | 4,3 |
-| Crianza asistida sin compras | 42,6 | 43,6 | 42,0 | 41,2 | 51,3 | 54,9 | 45,4 | 0,0 | 2,9 | 0,097 | 80,3 | 4,5 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Solo las cuatro iniciales | 50,1 (7/12) | 43,7 (4/12) | 37,6 (6/12) | 36,7 (6/12) | 51,3 | 51,2 | 4,3 | 101,6 | 2,3 (6/12) | 48,6 | 0,00 | 0,112 | 86,1 | 2,4 |
+| Compras, sin crianza asistida | 54,1 | 66,4 | 74,0 | 73,3 | 54,8 | 90,4 | 30,7 | 0,0 | 5,8 | 72,9 | 1,00 | 0,062 | 84,9 | 3,6 |
+| Compras y crianza asistida (1 plaza) | 53,4 | 67,3 | 78,5 | 77,2 | 54,8 | 90,5 | 73,3 | 0,0 | 5,9 | 72,2 | 1,00 | 0,058 | 83,6 | 4,3 |
+| Compras y crianza asistida (2 plazas) | 53,9 | 66,6 | 75,9 | 75,0 | 54,8 | 90,5 | 102,2 | 0,0 | 5,8 | 72,2 | 1,00 | 0,044 | 82,3 | 4,5 |
+| Crianza asistida sin compras | 48,2 | 41,0 | 36,9 | 35,1 | 51,3 | 54,9 | 37,7 | 0,0 | 2,3 | 46,4 | 0,00 | 0,108 | 81,0 | 4,7 |
 
 ## Sesiones por semana
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 2 sesiones | 41,3 | 43,9 | 44,9 | 43,7 | 52,9 | 60,5 | 81,8 | 0,0 | 3,0 | 0,050 | 85,4 | 4,5 |
-| 4 sesiones | 44,2 | 44,3 | 45,8 | 44,1 | 52,9 | 59,7 | 79,9 | 0,0 | 3,0 | 0,051 | 85,3 | 4,2 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 2 sesiones | 46,1 | 59,3 | 63,7 | 64,4 | 54,8 | 89,3 | 76,8 | 0,0 | 4,9 | 63,2 | 0,33 | 0,065 | 85,0 | 4,8 |
+| 4 sesiones | 54,8 | 64,6 | 74,9 | 75,2 | 54,8 | 90,4 | 71,9 | 0,0 | 5,8 | 72,9 | 1,00 | 0,060 | 83,6 | 4,3 |
 
 ## Vida deportiva
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Vida 35 | 41,6 | 41,1 | 40,7 | 39,8 | 52,9 | 60,0 | 72,4 | 0,0 | 2,7 | 0,060 | 85,4 | 4,1 |
-| Vida 70 | 43,4 | 43,8 | 44,9 | 43,9 | 52,9 | 60,1 | 80,8 | 0,0 | 3,0 | 0,056 | 85,4 | 4,0 |
-| Vida 120 | 43,4 | 44,9 | 45,5 | 45,0 | 52,9 | 60,2 | 83,6 | 0,0 | 3,0 | 0,056 | 85,5 | 4,3 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Vida 35 | 50,9 | 55,1 | 57,1 | 57,1 | 54,8 | 88,8 | 66,3 | 0,0 | 4,0 | 62,9 | 0,00 | 0,064 | 84,8 | 4,3 |
+| Vida 70 | 54,3 | 73,6 | 83,3 | 81,9 | 54,8 | 90,6 | 77,6 | 0,0 | 6,0 | 73,0 | 1,00 | 0,050 | 83,8 | 4,4 |
+| Vida 120 | 54,3 | 73,6 | 87,6 | 85,2 | 54,8 | 90,6 | 81,8 | 0,0 | 6,0 | 73,0 | 1,00 | 0,047 | 84,1 | 4,7 |
 
 ## Parentesco
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Buscar parientes, sin compras | 42,8 | 43,4 | 42,5 | 41,3 | 51,3 | 55,8 | 53,3 | 0,0 | 2,9 | 0,467 | 83,3 | 11,8 |
-| Buscar parientes, sin riesgo por parentesco | 42,8 | 43,5 | 42,7 | 41,7 | 51,3 | 56,5 | 52,7 | 0,0 | 3,0 | 0,472 | 83,7 | 12,0 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Buscar parientes, sin compras | 48,3 | 40,2 | 36,9 | 34,8 | 51,3 | 54,9 | 47,3 | 0,0 | 2,3 | 46,5 | 0,00 | 0,502 | 84,3 | 12,4 |
+| Buscar parientes, sin riesgo por parentesco | 48,3 | 40,3 | 37,6 | 35,6 | 51,3 | 55,1 | 46,9 | 0,0 | 2,3 | 46,5 | 0,00 | 0,505 | 84,3 | 12,3 |
 
 ## Riesgo y viabilidad
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Riesgo 0 % | 42,9 | 44,2 | 45,0 | 43,9 | 52,9 | 60,3 | 86,5 | 0,0 | 3,0 | 0,051 | 85,4 | 4,1 |
-| Riesgo 40 % | 43,2 | 44,9 | 45,9 | 44,7 | 52,9 | 59,9 | 75,6 | 0,0 | 3,0 | 0,052 | 85,7 | 4,1 |
-| Estabilidad por bandas | 43,2 | 44,7 | 45,6 | 44,3 | 52,9 | 60,1 | 80,0 | 0,0 | 3,0 | 0,053 | 85,8 | 4,3 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Riesgo 0 % | 53,7 | 66,5 | 76,0 | 75,2 | 54,8 | 90,4 | 78,6 | 0,0 | 5,8 | 72,6 | 1,00 | 0,057 | 83,3 | 4,3 |
+| Riesgo 40 % | 53,1 | 67,3 | 75,5 | 74,4 | 54,8 | 90,5 | 67,3 | 0,0 | 5,9 | 72,3 | 1,00 | 0,058 | 84,2 | 4,1 |
+| Estabilidad por bandas | 53,3 | 66,6 | 75,9 | 75,0 | 54,8 | 90,5 | 71,0 | 0,0 | 5,8 | 72,4 | 1,00 | 0,059 | 83,7 | 4,3 |
 
 ## Natural
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Natural apagada | 43,4 | 44,7 | 46,0 | 44,8 | 52,9 | 59,5 | 55,8 | 0,0 | 3,0 | 0,000 | 86,7 | 2,0 |
-| Natural 10 % diario y 5 plazas | 43,3 | 44,6 | 45,7 | 44,7 | 52,9 | 60,5 | 117,5 | 0,0 | 3,0 | 0,093 | 84,6 | 4,9 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Natural apagada | 53,4 | 67,4 | 75,0 | 74,0 | 54,8 | 90,4 | 47,8 | 0,0 | 5,8 | 73,0 | 1,00 | 0,000 | 84,4 | 2,2 |
+| Natural 10 % diario y 5 plazas | 53,6 | 67,0 | 73,2 | 72,5 | 54,8 | 90,5 | 111,2 | 0,0 | 5,6 | 71,9 | 1,00 | 0,102 | 83,5 | 5,1 |
 
 ## Desarrollo
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Desarrollo libre 50 % | 38,9 | 39,3 | 34,9 | 34,4 | 52,9 | 60,6 | 81,3 | 0,0 | 2,0 | 0,050 | 85,1 | 4,0 |
-| Desarrollo libre 85 % | 47,5 | 51,4 | 52,2 | 50,3 | 52,9 | 59,9 | 82,3 | 0,0 | 4,0 | 0,054 | 85,6 | 4,2 |
-| Sin límite avanzado | 45,3 | 48,8 | 49,1 | 47,3 | 52,9 | 60,0 | 81,8 | 0,0 | 3,5 | 0,058 | 85,4 | 4,1 |
-| Ganancia por sesión doble | 45,3 | 45,9 | 46,3 | 45,2 | 52,9 | 60,6 | 81,8 | 0,0 | 3,0 | 0,056 | 85,1 | 4,1 |
-| Campamentos automáticos | 43,8 | 44,9 | 45,9 | 44,5 | 52,9 | 60,3 | 79,7 | 0,0 | 3,0 | 0,048 | 85,4 | 3,8 |
-| Campamentos automáticos, solo maduras | 43,7 | 44,9 | 45,8 | 45,0 | 52,9 | 59,9 | 77,9 | 0,0 | 3,0 | 0,049 | 85,6 | 3,8 |
-| Puntos a la de mejor futuro | 47,2 | 51,2 | 52,5 | 45,3 | 52,9 | 60,1 | 81,3 | 0,0 | 3,9 | 0,048 | 85,2 | 4,2 |
-| Puntos a la menos desarrollada | 43,6 | 44,8 | 45,0 | 42,7 | 52,9 | 60,1 | 81,2 | 0,0 | 3,0 | 0,054 | 85,5 | 4,0 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Desarrollo libre 70 % | 52,2 | 64,9 | 69,0 | 66,8 | 54,8 | 89,4 | 75,8 | 0,0 | 5,3 | 64,2 | 0,00 | 0,055 | 84,6 | 4,6 |
+| Desarrollo libre 100 % | 53,5 | 66,0 | 74,7 | 73,9 | 54,8 | 90,1 | 72,9 | 0,0 | 5,7 | 72,8 | 0,92 | 0,056 | 83,6 | 4,3 |
+| Sin límite avanzado | 53,4 | 67,6 | 78,6 | 77,5 | 54,8 | 90,5 | 73,1 | 0,0 | 5,9 | 72,9 | 1,00 | 0,057 | 83,6 | 4,3 |
+| Ganancia por sesión doble | 64,6 | 80,8 | 88,2 | 87,1 | 54,8 | 90,5 | 78,1 | 0,0 | 6,0 | 78,0 | 1,00 | 0,055 | 83,6 | 4,9 |
+| Campamentos automáticos | 54,2 | 68,1 | 74,3 | 73,5 | 54,8 | 90,5 | 73,1 | 0,0 | 5,8 | 72,1 | 1,00 | 0,058 | 83,5 | 4,3 |
+| Campamentos automáticos, solo maduras | 53,9 | 68,8 | 74,9 | 74,5 | 54,8 | 90,4 | 69,7 | 0,0 | 5,8 | 72,9 | 1,00 | 0,051 | 84,1 | 3,8 |
+| Puntos a la de mejor futuro | 59,7 | 72,3 | 80,5 | 74,6 | 54,8 | 90,5 | 73,6 | 0,0 | 6,0 | 68,5 | 1,00 | 0,055 | 83,5 | 4,3 |
+| Puntos a la menos desarrollada | 50,4 | 61,0 | 63,1 | 62,5 | 54,8 | 89,7 | 74,1 | 0,0 | 4,8 | 65,1 | 0,50 | 0,056 | 84,5 | 4,3 |
 
 ## Por qué la crianza rinde poco
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Corren siempre las mejores | 45,2 | 44,0 | 46,2 | 45,3 | 52,9 | 60,1 | 78,8 | 0,0 | 3,0 | 0,056 | 84,9 | 4,3 |
-| Potencial casi exacto a la vista | 43,4 | 44,6 | 46,1 | 44,7 | 52,9 | 60,2 | 82,7 | 0,0 | 3,0 | 0,049 | 85,3 | 3,9 |
-| Doble variedad genética | 43,5 | 44,9 | 46,5 | 44,9 | 52,9 | 61,8 | 83,1 | 0,0 | 3,1 | 0,053 | 85,5 | 4,3 |
-| Doble variedad y potencial a la vista | 43,6 | 44,7 | 45,4 | 44,2 | 52,9 | 61,3 | 81,3 | 0,0 | 3,0 | 0,053 | 85,3 | 4,1 |
-| Crías nacen al 50 % de desarrollo | 43,5 | 44,8 | 45,5 | 44,5 | 52,9 | 60,3 | 82,4 | 0,0 | 3,0 | 0,056 | 85,2 | 4,4 |
-| Todo lo anterior y ganancia doble | 46,1 | 46,7 | 46,4 | 45,9 | 52,9 | 61,5 | 81,5 | 0,0 | 3,0 | 0,051 | 85,6 | 4,2 |
-| Lo mismo sin crianza asistida | 47,6 | 50,3 | 51,2 | 48,0 | 52,9 | 59,0 | 34,5 | 0,0 | 4,0 | 0,035 | 87,0 | 3,3 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Corren siempre las mejores | 53,0 | 62,1 | 71,8 | 70,5 | 54,8 | 90,5 | 70,9 | 0,0 | 5,6 | 66,7 | 1,00 | 0,060 | 83,4 | 4,1 |
+| Potencial casi exacto a la vista | 53,4 | 66,9 | 78,4 | 77,4 | 54,8 | 90,4 | 73,6 | 0,0 | 5,8 | 72,6 | 1,00 | 0,062 | 83,9 | 4,3 |
+| Doble variedad genética | 53,2 | 66,3 | 77,6 | 76,2 | 54,8 | 90,4 | 73,5 | 0,0 | 6,0 | 72,3 | 1,00 | 0,054 | 83,6 | 4,1 |
+| Doble variedad y potencial a la vista | 53,5 | 67,0 | 75,1 | 74,0 | 54,8 | 90,4 | 72,8 | 0,0 | 5,8 | 72,1 | 1,00 | 0,055 | 83,7 | 4,2 |
+| Crías nacen al 50 % de desarrollo | 53,4 | 68,4 | 77,5 | 76,1 | 54,8 | 90,5 | 72,8 | 0,0 | 5,9 | 72,2 | 1,00 | 0,056 | 83,6 | 4,3 |
+| Todo lo anterior y ganancia doble | 64,6 | 80,3 | 87,2 | 86,3 | 54,8 | 90,5 | 79,1 | 0,0 | 6,0 | 78,6 | 1,00 | 0,056 | 83,7 | 4,4 |
+| Lo mismo sin crianza asistida | 65,2 | 81,3 | 87,0 | 86,0 | 54,8 | 90,5 | 33,8 | 0,0 | 6,0 | 79,0 | 1,00 | 0,038 | 85,8 | 3,6 |
 
 ## Largo plazo (3 años)
 
-| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Parentesco | Estabilidad | Generación |
-|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Sin alteración | 43,2 | 44,1 | 47,6 | 45,9 | 52,8 | 62,4 | 262,5 | 0,0 | 3,0 | 0,057 | 87,2 | 5,5 |
-| Alteración en cada cruce | 43,0 | 44,3 | 47,9 | 45,3 | 52,8 | 64,5 | 260,2 | 0,0 | 3,0 | 0,050 | 85,0 | 5,5 |
-| Alteración, sin compensación ni margen | 43,0 | 44,3 | 50,8 | 47,0 | 52,8 | 69,3 | 260,8 | 0,0 | 3,7 | 0,051 | 84,7 | 5,7 |
-| Con raras y excepcionales | 47,1 | 51,7 | 58,4 | 56,6 | 54,5 | 77,9 | 250,3 | 0,0 | 4,2 | 0,050 | 82,8 | 5,7 |
+| Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| Sin alteración | 53,9 | 67,0 | 75,7 | 74,9 | 54,5 | 90,5 | 232,8 | 0,0 | 5,8 | 71,6 | 1,00 | 0,047 | 85,9 | 5,5 |
+| Alteración en cada cruce | 53,9 | 67,0 | 73,1 | 72,4 | 54,5 | 91,9 | 232,0 | 0,0 | 5,7 | 71,5 | 1,00 | 0,049 | 84,0 | 5,7 |
+| Alteración, sin compensación ni margen | 54,0 | 66,2 | 76,3 | 75,5 | 54,5 | 99,8 | 233,7 | 0,0 | 5,8 | 71,5 | 1,00 | 0,053 | 84,3 | 5,5 |
+| Con raras y excepcionales | 55,9 | 69,9 | 71,2 | 70,9 | 55,2 | 90,5 | 229,7 | 0,0 | 5,5 | 74,0 | 1,00 | 0,046 | 85,3 | 5,5 |

@@ -2,7 +2,7 @@
 // Origen de cada dato: 'acuerdo' (GDD), 'referencia' (valor de prueba que dan los documentos) o 'propuesta'
 // (lo puso ingeniería porque los documentos lo dejan abierto). Los nombres y perfiles de especie son provisionales.
 
-export const MODELO = 'criadero-lab-0.2';
+export const MODELO = 'criadero-lab-0.3';
 export const ATRIBUTOS = ['fuerza', 'velocidad', 'aceleracion', 'agilidad', 'energia', 'resistencia', 'recuperacion'];
 export const NOMBRE_ATR = { fuerza: 'Fuerza', velocidad: 'Velocidad', aceleracion: 'Aceleración', agilidad: 'Agilidad', energia: 'Capacidad energética', resistencia: 'Resistencia', recuperacion: 'Recuperación' };
 export const CORTO_ATR = { fuerza: 'FUE', velocidad: 'VEL', aceleracion: 'ACE', agilidad: 'AGI', energia: 'ENE', resistencia: 'RES', recuperacion: 'REC' };
@@ -10,7 +10,7 @@ export const FAMILIAS = {
   teramorfos: 'Teramorfos', velomorfos: 'Velomorfos', saurimorfos: 'Saurimorfos',
   polipodos: 'Polípodos', quitinomorfos: 'Quitinomorfos', fleximorfos: 'Fleximorfos',
 };
-export const RAREZAS = { comun: 'Común', poco: 'Poco común', rara: 'Rara', excepcional: 'Excepcional' };
+export const RAREZAS = { comun: 'Común', poco: 'Poco común', rara: 'Rara', excepcional: 'Legendaria' };
 export const COSTE_NOMINAL = { comun: 1, poco: 2, rara: 5, excepcional: 15 };
 export const CADENCIAS = { titan: 'Titán (cadencia baja)', errante: 'Errante (cadencia media)', velocista: 'Velocista (cadencia alta)' };
 export const TERRENOS_AF = ['tierra', 'hierba', 'hielo', 'arena', 'nieve', 'barro'];
@@ -83,7 +83,7 @@ const si = (clave, grupo, nombre, def, origen, ayuda = '') => ({ clave, grupo, n
 const E = { entero: true };
 export const PARAMS = [
   n('semanas', 'Calendario', 'Horizonte', 26, 1, 260, 'semanas', 'referencia', 'Ventana de medición, no duración de campaña.', E),
-  n('sesionesSemana', 'Calendario', 'Sesiones por semana', 3, 0, 7, 'sesiones', 'referencia', 'Solo en modo automático.', E),
+  n('sesionesSemana', 'Calendario', 'Sesiones por semana', 3.5, 0, 7, 'sesiones', 'acuerdo', 'Promedio. 3,5 = tres una semana y cuatro la siguiente. Solo en modo automático.'),
   n('competicionesSemana', 'Calendario', 'De ellas, competiciones', 2, 0, 7, 'sesiones', 'propuesta', 'El resto son programas libres.', E),
   op('programaAuto', 'Calendario', 'Programa', 'mixto', { mixto: 'Mixto (rota los cuatro)', fuerza: 'Fuerza', velocidad: 'Velocidad', resistencia: 'Resistencia', dinamismo: 'Dinamismo' }, 'referencia'),
   n('duracionEstandar', 'Calendario', 'Sesión estándar', 30, 5, 180, 'min', 'propuesta'),
@@ -91,7 +91,8 @@ export const PARAMS = [
   n('largaCada', 'Calendario', 'Sesión larga cada', 2, 0, 52, 'semanas', 'referencia', '0 = nunca. 2 = semana alterna.', E),
   { clave: 'semanasInactivas', grupo: 'Calendario', nombre: 'Semanas sin actividad', def: '', texto: true, unidad: 'lista', origen: 'referencia', ayuda: 'Números separados por coma, por ejemplo 5, 6.' },
   n('formacion', 'Calendario', 'Bestias por formación', 4, 4, 6, 'bestias', 'acuerdo', '', E),
-  op('politicaFormacion', 'Calendario', 'Quién corre', 'mixta', { mejores: 'Las mejores del perfil', rotar: 'Las menos gastadas', desarrollo: 'Las promesas por desarrollar', mixta: 'Mitad mejores, mitad promesas' }, 'propuesta'),
+  op('politicaFormacion', 'Calendario', 'Quién corre', 'mixta', { mejores: 'Las mejores del perfil', fijas: 'Siempre las mismas hasta que se retiren', rotar: 'Las menos gastadas', desarrollo: 'Las promesas por desarrollar', mixta: 'Mitad mejores, mitad promesas' }, 'propuesta'),
+  n('constancia', 'Calendario', 'Constancia con las promesas', 60, 0, 200, 'puntos', 'propuesta', 'Cuánto prefiere la rutina terminar a la bestia que ya empezó antes que cambiarla por otra nueva.'),
   n('ejecucion', 'Calendario', 'Ejecución del programa', 100, 0, 100, '%', 'propuesta', 'Pasar de 100 % no da nada.'),
   n('categoria', 'Calendario', 'Categoría de competición', 0, 0, 6, '', 'propuesta', '0 = inscribirse en la más alta que la formación supera. Lo que exige cada categoría es fijo.', E),
 
@@ -99,10 +100,13 @@ export const PARAMS = [
   op('rarezaInicial', 'Adquisición', 'Rareza inicial', 'comun', { comun: 'Comunes', poco: 'Comunes y poco comunes' }, 'propuesta'),
   n('regaloSemana', 'Adquisición', 'Regalo en la semana', 0, 0, 260, 'semana', 'referencia', '0 = sin regalo. Llega al empezar esa semana, con o sin rutina automática.', E),
   n('compraCada', 'Adquisición', 'Compra cada', 0, 0, 52, 'semanas', 'referencia', '0 = sin compras. Llega al empezar cada tercera semana si pones 3, con o sin rutina automática.', E),
+  n('mejoraAdquisicion', 'Adquisición', 'Cada adquisición mejora', 25, 0, 100, '% de lo que falta', 'propuesta', 'Cada bestia adquirida tiene más potencial que todas las anteriores: recorta esta parte de la distancia hasta el tope. 0 = apagado.'),
+  n('topeAdquisicion', 'Adquisición', 'Tope de esa mejora', 88, 1, 100, 'potencial', 'propuesta', 'Las legendarias no lo tienen: apuntan a 100.'),
   si('llegaMadura', 'Adquisición', 'Las adquiridas llegan maduras', true, 'propuesta'),
   si('mercadoRaras', 'Adquisición', 'Mercado de raras abierto', false, 'acuerdo'),
-  si('mercadoExcepcionales', 'Adquisición', 'Mercado de excepcionales abierto', false, 'acuerdo'),
-  si('infraCrianza', 'Adquisición', 'Infraestructura: crianza avanzada', false, 'acuerdo', 'Habilita ejemplares excepcionales completos.'),
+  si('mercadoExcepcionales', 'Adquisición', 'Legendarias abiertas desde el inicio', false, 'acuerdo', 'Si está apagado, se abren al superar una carrera de la nota acordada.'),
+  n('legendariasNota', 'Adquisición', 'Legendarias: superar una categoría de nota', 70, 0, 100, 'nota', 'acuerdo', '0 = nunca se desbloquean por carreras.'),
+  si('infraCrianza', 'Adquisición', 'Infraestructura: crianza avanzada', false, 'acuerdo', 'Solo hace falta si abres las legendarias desde el inicio.'),
   si('infraInvestigacion', 'Adquisición', 'Infraestructura: investigación genética', false, 'acuerdo', 'Habilita la compra de muestras.'),
   si('infraAlteracion', 'Adquisición', 'Infraestructura: alteración dirigida', false, 'acuerdo'),
   si('infraCompat', 'Adquisición', 'Infraestructura: compatibilidad asistida avanzada', false, 'referencia'),
@@ -114,6 +118,7 @@ export const PARAMS = [
   n('asistidaPlazas', 'Asistida', 'Plazas', 1, 0, 20, 'plazas', 'propuesta', '', E),
   n('asistidaCada', 'Asistida', 'Intento automático cada', 7, 1, 90, 'días', 'propuesta', '', E),
   op('politicaCria', 'Asistida', 'Pareja automática', 'ninguna', { ninguna: 'Sin crianza asistida', mejores: 'Las de mejor potencial visible', cuidada: 'Mejor potencial, evita parientes', diversidad: 'Mezclar especies', consanguinea: 'Buscar parientes (prueba)', azar: 'Al azar' }, 'propuesta'),
+  n('mejoraCria', 'Asistida', 'Cada cría mejora', 0, 0, 100, '% de lo que falta', 'propuesta', 'Sobre el promedio de sus progenitores, hasta el mismo tope de las compras. Vale para los dos modos.'),
   op('objetivo', 'Asistida', 'Objetivo de crianza', 'fuerza', { fuerza: 'Perfil fuerza', velocidad: 'Perfil velocidad', resistencia: 'Perfil resistencia', dinamismo: 'Perfil dinamismo', global: 'Promedio general' }, 'propuesta'),
   n('cooldown', 'Asistida', 'Descanso reproductivo', 7, 0, 120, 'días', 'propuesta', 'Desde que termina un proceso. Aplica a los dos modos.', E),
   op('consumoMuestra', 'Asistida', 'La muestra se consume', 'nacimiento', { nacimiento: 'Al nacer una cría viable', intento: 'Al iniciar el intento' }, 'referencia'),
@@ -167,9 +172,9 @@ export const PARAMS = [
 
   n('actualCria', 'Desarrollo', 'Desarrollo al nacer', 35, 0, 100, '% del potencial', 'propuesta'),
   n('actualAdquirida', 'Desarrollo', 'Desarrollo al adquirirla', 50, 0, 100, '% del potencial', 'propuesta'),
-  n('umbralGeneral', 'Desarrollo', 'Desarrollo general libre', 70, 0, 100, '% del potencial', 'propuesta'),
+  n('umbralGeneral', 'Desarrollo', 'Desarrollo general libre', 90, 0, 100, '% del potencial', 'propuesta'),
   n('presupuestoAvanzado', 'Desarrollo', 'Presupuesto avanzado', 40, 0, 100, '% del tramo avanzado', 'propuesta', '100 = sin especialización: todo llega al máximo.'),
-  n('gananciaSesion', 'Desarrollo', 'Ganancia por sesión', 1.4, 0, 30, 'puntos', 'propuesta', 'En el atributo principal del programa.'),
+  n('gananciaSesion', 'Desarrollo', 'Ganancia por sesión', 0.8, 0, 30, 'puntos', 'propuesta', 'En el atributo principal del programa.'),
   n('gananciaOtros', 'Desarrollo', 'Peso de los demás atributos', 0.15, 0, 1, '×', 'propuesta'),
   n('recursosSesion', 'Desarrollo', 'Puntos de entrenamiento por sesión', 4, 0, 100, 'puntos', 'propuesta', 'Se suman a lo que cada bestia gana por correr. No se gastan en nada más.'),
   op('politicaRecursos', 'Desarrollo', 'Reparto de los puntos', 'formacion', { formacion: 'Solo: entre las que corrieron', mejor: 'Solo: a la de mejor futuro', parejo: 'Solo: a la menos desarrollada', ninguno: 'Los reparto yo' }, 'propuesta', 'Se hace al terminar cada carrera.'),
@@ -182,6 +187,10 @@ export const PARAMS = [
   si('campJuvenil', 'Campamento', 'Las juveniles pueden ir', true, 'propuesta', 'No pueden correr ni criar hasta madurar, pero sí entrenar.'),
   si('campAuto', 'Campamento', 'Enviar automáticamente', false, 'referencia'),
 
+  n('factorVida', 'Vida deportiva', 'Duración de la vida deportiva', 0.65, 0.1, 5, '× especie', 'propuesta', 'Con 3,5 sesiones por semana, 0,65 retira hacia la semana 16 a la que corre siempre.'),
+  n('premioRetiro', 'Vida deportiva', 'Puntos al retirarse una bestia', 8, 0, 200, 'puntos', 'acuerdo', 'Van a la bestia que elijas.'),
+  n('premioVida', 'Vida deportiva', 'Vida usada para dar esos puntos', 50, 0, 100, '%', 'propuesta', 'Evita criar y retirar solo para cobrar los puntos.'),
+  si('premioAuto', 'Vida deportiva', 'La rutina elige a quién dárselos', false, 'propuesta', 'Para simular muchas semanas sin decidir uno por uno.'),
   n('vidaUnica', 'Vida deportiva', 'Vida igual para todas', 0, 0, 1000, 'carga', 'referencia', '0 = la de cada especie. Pruebas: 35, 70, 120.'),
   op('vidaHibrida', 'Vida deportiva', 'Vida de los híbridos', 'media', { media: 'Promedio de sus especies', menor: 'La menor', mayor: 'La mayor' }, 'propuesta'),
   n('cargaLibre', 'Vida deportiva', 'Desgaste del programa libre', 50, 0, 100, '% de la carga', 'propuesta'),
@@ -234,6 +243,8 @@ export function validarConfig(c) {
 /* ---------------- Escenarios listos ---------------- */
 const esc = (id, nombre, descripcion, p = {}) => ({ id, nombre, descripcion, p });
 export const PRESETS = [
+  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada vez mejores, crianza cuidada y campamentos. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
+  esc('PROGRESION-CRIA', 'Progresión con cría decisiva', 'Igual que la anterior, pero con compras cada 6 semanas y crías que mejoran a sus progenitores: sin criar, el equipo se hunde.', { regaloSemana: 1, compraCada: 6, mejoraAdquisicion: 40, mejoraCria: 50, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
   esc('REFERENCIA', 'Referencia: cuatro bestias, sin crianza asistida', 'Población mínima con reproducción natural activa. Sirve de control.'),
   esc('EXPLORATORIO', 'Exploratorio: regalo y compras', 'Regalo en la semana 1 y compra cada 3 semanas, como el simulador exploratorio.', { regaloSemana: 1, compraCada: 3 }),
   esc('CRIANZA', 'Crianza asistida cuidada', 'Compras y un cruce asistido por semana que evita parientes.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, semanas: 52 }),
@@ -242,4 +253,4 @@ export const PRESETS = [
   esc('CORTA', 'Vida deportiva corta (35)', 'Todas duran 35 de carga.', { vidaUnica: 35, regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, semanas: 52 }),
   esc('AUSENCIA', 'Un mes sin entrenar', 'Semanas 9 a 12 sin actividad.', { semanasInactivas: '9,10,11,12', regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2 }),
 ];
-export const configDe = (id) => { const x = PRESETS.find((q) => q.id === id) || PRESETS[0]; return configBase(clonar(x)); };
+export const configDe = (id) => { const x = PRESETS.find((q) => q.id === id) || PRESETS.find((q) => q.id === 'REFERENCIA'); return configBase(clonar(x)); };

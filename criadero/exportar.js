@@ -102,7 +102,8 @@ function importarV01(d) {
   } };
   ver(d, '', 0); return { config: c, usados, ajenos };
 }
-const ANTES = { 'criadero-lab-0.1': { p: { categoria: 2, politicaRecursos: 'mejor', campGanancia: 0.6 }, categorias: [30, 40, 50, 60, 70, 80] } };
+const ANTES_02 = { sesionesSemana: 3, umbralGeneral: 70, gananciaSesion: 1.4 };
+const ANTES = { 'criadero-lab-0.1': { p: { ...ANTES_02, categoria: 2, politicaRecursos: 'mejor', campGanancia: 0.6 }, categorias: [30, 40, 50, 60, 70, 80] }, 'criadero-lab-0.2': { p: ANTES_02, categorias: null } };
 /** Pasa una configuración de otra versión a la actual: completa lo que falta, quita lo que ya no existe y cambia los valores por defecto que cambiaron (no los que eligió la persona). */
 export function migrar(c, modelo = K.MODELO) {
   const base = K.configBase(), avisos = [], p = { ...base.p }, v = ANTES[modelo], x = { ...base, ...c, id: String(c?.id || 'IMPORTADO'), nombre: String(c?.nombre || c?.id || 'Importado'), descripcion: String(c?.descripcion || ''), p };

@@ -52,7 +52,7 @@ const nombre = (n) => { const v = Math.floor((n - 1) / NOMBRES.length); return N
 function rangoVisible(p, pot, rng) { return Object.fromEntries(ATRIBUTOS.map((k) => { const lo = pot[k] - rng() * p.rangoVisible; return [k, [clamp(lo, 0, 100), clamp(lo + p.rangoVisible, 0, 100)]]; })); }
 function vidaDe(cfg, asc) {
   const p = cfg.p; if (p.vidaUnica > 0) return p.vidaUnica;
-  const v = Object.entries(asc).map(([e, w]) => [cfg.especies[e].vida, w]);
+  const v = Object.entries(asc).map(([e, w]) => [cfg.especies[e].vida * p.factorVida, w]);
   return p.vidaHibrida === 'menor' ? Math.min(...v.map((x) => x[0])) : p.vidaHibrida === 'mayor' ? Math.max(...v.map((x) => x[0])) : v.reduce((a, [x, w]) => a + x * w, 0);
 }
 const maduracionDe = (cfg, asc) => Math.round(cfg.p.factorMaduracion * Object.entries(asc).reduce((a, [e, w]) => a + cfg.especies[e].maduracion * w, 0));
@@ -63,19 +63,26 @@ function nuevaBestia(s, o, desarrollo) {
   if (desarrollo > p.umbralGeneral) b.avanzadoUsado = ATRIBUTOS.reduce((a, k) => a + Math.max(0, b.actual[k] - (b.potencial[k] * p.umbralGeneral) / 100), 0);
   s.bestias.push(b); return b;
 }
-function ejemplar(s, especie, clave) {
-  const e = s.config.especies[especie], rng = rngDe(s, clave), g = G.genomaDeEspecie(e, s.config.p, rng), asc = { [especie]: 1 };
-  return { asc, genoma: g, estabilidad: clamp(e.estabilidad + rng.normal() * s.config.p.estabVariacion, 0, 100), potencial: G.limitar(s.config, G.potencialDe(g), asc).potencial, padres: null, F: 0, gen: 0 };
+/** Potencial medio que debe tener la próxima adquirida para superar a todas las anteriores (0 = sin regla). */
+export function metaAdquisicion(s, especie) {
+  const p = s.config.p, prev = s.mejorAdquirida; if (!(p.mejoraAdquisicion > 0) || !prev) return 0;
+  const tope = s.config.especies[especie].rareza === 'excepcional' ? 100 : p.topeAdquisicion;
+  return prev + Math.max(0.1, ((tope - prev) * p.mejoraAdquisicion) / 100);
+}
+function ejemplar(s, especie, clave, meta = 0) {
+  const e = s.config.especies[especie], rng = rngDe(s, clave), asc = { [especie]: 1 }, { genoma: g, extra } = G.mejorarGenoma(s.config, G.genomaDeEspecie(e, s.config.p, rng), asc, meta);
+  return { asc, genoma: g, extra, estabilidad: clamp(e.estabilidad + rng.normal() * s.config.p.estabVariacion, 0, 100), potencial: G.limitar(s.config, G.potencialDe(g), asc, extra).potencial, padres: null, F: 0, gen: 0 };
 }
 function adquirir(s, especie, via) {
-  const e = s.config.especies[especie], b = nuevaBestia(s, { ...ejemplar(s, especie, 'ejemplar|' + (s.contador + 1) + '|' + especie), origen: 'adquirida', nacio: s.dia, madura: 0 }, s.config.p.actualAdquirida);
+  const e = s.config.especies[especie], b = nuevaBestia(s, { ...ejemplar(s, especie, 'ejemplar|' + (s.contador + 1) + '|' + especie, via === 'inicio' ? 0 : metaAdquisicion(s, especie)), origen: 'adquirida', nacio: s.dia, madura: 0 }, s.config.p.actualAdquirida);
   b.madura = s.config.p.llegaMadura ? s.dia : s.dia + maduracionDe(s.config, b.asc);
+  s.mejorAdquirida = Math.max(s.mejorAdquirida, nivelPotencial(b));
   if (via !== 'inicio' && via !== 'regalo') s.costeNominal += K.COSTE_NOMINAL[e.rareza];
   evento(s, 'adquisicion', { bestia: b.id, especie, via }); return b;
 }
 export function crear(config) {
   const err = K.validarConfig(config); if (err.length) { const e = new Error(err.map((x) => x.mensaje).join(' ')); e.errores = err; throw e; }
-  const s = { modelo: K.MODELO, config: K.clonar(config), configInicial: K.clonar(config), dia: 0, contador: 0, bestias: [], muestras: [], cruces: [], campamentos: [], carreras: [], recursos: 0, costeNominal: 0, omitidas: 0, bloqueados: 0, usoPlazas: { asistida: 0, natural: 0, campamento: 0 }, eventos: [], acciones: [], semanas: [], individuos: [], ultimoIntento: -999, regaloDado: 0, seguimiento: true };
+  const s = { modelo: K.MODELO, config: K.clonar(config), configInicial: K.clonar(config), dia: 0, contador: 0, bestias: [], muestras: [], cruces: [], campamentos: [], carreras: [], recursos: 0, costeNominal: 0, omitidas: 0, bloqueados: 0, usoPlazas: { asistida: 0, natural: 0, campamento: 0 }, eventos: [], acciones: [], semanas: [], individuos: [], ultimoIntento: -999, regaloDado: 0, mejorAdquirida: 0, legendarias: false, premios: [], seguimiento: true };
   const p = s.config.p, rng = rngDe(s, 'inicio'), ok = Object.values(s.config.especies).filter((e) => e.rareza === 'comun' || (p.rarezaInicial === 'poco' && e.rareza === 'poco')).map((e) => e.id);
   for (let bolsa = []; s.bestias.length < p.poblacionInicial;) { if (!bolsa.length) bolsa = [...ok]; adquirir(s, bolsa.splice(Math.floor(rng() * bolsa.length), 1)[0], 'inicio'); }
   llegadas(s); foto(s); return s;
@@ -151,8 +158,10 @@ function resolverCruce(s, c) {
   if (!ok) { evento(s, 'fallo', { cruce: c.id, causa: c.resultado }); return; }
   const danio = c.riesgo === 'danio' ? G.sortearDanio(rngDe(s, c.id + '|danio'), 1, p.danioMin, p.danioMax) : null;
   const r = G.concebir(s.config, a, b, c.F, { rng: (k) => rngDe(s, c.id + '|' + k), alter: c.alter, danioRiesgo: danio });
-  const { genoma, asc, estabilidad, potencial, ...reg } = r;
-  const cria = nuevaBestia(s, { genoma, asc, estabilidad, potencial, padres: [a.id, b.id], F: c.F, gen: Math.max(a.gen, b.gen) + 1, origen: 'nacida', modo: c.modo, nacio: s.dia, madura: s.dia + maduracionDe(s.config, asc), registro: { ...reg, danioRiesgo: danio } }, p.actualCria);
+  // vigor de cría (hipótesis): la descendencia recorta parte de la distancia entre sus progenitores y el tope
+  if (p.mejoraCria > 0) { const pm = (nivelPotencial(a) + nivelPotencial(b)) / 2, sube = Math.max(0, (p.topeAdquisicion - pm) * p.mejoraCria) / 100, m = G.mejorarGenoma(s.config, r.genoma, r.asc, nivelPotencial(r) + sube, r.extra); if (sube > 0) { r.genoma = m.genoma; r.extra = m.extra; r.potencial = G.limitar(s.config, G.potencialDe(m.genoma), r.asc, m.extra).potencial; } }
+  const { genoma, asc, extra, estabilidad, potencial, ...reg } = r;
+  const cria = nuevaBestia(s, { genoma, asc, extra, estabilidad, potencial, padres: [a.id, b.id], F: c.F, gen: Math.max(a.gen, b.gen) + 1, origen: 'nacida', modo: c.modo, nacio: s.dia, madura: s.dia + maduracionDe(s.config, asc), registro: { ...reg, danioRiesgo: danio } }, p.actualCria);
   c.cria = cria.id; evento(s, 'nacimiento', { cruce: c.id, bestia: cria.id, modo: c.modo });
 }
 /** Pronóstico de un cruce: rangos probables con el modelo actual. No gasta sorteos ni cambia el estado. */
@@ -171,12 +180,25 @@ export function pronostico(s, a, b, alter = null, n = 400) {
 export function elegirFormacion(s, perfil, politica = s.config.p.politicaFormacion, n = s.config.p.formacion) {
   const d = disponibles(s), por = (f) => [...d].sort((a, b) => f(b) - f(a) || a.n - b.n), mej = por((b) => puntos(s, b, perfil)), avance = (b) => nivel(b) / nivelPotencial(b);
   // promesas: las de mejor potencial visible que aún no terminan el desarrollo general
-  const verde = (b) => (avance(b) < s.config.p.umbralGeneral / 100 - 0.02 ? 1000 : 0) + ponderar(estimado(b), pesosDe(s, s.config.p.objetivo));
+  const verde = (b) => (avance(b) < s.config.p.umbralGeneral / 100 - 0.02 ? 1000 : 0) + ponderar(estimado(b), pesosDe(s, s.config.p.objetivo)) + s.config.p.constancia * avance(b);
+  if (politica === 'fijas') { const ult = s.carreras.at(-1)?.formacion || [], m = d.filter((b) => ult.includes(b.id)).slice(0, n); return [...m, ...mej.filter((b) => !m.includes(b)).slice(0, n - m.length)]; }
   if (politica === 'rotar') return por((b) => vidaRestante(b) / b.vida).slice(0, n);
   if (politica === 'desarrollo') return por(verde).slice(0, n);
   if (politica === 'mixta') { const m = mej.slice(0, Math.ceil(n / 2)); return [...m, ...por(verde).filter((b) => !m.includes(b)).slice(0, n - m.length)]; }
   return mej.slice(0, n);
 }
+function retirar(s, b, causa) {
+  const p = s.config.p; b.retiro = s.dia; evento(s, 'retiro', { bestia: b.id, causa });
+  if (p.premioRetiro > 0 && b.carga >= (b.vida * p.premioVida) / 100 - 1e-9) s.premios.push({ de: b.id, puntos: p.premioRetiro, dia: s.dia });
+}
+/** Entrena a una bestia con un premio de retiro: primero su desarrollo general, luego la carrera en que más promete. */
+function darPremio(s, id) {
+  const p = s.config.p, b = bestia(s, id), pr = s.premios[0]; if (!pr) throw new Error('No hay puntos de retiro por entregar.');
+  if (!b || b.retiro != null) throw new Error('Una bestia retirada ya no entrena.'); if (cabe(p, b) < 0.05) throw new Error(`${b.nombre} ya llegó a su máximo. Elige otra.`);
+  const g = repartirEn(s, [b], pr.puntos); s.premios.shift(); evento(s, 'premio', { bestia: id, de: pr.de, puntos: g }); return g;
+}
+/** A quién convienen más los puntos de retiro: la de más potencial visible entre las que todavía pueden crecer. */
+export const candidataPremio = (s) => s.bestias.filter((b) => b.retiro == null && cabe(s.config.p, b) >= Math.min(8, s.premios[0]?.puntos ?? 8)).sort((a, b) => G.media(Object.values(estimado(b))) - G.media(Object.values(estimado(a))) || a.n - b.n)[0] || null;
 /** Categoría más alta cuya nota alcanza (0 = ninguna). */
 export const categoriaQueSupera = (s, nota) => s.config.categorias.filter((x) => nota >= x).length;
 function correr(s, { programa, duracion, competicion, formacion, ejecucion = 100, categoria = s.config.p.categoria, racelab = null }) {
@@ -192,11 +214,12 @@ function correr(s, { programa, duracion, competicion, formacion, ejecucion = 100
   const exige = s.config.categorias[categoria - 1], gana = competicion ? nota >= exige : null;
   const ganancia = {};
   for (const b of eq) {
-    let g = 0; for (const k of ATRIBUTOS) g += desarrollar(p, b, k, p.gananciaSesion * (P.peso[k] ?? p.gananciaOtros) * dosis * ej);
+    let g = 0; for (const k of ATRIBUTOS) g += desarrollar(p, b, k, p.gananciaSesion * (P.peso[k] ?? p.gananciaOtros) * dosis * ej * (b.potencial[k] / 50));
     ganancia[b.id] = g; if (competicion) { b.experiencia += dosis * ej; if (gana) b.victorias++; }
     b.carga = Math.min(b.vida, b.carga + carga); b.baseDesde = s.dia;
-    if (b.carga >= b.vida - 1e-9) { b.retiro = s.dia; evento(s, 'retiro', { bestia: b.id, causa: 'carga' }); }
+    if (b.carga >= b.vida - 1e-9) { retirar(s, b, 'carga'); }
   }
+  if (gana && !s.legendarias && p.legendariasNota > 0 && exige >= p.legendariasNota) { s.legendarias = true; evento(s, 'desbloqueo', { categoria, nota: exige }); }
   s.recursos += p.recursosSesion * dosis * ej; const reparto = repartir(s, eq, P);
   const r = { id: 'R' + (s.carreras.length + 1), dia: s.dia, programa, duracion, competicion: !!competicion, categoria: competicion ? categoria : null, formacion: ids, ejecucion, nota, exige: competicion ? exige : null, gana, carga, ganancia, reparto, ...(racelab ? { racelab } : {}) };
   s.carreras.push(r); evento(s, 'carrera', { carrera: r.id, programa, competicion: r.competicion, gana }); return r;
@@ -207,10 +230,10 @@ const PATRON = { 0: [], 1: [2], 2: [1, 4], 3: [0, 2, 4], 4: [0, 2, 4, 6], 5: [0,
 const inactivas = (p) => p.semanasInactivas.split(',').map((x) => parseInt(x, 10)).filter(Number.isInteger);
 /** Sesión que toca en un día según el horario automático, o null. */
 export function sesionDelDia(cfg, dia) {
-  const p = cfg.p, sem = Math.floor(dia / 7), i = PATRON[p.sesionesSemana].indexOf(dia % 7);
+  const p = cfg.p, sem = Math.floor(dia / 7), antes = Math.floor(sem * p.sesionesSemana + 1e-9), ns = Math.floor((sem + 1) * p.sesionesSemana + 1e-9) - antes, i = PATRON[ns].indexOf(dia % 7);
   if (i < 0 || inactivas(p).includes(sem + 1)) return null;
-  const progs = Object.keys(cfg.programas), larga = p.largaCada > 0 && (sem + 1) % p.largaCada === 0 && i === p.sesionesSemana - 1;
-  return { programa: p.programaAuto === 'mixto' ? progs[(sem * p.sesionesSemana + i) % progs.length] : p.programaAuto, duracion: larga ? p.duracionLarga : p.duracionEstandar, competicion: i < p.competicionesSemana };
+  const progs = Object.keys(cfg.programas), larga = p.largaCada > 0 && (sem + 1) % p.largaCada === 0 && i === ns - 1;
+  return { programa: p.programaAuto === 'mixto' ? progs[(antes + i) % progs.length] : p.programaAuto, duracion: larga ? p.duracionLarga : p.duracionEstandar, competicion: i < p.competicionesSemana };
 }
 function autoCarrera(s) {
   const x = sesionDelDia(s.config, s.dia); if (!x) return;
@@ -220,19 +243,21 @@ function autoCarrera(s) {
 }
 /** Perfil de carrera en el que una bestia promete más, según lo que ve el jugador. */
 export const vocacion = (s, b) => Object.keys(s.config.perfiles).map((k) => [k, ponderar(estimado(b), pesosDe(s, k))]).sort((x, y) => y[1] - x[1])[0][0];
+/** Reparte x puntos por igual entre varias bestias: primero el desarrollo general (antes lo del programa) y después cada una en su mejor carrera. Devuelve lo usado. */
+function repartirEn(s, van, x, peso = null, dio = {}) {
+  const p = s.config.p, general = (b, k) => Math.max(0, (b.potencial[k] * p.umbralGeneral) / 100 - b.actual[k]); let queda = x;
+  const dosis = (casos, tope) => { for (let v = 0; v < 20 && queda > 1e-9; v++) { const d = casos.filter(([b, k]) => tope(b, k) > 1e-9), t = d.reduce((a, c) => a + c[2], 0), hay = queda; if (!d.length) return; for (const [b, k, w] of d) { const g = desarrollar(p, b, k, Math.min((hay * w) / t, tope(b, k), queda)); queda = Math.max(0, queda - g); if (g > 0) dio[b.id] = (dio[b.id] || 0) + g; } } };
+  if (peso) dosis(van.flatMap((b) => Object.keys(peso).map((k) => [b, k, peso[k]])), general);
+  dosis(van.flatMap((b) => ATRIBUTOS.map((k) => [b, k, 1])), general);
+  dosis(van.flatMap((b) => Object.entries(s.config.perfiles[vocacion(s, b)].peso).map(([k, w]) => [b, k, w])), (b, k) => margen(p, b, k));
+  return x - queda;
+}
 /** Reparte solos los puntos de entrenamiento al terminar una carrera. Devuelve lo que recibió cada bestia. */
 function repartir(s, eq, P) {
   const p = s.config.p, dio = {}; if (p.politicaRecursos === 'ninguno') return dio;
   const dar = (b, k, x) => { const g = desarrollar(p, b, k, Math.min(x, s.recursos)); s.recursos = Math.max(0, s.recursos - g); if (g > 0) dio[b.id] = (dio[b.id] || 0) + g; };
   const vivas = s.bestias.filter((b) => ['disponible', 'bloqueada'].includes(estado(s, b))), avance = (b) => nivel(b) / nivelPotencial(b);
-  if (p.politicaRecursos === 'formacion') {
-    // por igual entre las que corrieron: primero el desarrollo general; después, cada una en su mejor carrera
-    const van = eq.filter((b) => b.retiro == null), general = (b, k) => Math.max(0, (b.potencial[k] * p.umbralGeneral) / 100 - b.actual[k]);
-    const dosis = (casos, tope) => { for (let v = 0; v < 20 && s.recursos > 1e-9; v++) { const d = casos.filter(([b, k]) => tope(b, k) > 1e-9), t = d.reduce((a, c) => a + c[2], 0), hay = s.recursos; if (!d.length) return; for (const [b, k, w] of d) dar(b, k, Math.min((hay * w) / t, tope(b, k))); } };
-    dosis(van.flatMap((b) => Object.keys(P.peso).map((k) => [b, k, P.peso[k]])), general);
-    dosis(van.flatMap((b) => ATRIBUTOS.map((k) => [b, k, 1])), general);
-    dosis(van.flatMap((b) => Object.entries(s.config.perfiles[vocacion(s, b)].peso).map(([k, w]) => [b, k, w])), (b, k) => margen(p, b, k));
-  }
+  if (p.politicaRecursos === 'formacion') s.recursos = Math.max(0, s.recursos - repartirEn(s, eq.filter((b) => b.retiro == null), s.recursos, P.peso, dio));
   const peso = pesosDe(s, p.objetivo), futuro = (b) => ponderar(estimado(b), peso) * (0.5 + 0.5 * vidaRestante(b) / b.vida);
   const orden = p.politicaRecursos === 'mejor' ? vivas.sort((a, b) => futuro(b) - futuro(a) || a.n - b.n) : vivas.sort((a, b) => avance(a) - avance(b) || a.n - b.n);
   for (const b of orden) for (const k of [...ATRIBUTOS].sort((x, y) => (peso[y] || 0) - (peso[x] || 0))) { if (s.recursos <= 1e-9) return dio; dar(b, k, s.recursos); }
@@ -240,21 +265,21 @@ function repartir(s, eq, P) {
 }
 function catalogoAbierto(s, tipo) {
   const p = s.config.p;
-  return Object.values(s.config.especies).filter((e) => e.rareza === 'comun' || e.rareza === 'poco' || (e.rareza === 'rara' && p.mercadoRaras) || (e.rareza === 'excepcional' && p.mercadoExcepcionales && (tipo === 'muestra' || p.infraCrianza)));
+  return Object.values(s.config.especies).filter((e) => e.rareza === 'comun' || e.rareza === 'poco' || (e.rareza === 'rara' && p.mercadoRaras) || (e.rareza === 'excepcional' && (s.legendarias || (p.mercadoExcepcionales && (tipo === 'muestra' || p.infraCrianza)))));
 }
 /** Motivo por el que no se puede adquirir (tipo 'ejemplar' o 'muestra'), o null. */
 export function motivoAdquirir(s, especie, tipo) {
   const e = s.config.especies[especie], p = s.config.p; if (!e) return 'Especie desconocida.';
   if (tipo === 'muestra' && !p.infraInvestigacion) return 'Falta la infraestructura de investigación genética.';
   if (e.rareza === 'rara' && !p.mercadoRaras) return 'El mercado de raras está cerrado.';
-  if (e.rareza === 'excepcional') { if (!p.mercadoExcepcionales) return 'El mercado de excepcionales está cerrado.'; if (tipo === 'ejemplar' && !p.infraCrianza) return 'Falta la infraestructura de crianza avanzada.'; }
+  if (e.rareza === 'excepcional' && !s.legendarias) { if (!p.mercadoExcepcionales) return `Las legendarias se desbloquean al superar una carrera de nota ${p.legendariasNota}.`; if (tipo === 'ejemplar' && !p.infraCrianza) return 'Falta la infraestructura de crianza avanzada.'; }
   if (tipo === 'muestra' && s.muestras.filter((m) => m.estado !== 'consumida').length >= p.capacidadMuestras) return 'No queda espacio para muestras.';
   return null;
 }
 /** Regalo y compras programadas. No dependen de la rutina automática: también llegan al avanzar día a día. */
 function llegadas(s) {
   const p = s.config.p, sem = semanaDe(s.dia);
-  const una = (via) => { const cat = catalogoAbierto(s, 'ejemplar'), tengo = new Set(s.bestias.flatMap((b) => Object.keys(b.asc))), nuevas = cat.filter((e) => !tengo.has(e.id)); adquirir(s, rngDe(s, `compra|${sem}|${via}`).elige(nuevas.length ? nuevas : cat).id, via); };
+  const una = (via) => { const cat = catalogoAbierto(s, 'ejemplar'), tengo = new Set(s.bestias.flatMap((b) => Object.keys(b.asc))), sin = cat.filter((e) => !tengo.has(e.id)), leg = sin.filter((e) => e.rareza === 'excepcional' && s.legendarias), nuevas = leg.length ? leg : sin; adquirir(s, rngDe(s, `compra|${sem}|${via}`).elige(nuevas.length ? nuevas : cat).id, via); };
   // si el regalo se programa para una semana que ya empezó, llega al día siguiente
   if (p.regaloSemana > 0 && sem >= p.regaloSemana && s.regaloDado !== p.regaloSemana) { s.regaloDado = p.regaloSemana; una('regalo'); }
   if (s.dia % 7 === 0 && p.compraCada > 0 && sem % p.compraCada === 0) una('compra');
@@ -340,7 +365,8 @@ function pasarDia(s, auto) {
   else verificarNatural(s);
   if (s.dia % 7 === 0) foto(s);
 }
-function rutina(s) { autoCarrera(s); verificarNatural(s); autoAsistida(s); autoCampamento(s); }
+function autoPremios(s) { if (s.config.p.premioAuto) while (s.premios.length) { const b = candidataPremio(s); if (!b) return; darPremio(s, b.id); } }
+function rutina(s) { autoPremios(s); autoCarrera(s); verificarNatural(s); autoAsistida(s); autoCampamento(s); }
 
 /* ---------------- Foto semanal ---------------- */
 export const TRAMOS = ['<50', '50–60', '60–70', '70–80', '80–90', '90–100', 'fuera'];
@@ -363,7 +389,7 @@ export function resumen(s) {
   return {
     dia: s.dia, semana: Math.round(s.dia / 7), total: B.length, vivas: vivas.length, nacidas: B.filter((b) => b.origen === 'nacida').length, adquiridas: B.filter((b) => b.origen === 'adquirida').length, estados: est,
     gestaciones: s.cruces.filter((c) => c.estado === 'gestacion').length, puras: puras.length, hibridas: B.length - puras.length, especies: new Set(B.flatMap((b) => Object.keys(b.asc))).size, familias: new Set(B.flatMap((b) => Object.keys(b.asc).map((e) => s.config.especies[e].familia))).size,
-    nivel: G.media(vivas.map(nivel)), potencial: G.media(vivas.map(nivelPotencial)), mejorPotencial: B.length ? Math.max(...B.map(nivelPotencial)) : 0, actualAtr: mediaAtr(vivas, 'actual'), potencialAtr: mediaAtr(vivas, 'potencial'), hist,
+    nivel: G.media(vivas.map(nivel)), mejorNivel: Math.max(0, ...vivas.map(nivel)), sobre70: vivas.filter((b) => nivel(b) >= 70).length, legendarias: s.legendarias ? 1 : 0, potencial: G.media(vivas.map(nivelPotencial)), mejorPotencial: B.length ? Math.max(...B.map(nivelPotencial)) : 0, actualAtr: mediaAtr(vivas, 'actual'), potencialAtr: mediaAtr(vivas, 'potencial'), hist,
     top, plantel, supera, categoria: cat, banca: prof, reservas: res, vidaTop: d.length ? G.media([...d].sort((a, b) => puntos(s, b, s.config.p.objetivo) - puntos(s, a, s.config.p.objetivo)).slice(0, n).map((b) => vidaRestante(b) / b.vida)) : null,
     futuro: G.media(vivas.map((b) => ponderar(b.potencial, pesosDe(s, s.config.p.objetivo))).sort((a, b) => b - a).slice(0, n)),
     F: G.media(vivas.map((b) => b.F)), estabilidad: G.media(vivas.map((b) => b.estabilidad)), generacion: Math.max(0, ...B.map((b) => b.gen)),
@@ -399,7 +425,8 @@ const ACC = {
     const m = motivoAdquirir(s, a.especie, 'muestra'); if (m) throw new Error(m);
     const n = ++s.contador, x = { id: 'M' + n, n, nombre: `Muestra ${n}`, donante: 'D' + n, ...ejemplar(s, a.especie, 'muestra|' + n), estado: 'disponible', dia: s.dia }; s.muestras.push(x); s.costeNominal += K.COSTE_NOMINAL[s.config.especies[a.especie].rareza] / 2; evento(s, 'muestra', { muestra: x.id, especie: a.especie }); return x;
   },
-  retirar(s, a) { const b = bestia(s, a.bestia); if (!b || estado(s, b) !== 'disponible') throw new Error('Solo se retira una bestia disponible.'); b.retiro = s.dia; evento(s, 'retiro', { bestia: b.id, causa: 'voluntario' }); },
+  retirar(s, a) { const b = bestia(s, a.bestia); if (!b || estado(s, b) !== 'disponible') throw new Error('Solo se retira una bestia disponible.'); retirar(s, b, 'voluntario'); },
+  premio: (s, a) => darPremio(s, a.bestia),
   parametro(s, a) { const c = K.clonar(s.config); if (!Object.hasOwn(K.PARAM, a.clave)) throw new Error('Parámetro desconocido.'); c.p[a.clave] = a.valor; const e = K.validarConfig(c); if (e.length) throw new Error(e[0].mensaje); s.config = c; evento(s, 'parametro', { clave: a.clave, valor: a.valor }); },
 };
 /** Ejecuta y registra una acción. Si no es válida lanza un error y no cambia nada. */

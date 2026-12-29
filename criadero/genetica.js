@@ -59,19 +59,28 @@ export function heredar(p, A, B, rng) {
   return { genoma: g, herencia: tras, mutaciones };
 }
 
+/** Sube todos los componentes por igual hasta que el potencial medio llegue a la meta. Devuelve {genoma, extra}: extra también sube el techo de su línea. */
+export function mejorarGenoma(cfg, g, asc, meta, base = 0) {
+  const con = (d) => ({ ...g, comp: Object.fromEntries(ATRIBUTOS.map((k) => [k, g.comp[k].map((par) => par.map((v) => clamp(v + d, 0, 100)))])) });
+  const nivel = (d) => media(Object.values(limitar(cfg, potencialDe(con(d)), asc, base + d).potencial));
+  let lo = 0, hi = 100; if (nivel(0) >= meta) return { genoma: g, extra: base };
+  for (let i = 0; i < 30; i++) { const m = (lo + hi) / 2; if (nivel(m) < meta) lo = m; else hi = m; }
+  return { genoma: con(hi), extra: base + hi };
+}
+
 /* ---------------- Límites biológicos ---------------- */
 /** Techo de cada atributo según la ascendencia {especie: fracción}. */
-export function techos(cfg, asc) {
+export function techos(cfg, asc, extra = 0) {
   const p = cfg.p, out = {};
   for (const k of ATRIBUTOS) {
     let m = 0, mx = 0; for (const [e, w] of Object.entries(asc)) { const hi = cfg.especies[e].rangos[k][1]; m += w * hi; mx = Math.max(mx, hi); }
-    out[k] = Math.min(p.techo, m + (p.envolventeHibrida / 100) * (mx - m) + p.margenEspecie);
+    out[k] = Math.min(p.techo, m + (p.envolventeHibrida / 100) * (mx - m) + p.margenEspecie + extra);
   }
   return out;
 }
 /** Aplica techo y compensación entre atributos opuestos. Registra cuánto recortó cada regla. */
-export function limitar(cfg, pot, asc) {
-  const p = cfg.p, t = techos(cfg, asc), out = {}, recorte = {}, compensa = {};
+export function limitar(cfg, pot, asc, extra = 0) {
+  const p = cfg.p, t = techos(cfg, asc, extra), out = {}, recorte = {}, compensa = {};
   for (const k of ATRIBUTOS) { out[k] = clamp(pot[k], 0, t[k]); if (out[k] < pot[k] - 1e-9) recorte[k] = pot[k] - out[k]; }
   const antes = { ...out }, c = p.correlacion / 100;
   for (const [a, b] of OPUESTOS) for (const [x, y] of [[a, b], [b, a]]) {
@@ -144,7 +153,7 @@ export function concebir(cfg, A, B, F, { rng, alter = null, danioRiesgo = null }
     alteracion = { atributo: alter.atributo, mejora, danio, factores: fA };
   }
   pasos.alteracion = aplicar(pasos.parentesco, fA);
-  const lim = limitar(cfg, pasos.alteracion, e.asc), t = techos(cfg, e.asc);
+  const extra = ((A.extra || 0) + (B.extra || 0)) / 2, lim = limitar(cfg, pasos.alteracion, e.asc, extra), t = techos(cfg, e.asc, extra);
   // La alteración es hereditaria: se escribe en los componentes, sin guardar lo que el techo recortó.
   // El daño por parentesco o por riesgo es del individuo y no se hereda (evita castigar dos veces la misma causa).
   if (alter) for (const k in fA) {
@@ -153,5 +162,5 @@ export function concebir(cfg, A, B, F, { rng, alter = null, danioRiesgo = null }
     h.genoma.comp[k] = h.genoma.comp[k].map((par) => par.map((v) => clamp(v * f, 0, 100)));
   }
   if (alteracion) alteracion.efecto = { antes: pasos.parentesco[alter.atributo], despues: lim.potencial[alter.atributo] };
-  return { genoma: h.genoma, asc: e.asc, estabilidad, potencial: lim.potencial, mutaciones: h.mutaciones, parentescoDanio: cae ? fF : null, probParentesco: probF, alteracion, recorte: lim.recorte, compensa: lim.compensa, pasos: { ...pasos, limites: lim.potencial } };
+  return { genoma: h.genoma, asc: e.asc, extra, estabilidad, potencial: lim.potencial, mutaciones: h.mutaciones, parentescoDanio: cae ? fF : null, probParentesco: probF, alteracion, recorte: lim.recorte, compensa: lim.compensa, pasos: { ...pasos, limites: lim.potencial } };
 }
