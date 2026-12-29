@@ -33,3 +33,7 @@ progress{width:220px;accent-color:var(--green)}
 @media(max-width:600px){main{padding:12px}.reloj{padding:10px 12px}.junto{border-left:0;padding-left:0}.atr{grid-template-columns:96px minmax(0,1fr) 84px}}
 .campo{min-width:0}.campo select,.campo input{width:100%}.filtros label.chk{flex-direction:row;font-size:13px}.exp{margin-left:0;order:1}.top .tabs{order:2;width:100%}
 .filtros input{min-height:38px;font-size:14px;color:var(--ink)}.graf svg{max-width:760px}
+
+.asistente{margin-bottom:14px}.asistente ul{list-style:none;margin:0;padding:0}.asistente li{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.asistente li:first-child{border-top:0}.asistente li p{margin:4px 0 0;color:var(--muted);font-size:14px}.asistente li button{flex:none}.asistente .hacer .est{color:var(--green);border-color:var(--green)}.asistente .aviso .est{color:#8a5a1f;border-color:var(--amber)}
+.motivos{margin:0;padding-left:18px;font-size:14px}.motivos li{padding:3px 0}
+@media(max-width:600px){.asistente li{flex-direction:column;align-items:stretch}}

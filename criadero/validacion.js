@@ -24,7 +24,7 @@ export const PRUEBAS = [
   ['T03', 'Correr reinicia la permanencia en base', () => {
     const s = M.crear(quieto({ naturalActiva: true, naturalProb: 100, naturalPlazas: 1 })); dias(s, 5); M.hacer(s, { tipo: 'correr', programa: 'fuerza', duracion: 30, competicion: false, formacion: s.bestias.map((b) => b.id) }); dias(s, 6); exige(!s.cruces.length, 'no hay cruce el día 11'); dias(s, 1); exige(s.cruces.length === 1, 'sí el día 12'); }],
   ['T04', 'Una bloqueada, juvenil o en campamento no corre', () => {
-    const s = M.crear(quieto({ ...siempre, poblacionInicial: 6, recursosSesion: 50 })); const ids = s.bestias.map((b) => b.id), corre = (f) => M.hacer(s, { tipo: 'correr', programa: 'velocidad', duracion: 30, competicion: true, formacion: f });
+    const s = M.crear(quieto({ ...siempre, poblacionInicial: 6 })); const ids = s.bestias.map((b) => b.id), corre = (f) => M.hacer(s, { tipo: 'correr', programa: 'velocidad', duracion: 30, competicion: true, formacion: f });
     corre(ids.slice(2)); M.hacer(s, pareja(s)); falla(() => corre(ids.slice(0, 4)), 'corrió una bloqueada'); M.hacer(s, { tipo: 'campamento', bestia: ids[2], foco: 'general', dias: 7 }); falla(() => corre(ids.slice(2)), 'corrió una en campamento');
     dias(s, 7); exige(M.estado(s, s.bestias[6]) === 'juvenil', 'la cría es juvenil'); falla(() => corre([...ids.slice(0, 3), s.bestias[6].id]), 'corrió una juvenil'); falla(() => corre(ids.slice(0, 3)), 'corrieron tres'); }],
   ['T05', 'Retiro solo por carga; retirada puede criar', () => {
@@ -67,5 +67,16 @@ export const PRUEBAS = [
     exige(s.recursos >= -1e-9, 'recursos'); for (const w of s.semanas) exige(Object.values(w.estados).reduce((a, x) => a + x, 0) === w.total, 'los estados no suman la población'); }],
   ['T19', 'Mismo factor, misma suerte: subir la vida no cambia los genes', () => {
     const f = (v) => { const s = M.crear(quieto({ ...siempre, vidaUnica: v })); M.hacer(s, pareja(s)); dias(s, 7); return JSON.stringify(s.bestias[4].potencial); }; exige(f(35) === f(120), 'cambió la herencia'); }],
+  ['T20', 'Regalo y compras llegan con y sin rutina automática, y también si se programan tarde', () => {
+    for (const auto of [true, false]) { const s = M.crear(quieto({ regaloSemana: 2, compraCada: 3, politicaFormacion: 'rotar' })); dias(s, 40, auto); const v = s.eventos.filter((e) => e.tipo === 'adquisicion' && e.via !== 'inicio').map((e) => e.dia + e.via).join(); exige(v === '7regalo,14compra,35compra', `${auto}: ${v}`); }
+    const s = M.crear(quieto()); dias(s, 12); M.hacer(s, { tipo: 'parametro', clave: 'regaloSemana', valor: 2 }); exige(M.proximasLlegadas(s)[0].dia === 13, 'anuncio'); dias(s, 20); exige(s.bestias.length === 5 && s.bestias[4].nacio === 13, 'un solo regalo, el día 13'); }],
+  ['T21', 'Campamento: gratis, abierto a juveniles y con motivo cuando no se puede', () => {
+    const s = M.crear(quieto(siempre)); M.hacer(s, pareja(s)); dias(s, 7); const b = s.bestias[4], antes = M.nivel(b); s.recursos = 3; M.hacer(s, { tipo: 'campamento', bestia: b.id, foco: 'general', dias: 7 }); exige(s.recursos === 3, 'gastó puntos'); exige(M.estado(s, b) === 'campamento' && /hasta el día 14/.test(M.noPuedeCampamento(s, b)), 'motivo');
+    dias(s, 7); exige(M.nivel(b) > antes + 0.5, 'no mejoró'); s.config.p.campJuvenil = false; exige(M.estado(s, b) !== 'juvenil' || /madura el día/.test(M.noPuedeCampamento(s, b)), 'juvenil sin permiso'); }],
+  ['T22', 'Los puntos se reparten solos entre las que corrieron, también en una carrera suelta', () => {
+    const s = M.crear(quieto({ poblacionInicial: 6 })), f = s.bestias.slice(0, 4).map((b) => b.id), corre = () => M.hacer(s, { tipo: 'correr', programa: 'fuerza', duracion: 30, competicion: true, formacion: f }), r = corre(); exige(s.recursos < 1e-9, 'quedaron puntos'); exige(Object.keys(r.reparto).sort().join() === [...f].sort().join(), 'a quién'); cerca(Object.values(r.reparto).reduce((a, x) => a + x, 0), s.config.p.recursosSesion, 'total');
+    M.hacer(s, { tipo: 'parametro', clave: 'politicaRecursos', valor: 'ninguno' }); corre(); cerca(s.recursos, s.config.p.recursosSesion, 'manual: se acumulan'); }],
+  ['T23', 'Las cuatro primeras bestias superan la categoría 1 en cualquier perfil', () => {
+    for (let i = 1; i <= 40; i++) { const c = K.configBase({ semilla: i }), s = M.crear(c); for (const k of Object.keys(c.perfiles)) { const x = M.categoriaQueSupera(s, G.media(s.bestias.map((b) => M.puntos(s, b, k)))); exige(x >= 1 && x <= 2, `semilla ${i}, ${k}: ${x}`); } } }],
 ];
 export function validar(alTerminar) { return PRUEBAS.map(([id, nombre, f]) => { let r; try { f(); r = { id, nombre, ok: true }; } catch (e) { r = { id, nombre, ok: false, error: e.message }; } alTerminar?.(r); return r; }); }

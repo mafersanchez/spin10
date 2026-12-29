@@ -102,6 +102,19 @@ function importarV01(d) {
   } };
   ver(d, '', 0); return { config: c, usados, ajenos };
 }
+const ANTES = { 'criadero-lab-0.1': { p: { categoria: 2, politicaRecursos: 'mejor', campGanancia: 0.6 }, categorias: [30, 40, 50, 60, 70, 80] } };
+/** Pasa una configuración de otra versión a la actual: completa lo que falta, quita lo que ya no existe y cambia los valores por defecto que cambiaron (no los que eligió la persona). */
+export function migrar(c, modelo = K.MODELO) {
+  const base = K.configBase(), avisos = [], p = { ...base.p }, v = ANTES[modelo], x = { ...base, ...c, id: String(c?.id || 'IMPORTADO'), nombre: String(c?.nombre || c?.id || 'Importado'), descripcion: String(c?.descripcion || ''), p };
+  for (const [k, y] of Object.entries(c?.p || {})) if (!Object.hasOwn(K.PARAM, k)) avisos.push(`Parámetro desconocido: ${k}`); else if (!(v && Object.hasOwn(v.p, k) && v.p[k] === y)) p[k] = y;
+  for (const y of K.PARAMS) if (!Object.hasOwn(c?.p || {}, y.clave)) avisos.push(`Falta "${y.nombre}": se usa ${y.def === '' ? 'vacío' : y.def === true ? 'sí' : y.def === false ? 'no' : y.def}`);
+  if (v && JSON.stringify(x.categorias) === JSON.stringify(v.categorias)) x.categorias = [...base.categorias];
+  return { config: x, avisos };
+}
+/** Condiciones vigentes de una corrida guardada: las iniciales más los parámetros que se cambiaron en curso. */
+export function condicionesDe(configInicial, acciones = []) {
+  const c = K.clonar(configInicial); for (const a of acciones) if (a?.tipo === 'parametro') c.p[a.clave] = a.valor; return c;
+}
 /**
  * Lee un JSON exportado. Devuelve {tipo:'resultado', s, exacto} | {tipo:'config', config, avisos, usados?, ajenos?}.
  * Un resultado no se copia: se vuelve a correr desde su semilla y sus acciones, y se comprueba que dé lo mismo.
@@ -109,7 +122,7 @@ function importarV01(d) {
 export function importar(d) {
   if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('El archivo no es un JSON del laboratorio.');
   const revisar = (c) => { const e = K.validarConfig(c); if (e.length) throw new Error('Configuración inválida: ' + e.slice(0, 4).map((x) => x.mensaje).join(' ')); return c; };
-  const completar = (c) => { const base = K.configBase(), avisos = [], p = { ...base.p }; for (const [k, v] of Object.entries(c?.p || {})) if (Object.hasOwn(K.PARAM, k)) p[k] = v; else avisos.push(`Parámetro desconocido: ${k}`); for (const x of K.PARAMS) if (!Object.hasOwn(c?.p || {}, x.clave)) avisos.push(`Falta "${x.nombre}": se usa ${x.def === '' ? 'vacío' : x.def}`); return { config: revisar({ ...base, ...c, id: String(c.id || 'IMPORTADO'), nombre: String(c.nombre || c.id || 'Importado'), descripcion: String(c.descripcion || ''), p }), avisos }; };
+  const completar = (c) => { const r = migrar(c, d.modelo); revisar(r.config); return r; };
   if (d.format === M.FORMATO) {
     if (d.modelo !== K.MODELO) { const r = completar(d.configInicial || d.config); r.avisos.unshift(`El archivo es del modelo ${d.modelo}: solo se importó su configuración.`); return { tipo: 'config', ...r }; }
     if (!Array.isArray(d.acciones)) throw new Error('El archivo no trae la lista de acciones.');

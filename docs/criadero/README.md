@@ -1,15 +1,16 @@
 # Laboratorio de criadero · guía técnica
 
-Página: `/criadero.html`. Modelo `criadero-lab-0.1`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
+Página: `/criadero.html`. Modelo `criadero-lab-0.2`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
 
 **Objetivo:** comprobar si crecer, entrenar, elegir, reproducir, especializar y renovar bestias produce decisiones valiosas durante meses. Es un instrumento para medir reglas, no el juego.
 
 ## Uso rápido
 1. **Escenario**: elige uno listo o cambia parámetros. Cada uno dice si es *Acuerdo* (GDD), *Referencia* (valor de prueba de los documentos) o *Propuesta* (lo puso el desarrollo).
-2. **Avanzar**: con *Rutina automática* se hacen solas las sesiones, compras y cruces del escenario; sin ella solo pasa el tiempo (y la reproducción natural). *Simular carrera* no avanza días.
-3. **Criadero, Carrera, Reproducción, Entrenamiento y Acceso genético**: acciones manuales, que se pueden mezclar con la rutina.
-4. **Analítica** y **Comparar A/B**: una corrida, o dos escenarios con las mismas semillas.
-5. **Exportar y pruebas**: archivos y las 19 pruebas controladas.
+2. **Avanzar**: con *Rutina automática* se hacen solas las sesiones, los cruces y los campamentos del escenario; sin ella solo pasa el tiempo. El regalo, las compras programadas y la reproducción natural ocurren en los dos casos. *Simular carrera* no avanza días.
+3. **Qué puedes hacer ahora** (arriba en Criadero): recomendaciones del día con botón para preparar la carrera, el cruce o el campamento. Solo usa lo que ve el jugador.
+4. **Criadero, Carrera, Reproducción, Entrenamiento y Acceso genético**: acciones manuales, que se pueden mezclar con la rutina.
+5. **Analítica** y **Comparar A/B**: una corrida, o dos escenarios con las mismas semillas.
+6. **Exportar y pruebas**: archivos y las 23 pruebas controladas.
 
 La corrida se guarda en el dispositivo. `npm test` corre todas las pruebas; `npm run experimentos-criadero` regenera `evidencia/`.
 
@@ -27,7 +28,7 @@ La corrida se guarda en el dispositivo. `npm test` corre todas las pruebas; `npm
 Al importar una corrida no se copian los datos: se vuelve a calcular desde la semilla y las acciones, y se avisa si no coincide. CSV con coma, punto decimal y UTF-8.
 
 ## Reglas del modelo
-- **Día.** Orden: nacimientos y resolución de cruces, madurez, regreso de campamento, liberaciones, adquisiciones, carrera, natural, asistida, campamento automático, foto semanal. Un bloqueo iniciado el día *d* por *n* días libera en *d+n*.
+- **Día.** Orden: nacimientos y resolución de cruces, madurez, regreso de campamento, liberaciones, llegadas (regalo y compras), carrera, natural, asistida, campamento automático, foto semanal. Un bloqueo iniciado el día *d* por *n* días libera en *d+n*.
 - **Azar.** Cada sorteo depende de la semilla y de su motivo (por ejemplo, «cruce 12, herencia»). Al cambiar un parámetro, los sorteos no relacionados siguen iguales.
 - **Potencial.** Cada atributo es la media de 4 pares de componentes (0–100). La cría recibe uno de cada par de cada fuente, con una variación `dispersión × (1 + (100 − estabilidad)/50)`. Mutación: cada componente puede cambiar con distribución normal.
 - **Orden de la cría.** Herencia → mutación → parentesco y riesgo → alteración → límites. Se guardan todos los pasos.
@@ -36,11 +37,16 @@ Al importar una corrida no se copian los datos: se vuelve a calcular desde la se
 - **Límites.** Techo = media de los máximos de sus especies + envolvente híbrida × (mejor máximo − media) + margen, hasta 100. Compensación: lo que pase de 75 en un atributo resta 40 % a su opuesto (fuerza–velocidad, resistencia–aceleración, energía–agilidad).
 - **Éxito de un cruce.** Compatibilidad × viabilidad de la fuente menos estable. Viabilidad suave `1/(1+e^(−(estabilidad−45)/11))` o por bandas. El riesgo de gestación se sortea aparte: pérdida, retraso, daño o nada.
 - **Desarrollo.** Libre hasta 70 % del potencial; por encima gasta un presupuesto común (40 % del tramo avanzado). Nunca quita puntos.
-- **Carrera.** Nota = media de (atributos × pesos del perfil) × experiencia (hasta +5 %) × ejecución. La categoría pide una nota fija. Carga = intensidad × duración/30 min; el programa libre gasta la mitad.
+- **Puntos de entrenamiento.** Cada sesión da puntos además de lo que mejora cada bestia por correr. Se reparten solos al terminar la carrera entre las que corrieron: primero su desarrollo general, después la carrera en la que cada una más promete. También se puede dar todo a la de mejor futuro, a la menos desarrollada, o repartir a mano. No se gastan en nada más.
+- **Campamento.** Gratis, de 7 a 21 días. Pueden ir juveniles; mientras está fuera, la bestia no corre ni cría.
+- **Carrera.** Nota = media de (atributos × pesos del perfil) × experiencia (hasta +5 %) × ejecución. Cada categoría pide una nota fija (20, 30, 40, 50, 60, 70); por defecto la formación se inscribe en la más alta que supera. Carga = intensidad × duración/30 min; el programa libre gasta la mitad.
 - **Rango visible.** La rutina automática elige con el centro del rango visible, no con el valor real.
 
 ## Archivos
-`criadero/catalogo.js` (especies y parámetros), `genetica.js`, `motor.js` (reloj y acciones), `comparar.js`, `exportar.js`, `carreras.js` (puente con el Race Lab), `validacion.js`, `graficas.js`, `app.js`. Los siete primeros no usan el navegador.
+`criadero/catalogo.js` (especies y parámetros), `genetica.js`, `motor.js` (reloj y acciones), `asistente.js` (recomendaciones), `comparar.js`, `exportar.js`, `carreras.js` (puente con el Race Lab), `validacion.js`, `graficas.js`, `app.js`. Los ocho primeros no usan el navegador.
+
+## Cambios de la 0.1 a la 0.2
+Tras la primera prueba de uso: categorías recalibradas, llegadas independientes de la rutina, campamento sin coste y abierto a juveniles, reparto automático de puntos, motivos y fechas cuando una bestia no está disponible, y asistente. Las corridas guardadas en 0.1 conservan sus condiciones y empiezan de cero; los valores por defecto antiguos pasan a los nuevos. Las cifras de la 0.1 no son comparables con las de la 0.2.
 
 ## Limitaciones
 - El simulador exploratorio v0.1 no se recibió. El importador reconoce nombres de parámetros probables y muestra los que no entiende; falta probarlo con un archivo real.

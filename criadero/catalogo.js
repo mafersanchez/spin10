@@ -2,7 +2,7 @@
 // Origen de cada dato: 'acuerdo' (GDD), 'referencia' (valor de prueba que dan los documentos) o 'propuesta'
 // (lo puso ingeniería porque los documentos lo dejan abierto). Los nombres y perfiles de especie son provisionales.
 
-export const MODELO = 'criadero-lab-0.1';
+export const MODELO = 'criadero-lab-0.2';
 export const ATRIBUTOS = ['fuerza', 'velocidad', 'aceleracion', 'agilidad', 'energia', 'resistencia', 'recuperacion'];
 export const NOMBRE_ATR = { fuerza: 'Fuerza', velocidad: 'Velocidad', aceleracion: 'Aceleración', agilidad: 'Agilidad', energia: 'Capacidad energética', resistencia: 'Resistencia', recuperacion: 'Recuperación' };
 export const CORTO_ATR = { fuerza: 'FUE', velocidad: 'VEL', aceleracion: 'ACE', agilidad: 'AGI', energia: 'ENE', resistencia: 'RES', recuperacion: 'REC' };
@@ -66,8 +66,8 @@ export const PERFILES = {
   resistencia: { nombre: 'Resistencia', peso: { fuerza: 0.1, velocidad: 0.1, aceleracion: 0, agilidad: 0.05, energia: 0.2, resistencia: 0.35, recuperacion: 0.2 } },
   dinamismo: { nombre: 'Dinamismo', peso: { fuerza: 0.1, velocidad: 0.1, aceleracion: 0.2, agilidad: 0.3, energia: 0.05, resistencia: 0.05, recuperacion: 0.2 } },
 };
-/** Nota fija que exige cada categoría (propuesta). No depende del jugador. */
-export const CATEGORIAS = [30, 40, 50, 60, 70, 80];
+/** Nota fija que exige cada categoría (propuesta). No depende del jugador; la 1 está al alcance de las cuatro primeras bestias. */
+export const CATEGORIAS = [20, 30, 40, 50, 60, 70];
 
 /** Compatibilidad entre familias (0–1, simétrica; propuesta). Dentro de la familia: parámetro compatFamilia. */
 const CF = { 'teramorfos|velomorfos': 0.6, 'saurimorfos|teramorfos': 0.45, 'polipodos|teramorfos': 0.5, 'quitinomorfos|teramorfos': 0, 'fleximorfos|teramorfos': 0.25,
@@ -93,12 +93,12 @@ export const PARAMS = [
   n('formacion', 'Calendario', 'Bestias por formación', 4, 4, 6, 'bestias', 'acuerdo', '', E),
   op('politicaFormacion', 'Calendario', 'Quién corre', 'mixta', { mejores: 'Las mejores del perfil', rotar: 'Las menos gastadas', desarrollo: 'Las promesas por desarrollar', mixta: 'Mitad mejores, mitad promesas' }, 'propuesta'),
   n('ejecucion', 'Calendario', 'Ejecución del programa', 100, 0, 100, '%', 'propuesta', 'Pasar de 100 % no da nada.'),
-  n('categoria', 'Calendario', 'Categoría de competición', 2, 1, 6, '', 'propuesta', 'Dificultad fija; no se adapta al jugador.', E),
+  n('categoria', 'Calendario', 'Categoría de competición', 0, 0, 6, '', 'propuesta', '0 = inscribirse en la más alta que la formación supera. Lo que exige cada categoría es fijo.', E),
 
   n('poblacionInicial', 'Adquisición', 'Bestias iniciales', 4, 4, 24, 'bestias', 'referencia', 'De especies distintas.', E),
   op('rarezaInicial', 'Adquisición', 'Rareza inicial', 'comun', { comun: 'Comunes', poco: 'Comunes y poco comunes' }, 'propuesta'),
-  n('regaloSemana', 'Adquisición', 'Regalo en la semana', 0, 0, 260, 'semana', 'referencia', '0 = sin regalo.', E),
-  n('compraCada', 'Adquisición', 'Compra cada', 0, 0, 52, 'semanas', 'referencia', '0 = sin compras automáticas.', E),
+  n('regaloSemana', 'Adquisición', 'Regalo en la semana', 0, 0, 260, 'semana', 'referencia', '0 = sin regalo. Llega al empezar esa semana, con o sin rutina automática.', E),
+  n('compraCada', 'Adquisición', 'Compra cada', 0, 0, 52, 'semanas', 'referencia', '0 = sin compras. Llega al empezar cada tercera semana si pones 3, con o sin rutina automática.', E),
   si('llegaMadura', 'Adquisición', 'Las adquiridas llegan maduras', true, 'propuesta'),
   si('mercadoRaras', 'Adquisición', 'Mercado de raras abierto', false, 'acuerdo'),
   si('mercadoExcepcionales', 'Adquisición', 'Mercado de excepcionales abierto', false, 'acuerdo'),
@@ -171,15 +171,15 @@ export const PARAMS = [
   n('presupuestoAvanzado', 'Desarrollo', 'Presupuesto avanzado', 40, 0, 100, '% del tramo avanzado', 'propuesta', '100 = sin especialización: todo llega al máximo.'),
   n('gananciaSesion', 'Desarrollo', 'Ganancia por sesión', 1.4, 0, 30, 'puntos', 'propuesta', 'En el atributo principal del programa.'),
   n('gananciaOtros', 'Desarrollo', 'Peso de los demás atributos', 0.15, 0, 1, '×', 'propuesta'),
-  n('recursosSesion', 'Desarrollo', 'Recursos libres por sesión', 4, 0, 100, 'recursos', 'propuesta', '1 recurso = 1 punto de atributo.'),
-  op('politicaRecursos', 'Desarrollo', 'Reparto automático', 'mejor', { mejor: 'A la de mejor futuro, en su perfil', parejo: 'A la menos desarrollada', ninguno: 'No repartir' }, 'propuesta'),
+  n('recursosSesion', 'Desarrollo', 'Puntos de entrenamiento por sesión', 4, 0, 100, 'puntos', 'propuesta', 'Se suman a lo que cada bestia gana por correr. No se gastan en nada más.'),
+  op('politicaRecursos', 'Desarrollo', 'Reparto de los puntos', 'formacion', { formacion: 'Solo: entre las que corrieron', mejor: 'Solo: a la de mejor futuro', parejo: 'Solo: a la menos desarrollada', ninguno: 'Los reparto yo' }, 'propuesta', 'Se hace al terminar cada carrera.'),
   n('experienciaMax', 'Desarrollo', 'Ventaja máxima por experiencia', 5, 0, 50, '%', 'propuesta'),
   n('experienciaRitmo', 'Desarrollo', 'Competiciones para dos tercios', 15, 1, 200, 'competiciones', 'propuesta'),
 
   n('campPlazas', 'Campamento', 'Plazas', 2, 0, 20, 'plazas', 'propuesta', '', E),
   n('campDias', 'Campamento', 'Duración por defecto', 14, 7, 21, 'días', 'acuerdo', 'De 7 a 21 días.', E),
-  n('campGanancia', 'Campamento', 'Ganancia por día', 0.6, 0, 10, 'puntos', 'propuesta', 'Repartida en general; toda al foco si es específica.'),
-  n('campCoste', 'Campamento', 'Coste por día', 0.5, 0, 50, 'recursos', 'propuesta'),
+  n('campGanancia', 'Campamento', 'Ganancia por día', 1.5, 0, 10, 'puntos', 'propuesta', 'Repartida en general; toda al foco si es específica.'),
+  si('campJuvenil', 'Campamento', 'Las juveniles pueden ir', true, 'propuesta', 'No pueden correr ni criar hasta madurar, pero sí entrenar.'),
   si('campAuto', 'Campamento', 'Enviar automáticamente', false, 'referencia'),
 
   n('vidaUnica', 'Vida deportiva', 'Vida igual para todas', 0, 0, 1000, 'carga', 'referencia', '0 = la de cada especie. Pruebas: 35, 70, 120.'),

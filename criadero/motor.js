@@ -16,12 +16,19 @@ export const procesoDe = (s, id) => s.cruces.find((c) => c.estado === 'gestacion
 /** Estado de disponibilidad, derivado de fechas y carga. La gestación en curso se informa aparte. */
 export function estado(s, b) {
   if (b.retiro != null) return 'retirada';
-  if (s.dia < b.madura) return 'juvenil';
   if (campamentoDe(s, b)) return 'campamento';
+  if (s.dia < b.madura) return 'juvenil';
   if (s.dia < b.bloqueoHasta) return 'bloqueada';
   return 'disponible';
 }
 export const ESTADOS = { disponible: 'Disponible', bloqueada: 'Bloqueada por cría', juvenil: 'Juvenil', campamento: 'En campamento', retirada: 'Retirada' };
+/** Por qué una bestia no puede correr hoy, con la fecha en que se libera, o null. */
+export function noDisponible(s, b) {
+  const e = estado(s, b);
+  return { juvenil: `es juvenil y madura el día ${b.madura}`, campamento: `está en campamento hasta el día ${campamentoDe(s, b)?.fin}`, bloqueada: `está bloqueada por cría hasta el día ${b.bloqueoHasta}`, retirada: 'está retirada de las carreras' }[e] || null;
+}
+/** Semana y día en curso, contando desde 1 (el día 12 es la semana 2, día 6). */
+export const semanaDe = (dia) => Math.floor(dia / 7) + 1;
 export const disponibles = (s) => s.bestias.filter((b) => estado(s, b) === 'disponible');
 export const nivel = (b) => G.media(ATRIBUTOS.map((k) => b.actual[k]));
 export const nivelPotencial = (b) => G.media(ATRIBUTOS.map((k) => b.potencial[k]));
@@ -68,10 +75,10 @@ function adquirir(s, especie, via) {
 }
 export function crear(config) {
   const err = K.validarConfig(config); if (err.length) { const e = new Error(err.map((x) => x.mensaje).join(' ')); e.errores = err; throw e; }
-  const s = { modelo: K.MODELO, config: K.clonar(config), configInicial: K.clonar(config), dia: 0, contador: 0, bestias: [], muestras: [], cruces: [], campamentos: [], carreras: [], recursos: 0, costeNominal: 0, omitidas: 0, bloqueados: 0, usoPlazas: { asistida: 0, natural: 0, campamento: 0 }, eventos: [], acciones: [], semanas: [], individuos: [], ultimoIntento: -999, seguimiento: true };
+  const s = { modelo: K.MODELO, config: K.clonar(config), configInicial: K.clonar(config), dia: 0, contador: 0, bestias: [], muestras: [], cruces: [], campamentos: [], carreras: [], recursos: 0, costeNominal: 0, omitidas: 0, bloqueados: 0, usoPlazas: { asistida: 0, natural: 0, campamento: 0 }, eventos: [], acciones: [], semanas: [], individuos: [], ultimoIntento: -999, regaloDado: 0, seguimiento: true };
   const p = s.config.p, rng = rngDe(s, 'inicio'), ok = Object.values(s.config.especies).filter((e) => e.rareza === 'comun' || (p.rarezaInicial === 'poco' && e.rareza === 'poco')).map((e) => e.id);
   for (let bolsa = []; s.bestias.length < p.poblacionInicial;) { if (!bolsa.length) bolsa = [...ok]; adquirir(s, bolsa.splice(Math.floor(rng() * bolsa.length), 1)[0], 'inicio'); }
-  foto(s); return s;
+  llegadas(s); foto(s); return s;
 }
 
 /* ---------------- Desarrollo ---------------- */
@@ -80,6 +87,11 @@ export const presupuesto = (p, b) => (p.presupuestoAvanzado / 100) * (1 - p.umbr
 export function margen(p, b, k) {
   const u = (b.potencial[k] * p.umbralGeneral) / 100, libre = Math.max(0, u - b.actual[k]), alto = b.potencial[k] - Math.max(u, b.actual[k]);
   return Math.max(0, libre) + Math.max(0, Math.min(alto, presupuesto(p, b) - b.avanzadoUsado));
+}
+/** Cuántos puntos caben todavía en total. */
+export function cabe(p, b) {
+  const libre = ATRIBUTOS.reduce((a, k) => a + Math.max(0, (b.potencial[k] * p.umbralGeneral) / 100 - b.actual[k]), 0);
+  return libre + Math.max(0, presupuesto(p, b) - b.avanzadoUsado);
 }
 /** Suma puntos sin pasar del potencial; sobre el umbral gasta presupuesto común. Devuelve lo ganado. */
 export function desarrollar(p, b, k, pts) {
@@ -96,9 +108,10 @@ export function noPuedeCriar(s, x) {
   if (!x) return 'Falta elegir una fuente.';
   if (x.id[0] === 'M') return x.estado === 'disponible' ? null : `La muestra ${x.id} está ${x.estado}.`;
   const e = estado(s, x);
-  if (e === 'juvenil') return `${x.nombre} es juvenil hasta el día ${x.madura}.`;
-  if (e === 'campamento') return `${x.nombre} está en campamento.`;
-  if (e === 'bloqueada' || procesoDe(s, x.id)) return `${x.nombre} ya está en una gestación.`;
+  if (e === 'juvenil') return `${x.nombre} es juvenil y madura el día ${x.madura}.`;
+  if (e === 'campamento') return `${x.nombre} está en campamento hasta el día ${campamentoDe(s, x).fin}.`;
+  const pr = procesoDe(s, x.id); if (pr) return `${x.nombre} ya está en una gestación hasta el día ${pr.fin}.`;
+  if (e === 'bloqueada') return `${x.nombre} está bloqueada por cría hasta el día ${x.bloqueoHasta}.`;
   if (s.dia < x.descansoHasta) return `${x.nombre} descansa de criar hasta el día ${x.descansoHasta}.`;
   return null;
 }
@@ -164,16 +177,19 @@ export function elegirFormacion(s, perfil, politica = s.config.p.politicaFormaci
   if (politica === 'mixta') { const m = mej.slice(0, Math.ceil(n / 2)); return [...m, ...por(verde).filter((b) => !m.includes(b)).slice(0, n - m.length)]; }
   return mej.slice(0, n);
 }
+/** Categoría más alta cuya nota alcanza (0 = ninguna). */
+export const categoriaQueSupera = (s, nota) => s.config.categorias.filter((x) => nota >= x).length;
 function correr(s, { programa, duracion, competicion, formacion, ejecucion = 100, categoria = s.config.p.categoria, racelab = null }) {
   const p = s.config.p, P = s.config.programas[programa];
   if (!P) throw new Error('Programa desconocido.');
   if (!(duracion > 0 && duracion <= 600) || !(ejecucion >= 0)) throw new Error('Duración o ejecución inválida.');
-  if (!Number.isInteger(categoria) || !(categoria >= 1 && categoria <= 6)) throw new Error('La categoría va de 1 a 6.');
+  if (!Number.isInteger(categoria) || !(categoria >= 0 && categoria <= 6)) throw new Error('La categoría va de 1 a 6 (0 = automática).');
   const ids = [...new Set(formacion)], eq = ids.map((id) => bestia(s, id));
   if (eq.length < 4 || eq.length > 6) throw new Error('La formación lleva de 4 a 6 bestias.');
   for (const b of eq) if (!b || estado(s, b) !== 'disponible') throw new Error(`${b ? b.nombre : 'Una bestia'} no está disponible.`);
   const ej = Math.min(1, ejecucion / 100), dosis = duracion / p.duracionEstandar, carga = P.intensidad * dosis * (competicion ? 1 : p.cargaLibre / 100);
-  const nota = G.media(eq.map((b) => puntos(s, b, programa))) * (0.7 + 0.3 * ej), exige = s.config.categorias[categoria - 1], gana = competicion ? nota >= exige : null;
+  const nota = G.media(eq.map((b) => puntos(s, b, programa))) * (0.7 + 0.3 * ej); if (categoria === 0) categoria = Math.max(1, categoriaQueSupera(s, nota));
+  const exige = s.config.categorias[categoria - 1], gana = competicion ? nota >= exige : null;
   const ganancia = {};
   for (const b of eq) {
     let g = 0; for (const k of ATRIBUTOS) g += desarrollar(p, b, k, p.gananciaSesion * (P.peso[k] ?? p.gananciaOtros) * dosis * ej);
@@ -181,8 +197,8 @@ function correr(s, { programa, duracion, competicion, formacion, ejecucion = 100
     b.carga = Math.min(b.vida, b.carga + carga); b.baseDesde = s.dia;
     if (b.carga >= b.vida - 1e-9) { b.retiro = s.dia; evento(s, 'retiro', { bestia: b.id, causa: 'carga' }); }
   }
-  s.recursos += p.recursosSesion * dosis * ej;
-  const r = { id: 'R' + (s.carreras.length + 1), dia: s.dia, programa, duracion, competicion: !!competicion, categoria: competicion ? categoria : null, formacion: ids, ejecucion, nota, exige: competicion ? exige : null, gana, carga, ganancia, ...(racelab ? { racelab } : {}) };
+  s.recursos += p.recursosSesion * dosis * ej; const reparto = repartir(s, eq, P);
+  const r = { id: 'R' + (s.carreras.length + 1), dia: s.dia, programa, duracion, competicion: !!competicion, categoria: competicion ? categoria : null, formacion: ids, ejecucion, nota, exige: competicion ? exige : null, gana, carga, ganancia, reparto, ...(racelab ? { racelab } : {}) };
   s.carreras.push(r); evento(s, 'carrera', { carrera: r.id, programa, competicion: r.competicion, gana }); return r;
 }
 
@@ -201,15 +217,26 @@ function autoCarrera(s) {
   const f = elegirFormacion(s, x.programa); // si faltan bestias para el tamaño pedido se corre con las que haya, mínimo 4
   if (f.length < 4) { s.omitidas++; evento(s, 'omitida', { disponibles: f.length }); return; }
   correr(s, { ...x, formacion: f.map((b) => b.id), ejecucion: s.config.p.ejecucion });
-  autoRecursos(s, x.programa);
 }
-function autoRecursos(s) {
-  const p = s.config.p; if (p.politicaRecursos === 'ninguno') return;
-  const reserva = p.campAuto ? p.campCoste * p.campDias : 0; // guarda lo que cuesta el próximo campamento
-  const peso = pesosDe(s, p.objetivo), vivas = s.bestias.filter((b) => ['disponible', 'bloqueada'].includes(estado(s, b)));
-  const futuro = (b) => ponderar(estimado(b), peso) * (0.5 + 0.5 * vidaRestante(b) / b.vida);
-  const orden = p.politicaRecursos === 'mejor' ? vivas.sort((a, b) => futuro(b) - futuro(a) || a.n - b.n) : vivas.sort((a, b) => nivel(a) / nivelPotencial(a) - nivel(b) / nivelPotencial(b) || a.n - b.n);
-  for (const b of orden) for (const k of [...ATRIBUTOS].sort((x, y) => (peso[y] || 0) - (peso[x] || 0))) { if (s.recursos - reserva <= 1e-9) return; s.recursos -= desarrollar(p, b, k, s.recursos - reserva); }
+/** Perfil de carrera en el que una bestia promete más, según lo que ve el jugador. */
+export const vocacion = (s, b) => Object.keys(s.config.perfiles).map((k) => [k, ponderar(estimado(b), pesosDe(s, k))]).sort((x, y) => y[1] - x[1])[0][0];
+/** Reparte solos los puntos de entrenamiento al terminar una carrera. Devuelve lo que recibió cada bestia. */
+function repartir(s, eq, P) {
+  const p = s.config.p, dio = {}; if (p.politicaRecursos === 'ninguno') return dio;
+  const dar = (b, k, x) => { const g = desarrollar(p, b, k, Math.min(x, s.recursos)); s.recursos = Math.max(0, s.recursos - g); if (g > 0) dio[b.id] = (dio[b.id] || 0) + g; };
+  const vivas = s.bestias.filter((b) => ['disponible', 'bloqueada'].includes(estado(s, b))), avance = (b) => nivel(b) / nivelPotencial(b);
+  if (p.politicaRecursos === 'formacion') {
+    // por igual entre las que corrieron: primero el desarrollo general; después, cada una en su mejor carrera
+    const van = eq.filter((b) => b.retiro == null), general = (b, k) => Math.max(0, (b.potencial[k] * p.umbralGeneral) / 100 - b.actual[k]);
+    const dosis = (casos, tope) => { for (let v = 0; v < 20 && s.recursos > 1e-9; v++) { const d = casos.filter(([b, k]) => tope(b, k) > 1e-9), t = d.reduce((a, c) => a + c[2], 0), hay = s.recursos; if (!d.length) return; for (const [b, k, w] of d) dar(b, k, Math.min((hay * w) / t, tope(b, k))); } };
+    dosis(van.flatMap((b) => Object.keys(P.peso).map((k) => [b, k, P.peso[k]])), general);
+    dosis(van.flatMap((b) => ATRIBUTOS.map((k) => [b, k, 1])), general);
+    dosis(van.flatMap((b) => Object.entries(s.config.perfiles[vocacion(s, b)].peso).map(([k, w]) => [b, k, w])), (b, k) => margen(p, b, k));
+  }
+  const peso = pesosDe(s, p.objetivo), futuro = (b) => ponderar(estimado(b), peso) * (0.5 + 0.5 * vidaRestante(b) / b.vida);
+  const orden = p.politicaRecursos === 'mejor' ? vivas.sort((a, b) => futuro(b) - futuro(a) || a.n - b.n) : vivas.sort((a, b) => avance(a) - avance(b) || a.n - b.n);
+  for (const b of orden) for (const k of [...ATRIBUTOS].sort((x, y) => (peso[y] || 0) - (peso[x] || 0))) { if (s.recursos <= 1e-9) return dio; dar(b, k, s.recursos); }
+  return dio;
 }
 function catalogoAbierto(s, tipo) {
   const p = s.config.p;
@@ -224,11 +251,20 @@ export function motivoAdquirir(s, especie, tipo) {
   if (tipo === 'muestra' && s.muestras.filter((m) => m.estado !== 'consumida').length >= p.capacidadMuestras) return 'No queda espacio para muestras.';
   return null;
 }
-function autoAdquirir(s) {
-  const p = s.config.p, sem = Math.floor(s.dia / 7) + 1; if (s.dia % 7 !== 0) return;
+/** Regalo y compras programadas. No dependen de la rutina automática: también llegan al avanzar día a día. */
+function llegadas(s) {
+  const p = s.config.p, sem = semanaDe(s.dia);
   const una = (via) => { const cat = catalogoAbierto(s, 'ejemplar'), tengo = new Set(s.bestias.flatMap((b) => Object.keys(b.asc))), nuevas = cat.filter((e) => !tengo.has(e.id)); adquirir(s, rngDe(s, `compra|${sem}|${via}`).elige(nuevas.length ? nuevas : cat).id, via); };
-  if (p.regaloSemana === sem) una('regalo');
-  if (p.compraCada > 0 && sem % p.compraCada === 0) una('compra');
+  // si el regalo se programa para una semana que ya empezó, llega al día siguiente
+  if (p.regaloSemana > 0 && sem >= p.regaloSemana && s.regaloDado !== p.regaloSemana) { s.regaloDado = p.regaloSemana; una('regalo'); }
+  if (s.dia % 7 === 0 && p.compraCada > 0 && sem % p.compraCada === 0) una('compra');
+}
+/** Próximas llegadas programadas, por fecha: [{dia, via}]. */
+export function proximasLlegadas(s) {
+  const p = s.config.p, r = [];
+  if (p.regaloSemana > 0 && s.regaloDado !== p.regaloSemana) r.push({ via: 'regalo', dia: Math.max(s.dia + 1, (p.regaloSemana - 1) * 7) });
+  if (p.compraCada > 0) { let w = semanaDe(s.dia) + 1; while (w % p.compraCada) w++; r.push({ via: 'compra', dia: (w - 1) * 7 }); }
+  return r.sort((a, b) => a.dia - b.dia);
 }
 function verificarNatural(s) {
   const p = s.config.p; if (!p.naturalActiva || ocupadas(s, 'natural') >= p.naturalPlazas) return;
@@ -241,11 +277,11 @@ function verificarNatural(s) {
   }
 }
 /** Pareja que elegiría la política, usando solo lo que el jugador ve. */
-export function elegirPareja(s, politica = s.config.p.politicaCria) {
+export function elegirPareja(s, politica = s.config.p.politicaCria, cuidarFormacion = true) {
   const p = s.config.p, xs = s.bestias.filter((b) => !noPuedeCriar(s, b)); if (politica === 'ninguna' || xs.length < 2) return null;
   const peso = pesosDe(s, p.objetivo), mapa = mapaDe(s), memo = new Map(), val = new Map(xs.map((b) => [b.id, ponderar(estimado(b), peso)])), rng = rngDe(s, 'pareja|' + s.dia); let mejor = null;
   // no dejar la próxima sesión sin formación por culpa del bloqueo
-  const cercana = Array.from({ length: Math.max(0, p.asistidaBloqueo - 1) }, (_, i) => sesionDelDia(s.config, s.dia + 1 + i)).some(Boolean), libres = disponibles(s).length;
+  const cercana = cuidarFormacion && Array.from({ length: Math.max(0, p.asistidaBloqueo - 1) }, (_, i) => sesionDelDia(s.config, s.dia + 1 + i)).some(Boolean), libres = disponibles(s).length;
   for (let i = 0; i < xs.length; i++) for (let j = i + 1; j < xs.length; j++) {
     const a = xs[i], b = xs[j], ex = probabilidadCria(s, a, b); if (ex <= 0) continue;
     if (cercana && libres - [a, b].filter((x) => estado(s, x) === 'disponible').length < 4) continue;
@@ -264,21 +300,26 @@ function autoAsistida(s) {
     iniciarCruce(s, 'asistida', m.a, m.b, alter); s.ultimoIntento = s.dia;
   }
 }
+export const campPlazasLibres = (s) => s.config.p.campPlazas - s.campamentos.filter((c) => !c.hecho).length;
+/** Por qué una bestia no puede ir hoy a campamento, o null. */
+export function noPuedeCampamento(s, b) {
+  if (!b) return 'Falta elegir una bestia.';
+  const e = estado(s, b); if (e !== 'disponible' && !(e === 'juvenil' && s.config.p.campJuvenil)) return `${b.nombre} ${noDisponible(s, b)}.`;
+  return campPlazasLibres(s) > 0 ? null : 'No hay plazas de campamento libres.';
+}
 function enviarCampamento(s, id, foco, dias) {
-  const p = s.config.p, b = bestia(s, id);
-  if (!b || estado(s, b) !== 'disponible') throw new Error('Esa bestia no está disponible.');
+  const b = bestia(s, id), m = noPuedeCampamento(s, b); if (m) throw new Error(m);
   if (!Number.isInteger(dias) || dias < 7 || dias > 21) throw new Error('El campamento dura de 7 a 21 días.');
   if (foco !== 'general' && !ATRIBUTOS.includes(foco)) throw new Error('Foco desconocido.');
-  if (s.campamentos.filter((c) => !c.hecho).length >= p.campPlazas) throw new Error('No hay plazas de campamento libres.');
-  if (s.recursos < p.campCoste * dias - 1e-9) throw new Error(`Faltan recursos: cuesta ${(p.campCoste * dias).toFixed(1)}.`);
-  s.recursos -= p.campCoste * dias;
-  s.campamentos.push({ id: 'K' + (s.campamentos.length + 1), bestia: id, inicio: s.dia, fin: s.dia + dias, foco, coste: p.campCoste * dias, hecho: false, ganancia: 0 }); evento(s, 'campamento', { bestia: id, foco, dias });
+  s.campamentos.push({ id: 'K' + (s.campamentos.length + 1), bestia: id, inicio: s.dia, fin: s.dia + dias, foco, hecho: false, ganancia: 0 }); evento(s, 'campamento', { bestia: id, foco, dias });
 }
-function autoCampamento(s) {
-  const p = s.config.p; if (!p.campAuto) return;
-  const d = disponibles(s).filter((b) => nivel(b) / nivelPotencial(b) < p.umbralGeneral / 100 - 0.02 && !procesoDe(s, b.id)).sort((a, b) => nivelPotencial(b) - nivelPotencial(a) || a.n - b.n);
-  for (const b of d) { if (disponibles(s).length <= p.formacion || s.recursos < p.campCoste * p.campDias || s.campamentos.filter((c) => !c.hecho).length >= p.campPlazas) return; enviarCampamento(s, b.id, 'general', p.campDias); }
+/** Candidata a campamento: juveniles primero (no pueden hacer otra cosa) y luego las que sobran de la formación. */
+export function candidataCampamento(s) {
+  const p = s.config.p; if (campPlazasLibres(s) <= 0) return null;
+  const verdes = s.bestias.filter((b) => !noPuedeCampamento(s, b) && !procesoDe(s, b.id) && nivel(b) / nivelPotencial(b) < p.umbralGeneral / 100 - 0.02), por = (xs) => xs.sort((a, b) => nivel(a) / nivelPotencial(a) - nivel(b) / nivelPotencial(b) || a.n - b.n)[0];
+  return por(verdes.filter((b) => estado(s, b) === 'juvenil')) || (disponibles(s).length > p.formacion ? por(verdes) : null) || null;
 }
+function autoCampamento(s) { if (!s.config.p.campAuto) return; for (let b; (b = candidataCampamento(s));) enviarCampamento(s, b.id, 'general', s.config.p.campDias); }
 function volverCampamento(s, c) {
   const p = s.config.p, b = bestia(s, c.bestia), tot = p.campGanancia * (c.fin - c.inicio); c.hecho = true;
   c.ganancia = c.foco === 'general' ? ATRIBUTOS.reduce((a, k) => a + desarrollar(p, b, k, tot / ATRIBUTOS.length), 0) : desarrollar(p, b, c.foco, tot);
@@ -291,14 +332,15 @@ function pasarDia(s, auto) {
   s.usoPlazas.asistida += ocupadas(s, 'asistida'); s.usoPlazas.natural += ocupadas(s, 'natural'); s.usoPlazas.campamento += s.campamentos.filter((c) => !c.hecho).length;
   s.dia++;
   for (const c of s.cruces.filter((x) => x.estado === 'gestacion' && x.fin <= s.dia)) resolverCruce(s, c);
-  for (const b of s.bestias) if (antes.get(b.id) === 'juvenil' && s.dia >= b.madura) evento(s, 'madurez', { bestia: b.id });
+  for (const b of s.bestias) if (antes.has(b.id) && b.madura === s.dia && b.retiro == null) evento(s, 'madurez', { bestia: b.id });
   for (const c of s.campamentos) if (!c.hecho && c.fin <= s.dia) volverCampamento(s, c);
   for (const b of s.bestias) if (antes.get(b.id) === 'bloqueada' && s.dia >= b.bloqueoHasta) evento(s, 'liberacion', { bestia: b.id });
-  if (auto) rutina(s, true);
+  llegadas(s);
+  if (auto) rutina(s);
   else verificarNatural(s);
   if (s.dia % 7 === 0) foto(s);
 }
-function rutina(s) { autoAdquirir(s); autoCarrera(s); verificarNatural(s); autoAsistida(s); autoCampamento(s); }
+function rutina(s) { autoCarrera(s); verificarNatural(s); autoAsistida(s); autoCampamento(s); }
 
 /* ---------------- Foto semanal ---------------- */
 export const TRAMOS = ['<50', '50–60', '60–70', '70–80', '80–90', '90–100', 'fuera'];
@@ -307,11 +349,12 @@ const mediaAtr = (xs, campo) => Object.fromEntries(ATRIBUTOS.map((k) => [k, G.me
 export function resumen(s) {
   const B = s.bestias, vivas = B.filter((b) => b.retiro == null), est = Object.fromEntries(Object.keys(ESTADOS).map((k) => [k, 0])), hist = TRAMOS.map(() => 0);
   for (const b of B) { est[estado(s, b)]++; } for (const b of vivas) hist[tramoDe(nivel(b))]++;
-  const d = disponibles(s), n = s.config.p.formacion, top = {}, plantel = {}, maduras = vivas.filter((b) => ['disponible', 'bloqueada'].includes(estado(s, b))), prof = {}, cat = {}, res = {};
+  const d = disponibles(s), n = s.config.p.formacion, top = {}, plantel = {}, supera = {}, maduras = vivas.filter((b) => ['disponible', 'bloqueada'].includes(estado(s, b))), prof = {}, cat = {}, res = {};
   for (const k of Object.keys(s.config.perfiles)) {
     const o = d.map((b) => puntos(s, b, k)).sort((a, b) => b - a); top[k] = o.length >= 4 ? G.media(o.slice(0, n)) : null;
     // plantel: igual, pero cuenta también a las bloqueadas unos días por cría (compara sin castigar el día de la foto)
     plantel[k] = maduras.length >= 4 ? G.media(maduras.map((b) => puntos(s, b, k)).sort((a, b) => b - a).slice(0, n)) : null;
+    supera[k] = plantel[k] == null ? null : categoriaQueSupera(s, plantel[k]);
     const c = o.length >= 4 ? s.config.categorias.filter((x) => top[k] >= x).length : 0; cat[k] = c;
     prof[k] = o.length > n ? G.media(o.slice(n, 2 * n)) : null; res[k] = o.length > n ? o.slice(n).filter((x) => x >= 0.9 * o[n - 1]).length : 0;
   }
@@ -321,7 +364,7 @@ export function resumen(s) {
     dia: s.dia, semana: Math.round(s.dia / 7), total: B.length, vivas: vivas.length, nacidas: B.filter((b) => b.origen === 'nacida').length, adquiridas: B.filter((b) => b.origen === 'adquirida').length, estados: est,
     gestaciones: s.cruces.filter((c) => c.estado === 'gestacion').length, puras: puras.length, hibridas: B.length - puras.length, especies: new Set(B.flatMap((b) => Object.keys(b.asc))).size, familias: new Set(B.flatMap((b) => Object.keys(b.asc).map((e) => s.config.especies[e].familia))).size,
     nivel: G.media(vivas.map(nivel)), potencial: G.media(vivas.map(nivelPotencial)), mejorPotencial: B.length ? Math.max(...B.map(nivelPotencial)) : 0, actualAtr: mediaAtr(vivas, 'actual'), potencialAtr: mediaAtr(vivas, 'potencial'), hist,
-    top, plantel, categoria: cat, banca: prof, reservas: res, vidaTop: d.length ? G.media([...d].sort((a, b) => puntos(s, b, s.config.p.objetivo) - puntos(s, a, s.config.p.objetivo)).slice(0, n).map((b) => vidaRestante(b) / b.vida)) : null,
+    top, plantel, supera, categoria: cat, banca: prof, reservas: res, vidaTop: d.length ? G.media([...d].sort((a, b) => puntos(s, b, s.config.p.objetivo) - puntos(s, a, s.config.p.objetivo)).slice(0, n).map((b) => vidaRestante(b) / b.vida)) : null,
     futuro: G.media(vivas.map((b) => ponderar(b.potencial, pesosDe(s, s.config.p.objetivo))).sort((a, b) => b - a).slice(0, n)),
     F: G.media(vivas.map((b) => b.F)), estabilidad: G.media(vivas.map((b) => b.estabilidad)), generacion: Math.max(0, ...B.map((b) => b.gen)),
     asistidas: ter.filter((c) => c.modo === 'asistida').length, asistidasOk: nac.filter((c) => c.modo === 'asistida').length, naturales: ter.filter((c) => c.modo === 'natural').length, naturalesOk: nac.filter((c) => c.modo === 'natural').length,
@@ -349,7 +392,7 @@ const ACC = {
     if (a.alter) { if (!s.config.p.infraAlteracion) throw new Error('Falta la infraestructura de alteración dirigida.'); if (!ATRIBUTOS.includes(a.alter.atributo) || !(a.alter.mejora >= 0 && a.alter.mejora <= s.config.p.alterMax)) throw new Error('Alteración inválida.'); }
     return iniciarCruce(s, 'asistida', x, y, a.alter);
   },
-  asignar(s, a) { const b = bestia(s, a.bestia); if (!b || b.retiro != null) throw new Error('Esa bestia no puede entrenar.'); if (!ATRIBUTOS.includes(a.atributo) || !(a.puntos > 0)) throw new Error('Asignación inválida.'); const g = desarrollar(s.config.p, b, a.atributo, Math.min(a.puntos, s.recursos)); s.recursos -= g; evento(s, 'asignacion', { bestia: b.id, atributo: a.atributo, puntos: g }); return g; },
+  asignar(s, a) { const b = bestia(s, a.bestia); if (!b || b.retiro != null) throw new Error('Una bestia retirada ya no entrena.'); if (!ATRIBUTOS.includes(a.atributo) || !(a.puntos > 0)) throw new Error('Asignación inválida.'); const g = desarrollar(s.config.p, b, a.atributo, Math.min(a.puntos, s.recursos)); s.recursos -= g; evento(s, 'asignacion', { bestia: b.id, atributo: a.atributo, puntos: g }); return g; },
   campamento: (s, a) => enviarCampamento(s, a.bestia, a.foco, a.dias),
   adquirir(s, a) { const m = motivoAdquirir(s, a.especie, 'ejemplar'); if (m) throw new Error(m); return adquirir(s, a.especie, 'laboratorio'); },
   muestra(s, a) {

@@ -7,7 +7,9 @@ import { media } from './genetica.js';
 const o = (x, k) => (k === 'global' ? (Object.values(x).some((v) => v == null) ? null : media(Object.values(x))) : x[k]);
 export const METRICAS = {
   plantel: { nombre: 'Nota de las mejores maduras (perfil objetivo)', f: (x, k) => o(x.plantel, k) },
+  todos: { nombre: 'Nota de las mejores maduras (media de los cuatro perfiles)', f: (x) => o(x.plantel, 'global') },
   top: { nombre: 'Nota de la mejor formación disponible (perfil objetivo)', f: (x, k) => o(x.top, k) },
+  supera: { nombre: 'Categoría que supera (perfil objetivo)', f: (x, k) => o(x.supera, k) },
   futuro: { nombre: 'Potencial de las cuatro mejores (perfil objetivo)', f: (x) => x.futuro },
   nivel: { nombre: 'Nivel medio de las activas', f: (x) => x.nivel },
   potencial: { nombre: 'Potencial medio de las activas', f: (x) => x.potencial },

@@ -7,6 +7,7 @@ import * as M from '../criadero/motor.js';
 import * as X from '../criadero/exportar.js';
 import * as C from '../criadero/carreras.js';
 import { validarEscenario, simular } from '../lab/motor.js';
+import { consejos } from '../criadero/asistente.js';
 import { repetir, diferencias } from '../criadero/comparar.js';
 
 for (const [id, nombre, f] of PRUEBAS) test(`${id} · ${nombre}`, f);
@@ -47,4 +48,18 @@ test('Race Lab: la formación es un escenario válido y su resultado se puede le
 test('comparación: una sola diferencia y resúmenes completos', async () => {
   const a = K.configBase(), b = K.clonar(a); a.p.semanas = b.p.semanas = 8; b.p.vidaUnica = 35; assert.deepEqual(diferencias(a, b).map((x) => x.clave), ['vidaUnica']);
   const r = [await repetir(a, 3), await repetir(b, 3)]; assert.equal(r[0].series.nivel.length, 9); assert.ok(!/NaN|undefined/.test(X.reporteComparacion(r) + X.csvComparacion(r)));
+});
+test('asistente: carrera, cría, puntos, campamento y llegadas; y cada acción que propone es válida', () => {
+  const c = K.configBase({ p: { regaloSemana: 2, politicaRecursos: 'ninguno', compatFamilia: 100 } }); for (const k in c.compat) c.compat[k] = 1;
+  const s = M.crear(c), de = (id) => consejos(s).find((x) => x.id === id);
+  assert.match(de('carrera').texto, /4 bestias disponibles/); assert.match(de('cria').texto, /4 bestias listas para criar/); assert.match(de('cria').detalle, /te quedan 2 para correr/); assert.match(de('llegada').texto, /regalo llega el día 7/);
+  M.hacer(s, { tipo: 'correr', programa: 'fuerza', duracion: 30, competicion: true, formacion: s.bestias.map((b) => b.id) }); assert.match(de('puntos').texto, /acumulado 4 puntos/);
+  M.hacer(s, { tipo: 'cruzar', fuentes: de('cria').accion.fuentes }); assert.match(de('carrera').texto, /no puedes correr/); assert.match(de('carrera').detalle, /día 2/);
+  for (let i = 0; i < 200; i++) { M.hacer(s, { tipo: 'avanzar', dias: 1, auto: i % 3 > 0 }); for (const x of consejos(s)) { assert.ok(!/undefined|NaN|null|Infinity/.test(x.texto + x.detalle), x.texto + x.detalle); if (x.accion?.hacer) M.hacer(s, x.accion.hacer); if (x.accion?.fuentes) assert.equal(M.motivoCruce(s, ...x.accion.fuentes.map((f) => M.bestia(s, f))), null); } }
+  assert.ok(s.campamentos.length > 0);
+});
+test('versión anterior: se conservan las condiciones elegidas y se actualizan los valores por defecto', () => {
+  const v = K.configBase(); Object.assign(v.p, { categoria: 2, politicaRecursos: 'mejor', campGanancia: 0.6, campCoste: 0.5, vidaUnica: 70 }); delete v.p.campJuvenil; v.categorias = [30, 40, 50, 60, 70, 80];
+  const r = X.migrar(X.condicionesDe(v, [{ tipo: 'parametro', clave: 'regaloSemana', valor: 2 }]), 'criadero-lab-0.1').config;
+  assert.deepEqual(K.validarConfig(r), []); assert.deepEqual([r.p.categoria, r.p.politicaRecursos, r.p.campGanancia, r.p.vidaUnica, r.p.regaloSemana, r.categorias[0], r.p.campCoste], [0, 'formacion', 1.5, 70, 2, 20, undefined]);
 });
