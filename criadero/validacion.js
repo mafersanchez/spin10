@@ -90,6 +90,9 @@ export const PRUEBAS = [
   ['T28', 'Metas de progresión con el escenario objetivo', () => {
     let mejor = 0, abre = 0, mad = 0, lleno = []; const N = 6; for (let i = 1; i <= N; i++) { const c = K.configDe('PROGRESION'); c.semilla = i; Object.assign(c.p, { semanas: 52, premioAuto: true }); const s = M.simular(c); mejor += s.semanas[26].mejorNivel / N; mad += s.semanas[52].madurez / N; if (s.legendarias) abre++;
       const f = M.crear(quieto({ vidaUnica: 500 })), ini = f.bestias.map((b) => b.id); for (let w = 1; w <= 20; w++) { dias(f, 7, true); if (f.bestias.filter((b) => ini.includes(b.id)).every((b) => M.cabe(f.config.p, b) < 0.03 * 7 * M.nivelPotencial(b))) { lleno.push(w); break; } } }
-    exige(mejor >= 70, `mejor bestia en la semana 26: ${mejor}`); exige(mad >= 0.9, `madurez en la semana 52: ${mad}`); exige(abre >= N / 2, `legendarias en ${abre} de ${N}`); exige(lleno.every((w) => w >= 11 && w <= 15) && lleno.length === N, `desarrollo completo en las semanas ${lleno}`); }],
+    exige(mejor >= 70, `mejor bestia en la semana 26: ${mejor}`); exige(mad >= 0.9, `madurez en la semana 52: ${mad}`); exige(abre >= N / 2, `legendarias en ${abre} de ${N}`); exige(lleno.every((w) => w >= 7 && w <= 11) && lleno.length === N, `desarrollo completo corriendo siempre, en las semanas ${lleno}`); }],
+  ['T29', 'Correr desarrolla al menos el triple que el campamento, partiendo de lo mismo', () => {
+    let co = 0, ca = 0; for (let i = 1; i <= 3; i++) { const c = quieto({ campPlazas: 4 }); c.semilla = i; const x = M.crear(c), y = M.crear(c), n0 = x.bestias.map(M.nivel); dias(x, 14, true); for (const b of y.bestias) M.hacer(y, { tipo: 'campamento', bestia: b.id, foco: 'general', dias: 14 }); dias(y, 15); x.bestias.forEach((b, j) => { co += M.nivel(b) - n0[j]; }); y.bestias.forEach((b, j) => { ca += M.nivel(b) - n0[j]; }); }
+    exige(ca > 0 && co >= 3 * ca, `corriendo ${co}, campamento ${ca}`); }],
 ];
 export function validar(alTerminar) { return PRUEBAS.map(([id, nombre, f]) => { let r; try { f(); r = { id, nombre, ok: true }; } catch (e) { r = { id, nombre, ok: false, error: e.message }; } alTerminar?.(r); return r; }); }

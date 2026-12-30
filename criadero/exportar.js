@@ -102,9 +102,10 @@ function importarV01(d) {
   } };
   ver(d, '', 0); return { config: c, usados, ajenos };
 }
-const ANTES_03 = { umbralGeneral: 90, campGanancia: 1.5, topeAdquisicion: 88 };
+const ANTES_04 = { gananciaSesion: 0.8, campGanancia: 2.5 };
+const ANTES_03 = { gananciaSesion: 0.8, umbralGeneral: 90, campGanancia: 1.5, topeAdquisicion: 88 };
 const ANTES_02 = { campGanancia: 1.5, sesionesSemana: 3, umbralGeneral: 70, gananciaSesion: 1.4 };
-const ANTES = { 'criadero-lab-0.1': { p: { ...ANTES_02, categoria: 2, politicaRecursos: 'mejor', campGanancia: 0.6 }, categorias: [30, 40, 50, 60, 70, 80] }, 'criadero-lab-0.2': { p: ANTES_02, categorias: null }, 'criadero-lab-0.3': { p: { ...ANTES_03, premioRetiro: 8 }, categorias: null }, 'criadero-lab-0.3.1': { p: ANTES_03, categorias: null } };
+const ANTES = { 'criadero-lab-0.1': { p: { ...ANTES_02, categoria: 2, politicaRecursos: 'mejor', campGanancia: 0.6 }, categorias: [30, 40, 50, 60, 70, 80] }, 'criadero-lab-0.2': { p: ANTES_02, categorias: null }, 'criadero-lab-0.3': { p: { ...ANTES_03, premioRetiro: 8 }, categorias: null }, 'criadero-lab-0.3.1': { p: ANTES_03, categorias: null }, 'criadero-lab-0.4': { p: ANTES_04, categorias: null } };
 /** Valores que traía el escenario PROGRESION en la 0.3 y la 0.3.1: si nadie los tocó, pasan a los de ahora. */
 const PROGRESION_03 = { mejoraAdquisicion: 45, mejoraCria: 50 };
 /** Pasa una configuración de otra versión a la actual: completa lo que falta, quita lo que ya no existe y cambia los valores por defecto que cambiaron (no los que eligió la persona). */

@@ -61,10 +61,11 @@ test('asistente: carrera, cría, puntos, campamento y llegadas; y cada acción q
 test('versión anterior: se conservan las condiciones elegidas y se actualizan los valores por defecto', () => {
   const v = K.configBase(); Object.assign(v.p, { categoria: 2, politicaRecursos: 'mejor', campGanancia: 0.6, campCoste: 0.5, vidaUnica: 70 }); delete v.p.campJuvenil; v.categorias = [30, 40, 50, 60, 70, 80];
   const r = X.migrar(X.condicionesDe(v, [{ tipo: 'parametro', clave: 'regaloSemana', valor: 2 }]), 'criadero-lab-0.1').config;
-  assert.deepEqual(K.validarConfig(r), []); assert.deepEqual([r.p.categoria, r.p.politicaRecursos, r.p.campGanancia, r.p.vidaUnica, r.p.regaloSemana, r.categorias[0], r.p.campCoste], [0, 'formacion', 2.5, 70, 2, 20, undefined]);
-  const w = K.configBase(); Object.assign(w.p, { sesionesSemana: 3, umbralGeneral: 85, gananciaSesion: 1.4 }); delete w.p.premioRetiro; const q = X.migrar(w, 'criadero-lab-0.2').config; assert.deepEqual(K.validarConfig(q), []); assert.deepEqual([q.p.sesionesSemana, q.p.umbralGeneral, q.p.gananciaSesion, q.p.premioRetiro], [3.5, 85, 0.8, 30]);
+  assert.deepEqual(K.validarConfig(r), []); assert.deepEqual([r.p.categoria, r.p.politicaRecursos, r.p.campGanancia, r.p.vidaUnica, r.p.regaloSemana, r.categorias[0], r.p.campCoste], [0, 'formacion', 0.8, 70, 2, 20, undefined]);
+  const w = K.configBase(); Object.assign(w.p, { sesionesSemana: 3, umbralGeneral: 85, gananciaSesion: 1.4 }); delete w.p.premioRetiro; const q = X.migrar(w, 'criadero-lab-0.2').config; assert.deepEqual(K.validarConfig(q), []); assert.deepEqual([q.p.sesionesSemana, q.p.umbralGeneral, q.p.gananciaSesion, q.p.premioRetiro], [3.5, 85, 1.6, 30]);
   const z = K.configDe('PROGRESION'); Object.assign(z.p, { umbralGeneral: 90, campGanancia: 1.5, topeAdquisicion: 88, mejoraAdquisicion: 45, mejoraCria: 65 }); const t = X.migrar(z, 'criadero-lab-0.3.1').config;
-  assert.deepEqual([t.p.umbralGeneral, t.p.campGanancia, t.p.topeAdquisicion, t.p.mejoraAdquisicion, t.p.mejoraCria], [95, 2.5, 94, 30, 65]);
+  assert.deepEqual([t.p.umbralGeneral, t.p.campGanancia, t.p.topeAdquisicion, t.p.mejoraAdquisicion, t.p.mejoraCria], [95, 0.8, 94, 30, 65]);
+  const y = K.configDe('PROGRESION'); Object.assign(y.p, { gananciaSesion: 0.8, campGanancia: 3 }); const u = X.migrar(y, 'criadero-lab-0.4').config; assert.deepEqual([u.p.gananciaSesion, u.p.campGanancia], [1.6, 3]);
 });
 test('madurez: las mejores bestias, tantas como lleva una formación, frente al techo de la escala', () => {
   const s = M.crear(K.configDe('PROGRESION')), n = s.config.p.formacion, v = s.bestias.map(M.nivel).sort((a, b) => b - a).slice(0, n);

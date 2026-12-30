@@ -351,6 +351,11 @@ export function candidataCampamento(s) {
 function autoCampamento(s) { if (!s.config.p.campAuto) return; for (let b; (b = candidataCampamento(s));) enviarCampamento(s, b.id, 'general', s.config.p.campDias); }
 /** Puntos que da un campamento. Igual que correr, rinde más cuanto mayor es el potencial. */
 export const campamentoRinde = (s, b, dias) => (s.config.p.campGanancia * dias * nivelPotencial(b)) / 50;
+/** Puntos que ganaría la misma bestia corriendo todas las sesiones en esos días (media de los programas, competiciones de duración estándar, formación completa). Para comparar con el campamento. */
+export function carreraRinde(s, b, dias) {
+  const p = s.config.p, ses = (p.sesionesSemana * dias) / 7, porCorrer = G.media(Object.values(s.config.programas).map((P) => ATRIBUTOS.reduce((a, k) => a + ((P.peso[k] ?? p.gananciaOtros) * b.potencial[k]) / 50, 0))) * p.gananciaSesion;
+  return ses * (porCorrer + (p.politicaRecursos === 'formacion' ? p.recursosSesion / p.formacion : 0));
+}
 function volverCampamento(s, c) {
   const p = s.config.p, b = bestia(s, c.bestia), tot = campamentoRinde(s, b, c.fin - c.inicio); c.hecho = true;
   c.ganancia = c.foco === 'general' ? ATRIBUTOS.reduce((a, k) => a + desarrollar(p, b, k, tot / ATRIBUTOS.length), 0) : desarrollar(p, b, c.foco, tot);

@@ -1,6 +1,6 @@
 # Laboratorio de criadero · guía técnica
 
-Página: `/criadero.html`. Modelo `criadero-lab-0.4`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
+Página: `/criadero.html`. Modelo `criadero-lab-0.5`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
 
 **Objetivo:** comprobar si crecer, entrenar, elegir, reproducir, especializar y renovar bestias produce decisiones valiosas durante meses. Es un instrumento para medir reglas, no el juego.
 
@@ -43,7 +43,7 @@ Al importar una corrida no se copian los datos: se vuelve a calcular desde la se
 - **Retiro.** Deja 30 puntos para la bestia que elija el jugador (lo que no le quepa queda para otra), si la retirada usó al menos la mitad de su vida deportiva (así no conviene criar y retirar solo por los puntos).
 - **Legendarias.** Son las que el GDD llama excepcionales. Se desbloquean al superar una carrera de nota 70; desde ahí la siguiente llegada programada es una de ellas.
 - **Madurez.** Nivel medio de las mejores bestias (tantas como lleva una formación) frente al máximo de la escala: 91,4 con los valores actuales, porque la compensación entre opuestos resta.
-- **Campamento.** Gratis, de 7 a 21 días. Da 2,5 puntos por día a una bestia de potencial 50; crece con el potencial. La rutina manda primero a las de mayor potencial visible. Pueden ir juveniles; mientras está fuera, la bestia no corre ni cría.
+- **Campamento.** Gratis, de 7 a 21 días. Da 0,8 puntos por día a una bestia de potencial 50; crece con el potencial. La rutina manda primero a las de mayor potencial visible. Pueden ir juveniles; mientras está fuera, la bestia no corre ni cría.
 - **Carrera.** Nota = media de (atributos × pesos del perfil) × experiencia (hasta +5 %) × ejecución. Cada categoría pide una nota fija (20, 30, 40, 50, 60, 70); por defecto la formación se inscribe en la más alta que supera. Carga = intensidad × duración/30 min; el programa libre gasta la mitad.
 - **Rango visible.** La rutina automática elige con el centro del rango visible, no con el valor real.
 
@@ -58,6 +58,9 @@ Progresión pedida por Mafer: 3,5 sesiones por semana, potencial completo en 12 
 
 ## Cambios de la 0.3.1 a la 0.4
 Meta nueva de Mafer: 90 % de madurez en la semana 52. Desarrollo libre de 90 a 95 %, campamento de 1,5 a 2,5 puntos por día y proporcional al potencial, tope de mejora de 88 a 94. En *Progresión objetivo*, la mejora de compras baja de 45 a 30 % y la de crías de 50 a 30 %, para que la subida dure todo el año. La página muestra la madurez y T28 también la vigila. Las corridas guardadas conservan lo que se cambió a mano y empiezan de cero.
+
+## Cambios de la 0.4 a la 0.5
+Correr desarrolla unas 4 veces más que el campamento (antes, 0,8 veces): ganancia por sesión de 0,8 a 1,6 y campamento de 2,5 a 0,8 puntos por día. La prueba T29 vigila que sea al menos el triple. En Entrenamiento se ve cuánto ganaría la misma bestia corriendo. T28 mide ahora el desarrollo de la que corre siempre (7 a 11 semanas).
 
 ## Limitaciones
 - El simulador exploratorio v0.1 no se recibió. El importador reconoce nombres de parámetros probables y muestra los que no entiende; falta probarlo con un archivo real.

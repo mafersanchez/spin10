@@ -2,7 +2,7 @@
 // Origen de cada dato: 'acuerdo' (GDD), 'referencia' (valor de prueba que dan los documentos) o 'propuesta'
 // (lo puso ingeniería porque los documentos lo dejan abierto). Los nombres y perfiles de especie son provisionales.
 
-export const MODELO = 'criadero-lab-0.4';
+export const MODELO = 'criadero-lab-0.5';
 export const ATRIBUTOS = ['fuerza', 'velocidad', 'aceleracion', 'agilidad', 'energia', 'resistencia', 'recuperacion'];
 export const NOMBRE_ATR = { fuerza: 'Fuerza', velocidad: 'Velocidad', aceleracion: 'Aceleración', agilidad: 'Agilidad', energia: 'Capacidad energética', resistencia: 'Resistencia', recuperacion: 'Recuperación' };
 export const CORTO_ATR = { fuerza: 'FUE', velocidad: 'VEL', aceleracion: 'ACE', agilidad: 'AGI', energia: 'ENE', resistencia: 'RES', recuperacion: 'REC' };
@@ -174,7 +174,7 @@ export const PARAMS = [
   n('actualAdquirida', 'Desarrollo', 'Desarrollo al adquirirla', 50, 0, 100, '% del potencial', 'propuesta'),
   n('umbralGeneral', 'Desarrollo', 'Desarrollo general libre', 95, 0, 100, '% del potencial', 'propuesta'),
   n('presupuestoAvanzado', 'Desarrollo', 'Presupuesto avanzado', 40, 0, 100, '% del tramo avanzado', 'propuesta', '100 = sin especialización: todo llega al máximo.'),
-  n('gananciaSesion', 'Desarrollo', 'Ganancia por sesión', 0.8, 0, 30, 'puntos', 'propuesta', 'En el atributo principal del programa.'),
+  n('gananciaSesion', 'Desarrollo', 'Ganancia por sesión', 1.6, 0, 30, 'puntos', 'propuesta', 'En el atributo principal del programa.'),
   n('gananciaOtros', 'Desarrollo', 'Peso de los demás atributos', 0.15, 0, 1, '×', 'propuesta'),
   n('recursosSesion', 'Desarrollo', 'Puntos de entrenamiento por sesión', 4, 0, 100, 'puntos', 'propuesta', 'Se suman a lo que cada bestia gana por correr. No se gastan en nada más.'),
   op('politicaRecursos', 'Desarrollo', 'Reparto de los puntos', 'formacion', { formacion: 'Solo: entre las que corrieron', mejor: 'Solo: a la de mejor futuro', parejo: 'Solo: a la menos desarrollada', ninguno: 'Los reparto yo' }, 'propuesta', 'Se hace al terminar cada carrera.'),
@@ -183,7 +183,7 @@ export const PARAMS = [
 
   n('campPlazas', 'Campamento', 'Plazas', 2, 0, 20, 'plazas', 'propuesta', '', E),
   n('campDias', 'Campamento', 'Duración por defecto', 14, 7, 21, 'días', 'acuerdo', 'De 7 a 21 días.', E),
-  n('campGanancia', 'Campamento', 'Ganancia por día', 2.5, 0, 10, 'puntos', 'propuesta', 'Para una bestia de potencial 50; crece con el potencial. Repartida en general; toda al foco si es específica.'),
+  n('campGanancia', 'Campamento', 'Ganancia por día', 0.8, 0, 10, 'puntos', 'propuesta', 'Correr debe desarrollar bastante más: con estos valores, unas 4 veces por semana. Para una bestia de potencial 50; crece con el potencial. Repartida en general; toda al foco si es específica.'),
   si('campJuvenil', 'Campamento', 'Las juveniles pueden ir', true, 'propuesta', 'No pueden correr ni criar hasta madurar, pero sí entrenar.'),
   si('campAuto', 'Campamento', 'Enviar automáticamente', false, 'referencia'),
 
