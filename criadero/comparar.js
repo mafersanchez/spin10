@@ -11,6 +11,7 @@ export const METRICAS = {
   top: { nombre: 'Nota de la mejor formación disponible (perfil objetivo)', f: (x, k) => o(x.top, k) },
   supera: { nombre: 'Categoría que supera (perfil objetivo)', f: (x, k) => o(x.supera, k) },
   futuro: { nombre: 'Potencial de las cuatro mejores (perfil objetivo)', f: (x) => x.futuro },
+  madurez: { nombre: 'Madurez del juego (0–1)', f: (x) => x.madurez, dec: 2 },
   mejorNivel: { nombre: 'Nivel de la mejor bestia', f: (x) => x.mejorNivel },
   sobre70: { nombre: 'Bestias de nivel 70 o más', f: (x) => x.sobre70 },
   legendarias: { nombre: 'Legendarias desbloqueadas (0–1)', f: (x) => x.legendarias, dec: 2 },

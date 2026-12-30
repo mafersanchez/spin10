@@ -2,7 +2,7 @@
 // Origen de cada dato: 'acuerdo' (GDD), 'referencia' (valor de prueba que dan los documentos) o 'propuesta'
 // (lo puso ingeniería porque los documentos lo dejan abierto). Los nombres y perfiles de especie son provisionales.
 
-export const MODELO = 'criadero-lab-0.3.1';
+export const MODELO = 'criadero-lab-0.4';
 export const ATRIBUTOS = ['fuerza', 'velocidad', 'aceleracion', 'agilidad', 'energia', 'resistencia', 'recuperacion'];
 export const NOMBRE_ATR = { fuerza: 'Fuerza', velocidad: 'Velocidad', aceleracion: 'Aceleración', agilidad: 'Agilidad', energia: 'Capacidad energética', resistencia: 'Resistencia', recuperacion: 'Recuperación' };
 export const CORTO_ATR = { fuerza: 'FUE', velocidad: 'VEL', aceleracion: 'ACE', agilidad: 'AGI', energia: 'ENE', resistencia: 'RES', recuperacion: 'REC' };
@@ -101,7 +101,7 @@ export const PARAMS = [
   n('regaloSemana', 'Adquisición', 'Regalo en la semana', 0, 0, 260, 'semana', 'referencia', '0 = sin regalo. Llega al empezar esa semana, con o sin rutina automática.', E),
   n('compraCada', 'Adquisición', 'Compra cada', 0, 0, 52, 'semanas', 'referencia', '0 = sin compras. Llega al empezar cada tercera semana si pones 3, con o sin rutina automática.', E),
   n('mejoraAdquisicion', 'Adquisición', 'Cada adquisición mejora', 25, 0, 100, '% de lo que falta', 'propuesta', 'Cada bestia adquirida tiene más potencial que todas las anteriores: recorta esta parte de la distancia hasta el tope. 0 = apagado.'),
-  n('topeAdquisicion', 'Adquisición', 'Tope de esa mejora', 88, 1, 100, 'potencial', 'propuesta', 'Las legendarias no lo tienen: apuntan a 100.'),
+  n('topeAdquisicion', 'Adquisición', 'Tope de esa mejora', 94, 1, 100, 'potencial', 'propuesta', 'Las legendarias no lo tienen: apuntan a 100.'),
   si('llegaMadura', 'Adquisición', 'Las adquiridas llegan maduras', true, 'propuesta'),
   si('mercadoRaras', 'Adquisición', 'Mercado de raras abierto', false, 'acuerdo'),
   si('mercadoExcepcionales', 'Adquisición', 'Legendarias abiertas desde el inicio', false, 'acuerdo', 'Si está apagado, se abren al superar una carrera de la nota acordada.'),
@@ -172,7 +172,7 @@ export const PARAMS = [
 
   n('actualCria', 'Desarrollo', 'Desarrollo al nacer', 35, 0, 100, '% del potencial', 'propuesta'),
   n('actualAdquirida', 'Desarrollo', 'Desarrollo al adquirirla', 50, 0, 100, '% del potencial', 'propuesta'),
-  n('umbralGeneral', 'Desarrollo', 'Desarrollo general libre', 90, 0, 100, '% del potencial', 'propuesta'),
+  n('umbralGeneral', 'Desarrollo', 'Desarrollo general libre', 95, 0, 100, '% del potencial', 'propuesta'),
   n('presupuestoAvanzado', 'Desarrollo', 'Presupuesto avanzado', 40, 0, 100, '% del tramo avanzado', 'propuesta', '100 = sin especialización: todo llega al máximo.'),
   n('gananciaSesion', 'Desarrollo', 'Ganancia por sesión', 0.8, 0, 30, 'puntos', 'propuesta', 'En el atributo principal del programa.'),
   n('gananciaOtros', 'Desarrollo', 'Peso de los demás atributos', 0.15, 0, 1, '×', 'propuesta'),
@@ -183,7 +183,7 @@ export const PARAMS = [
 
   n('campPlazas', 'Campamento', 'Plazas', 2, 0, 20, 'plazas', 'propuesta', '', E),
   n('campDias', 'Campamento', 'Duración por defecto', 14, 7, 21, 'días', 'acuerdo', 'De 7 a 21 días.', E),
-  n('campGanancia', 'Campamento', 'Ganancia por día', 1.5, 0, 10, 'puntos', 'propuesta', 'Repartida en general; toda al foco si es específica.'),
+  n('campGanancia', 'Campamento', 'Ganancia por día', 2.5, 0, 10, 'puntos', 'propuesta', 'Para una bestia de potencial 50; crece con el potencial. Repartida en general; toda al foco si es específica.'),
   si('campJuvenil', 'Campamento', 'Las juveniles pueden ir', true, 'propuesta', 'No pueden correr ni criar hasta madurar, pero sí entrenar.'),
   si('campAuto', 'Campamento', 'Enviar automáticamente', false, 'referencia'),
 
@@ -243,7 +243,7 @@ export function validarConfig(c) {
 /* ---------------- Escenarios listos ---------------- */
 const esc = (id, nombre, descripcion, p = {}) => ({ id, nombre, descripcion, p });
 export const PRESETS = [
-  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada 6 semanas y crías que mejoran a sus progenitores. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26.', { regaloSemana: 1, compraCada: 6, mejoraAdquisicion: 45, mejoraCria: 50, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
+  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada 6 semanas y crías que mejoran a sus progenitores. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26, 90 % de madurez en la 52.', { regaloSemana: 1, compraCada: 6, mejoraAdquisicion: 30, mejoraCria: 30, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
   esc('COMPRAS-3', 'Compras cada 3 semanas (comparación)', 'La misma progresión sostenida solo con compras: criar casi no aporta.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
   esc('REFERENCIA', 'Referencia: cuatro bestias, sin crianza asistida', 'Población mínima con reproducción natural activa. Sirve de control.'),
   esc('EXPLORATORIO', 'Exploratorio: regalo y compras', 'Regalo en la semana 1 y compra cada 3 semanas, como el simulador exploratorio.', { regaloSemana: 1, compraCada: 3 }),

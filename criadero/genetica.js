@@ -1,6 +1,7 @@
 // Chimera · Laboratorio de criadero — herencia, estabilidad y límites (módulo puro). Fórmulas en docs/criadero/README.md.
 import { ATRIBUTOS, OPUESTOS, CADENCIAS, TERRENOS_AF, CUBIERTAS, CRESTAS, claveFam } from './catalogo.js';
 
+export const OPUESTOS_N = OPUESTOS.length * 2;
 export const PARES = 4; // cada atributo = media de 4 pares de componentes (8 valores en escala 0–100)
 export const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 export const media = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);

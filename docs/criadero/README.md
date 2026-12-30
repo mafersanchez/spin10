@@ -1,6 +1,6 @@
 # Laboratorio de criadero · guía técnica
 
-Página: `/criadero.html`. Modelo `criadero-lab-0.3.1`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
+Página: `/criadero.html`. Modelo `criadero-lab-0.4`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
 
 **Objetivo:** comprobar si crecer, entrenar, elegir, reproducir, especializar y renovar bestias produce decisiones valiosas durante meses. Es un instrumento para medir reglas, no el juego.
 
@@ -36,13 +36,14 @@ Al importar una corrida no se copian los datos: se vuelve a calcular desde la se
 - **Alteración.** Hasta +15 % en un atributo; con 50 % de probabilidad, −10 a −20 % en otros dos. Es hereditaria; lo que recorta el techo no queda oculto en los genes.
 - **Límites.** Techo = media de los máximos de sus especies + envolvente híbrida × (mejor máximo − media) + margen, hasta 100. Compensación: lo que pase de 75 en un atributo resta 40 % a su opuesto (fuerza–velocidad, resistencia–aceleración, energía–agilidad).
 - **Éxito de un cruce.** Compatibilidad × viabilidad de la fuente menos estable. Viabilidad suave `1/(1+e^(−(estabilidad−45)/11))` o por bandas. El riesgo de gestación se sortea aparte: pérdida, retraso, daño o nada.
-- **Desarrollo.** Libre hasta 90 % del potencial; lo que se gana por correr crece con el potencial de la bestia, así todas tardan parecido; por encima gasta un presupuesto común (40 % del tramo avanzado). Nunca quita puntos.
+- **Desarrollo.** Libre hasta 95 % del potencial; lo que se gana por correr crece con el potencial de la bestia, así todas tardan parecido; por encima gasta un presupuesto común (40 % del tramo avanzado). Nunca quita puntos.
 - **Puntos de entrenamiento.** Cada sesión da puntos además de lo que mejora cada bestia por correr. Se reparten solos al terminar la carrera entre las que corrieron: primero su desarrollo general, después la carrera en la que cada una más promete. También se puede dar todo a la de mejor futuro, a la menos desarrollada, o repartir a mano. No se gastan en nada más.
-- **Adquisiciones crecientes.** Cada bestia adquirida tiene más potencial que todas las anteriores: `anterior + mejora × (tope − anterior)`, con mejora 45 % en el escenario objetivo (25 % por defecto) y tope 88 (100 para legendarias). Se suben por igual sus componentes, así conserva el perfil de su especie. El techo de su descendencia sube lo mismo.
+- **Adquisiciones crecientes.** Cada bestia adquirida tiene más potencial que todas las anteriores: `anterior + mejora × (tope − anterior)`, con mejora 30 % en el escenario objetivo (25 % por defecto) y tope 94 (100 para legendarias). Se suben por igual sus componentes, así conserva el perfil de su especie. El techo de su descendencia sube lo mismo.
 - **Vida deportiva.** La de su especie × 0,65: con 3,5 sesiones por semana, la que corre siempre se retira hacia la semana 16.
 - **Retiro.** Deja 30 puntos para la bestia que elija el jugador (lo que no le quepa queda para otra), si la retirada usó al menos la mitad de su vida deportiva (así no conviene criar y retirar solo por los puntos).
 - **Legendarias.** Son las que el GDD llama excepcionales. Se desbloquean al superar una carrera de nota 70; desde ahí la siguiente llegada programada es una de ellas.
-- **Campamento.** Gratis, de 7 a 21 días. Pueden ir juveniles; mientras está fuera, la bestia no corre ni cría.
+- **Madurez.** Nivel medio de las mejores bestias (tantas como lleva una formación) frente al máximo de la escala: 91,4 con los valores actuales, porque la compensación entre opuestos resta.
+- **Campamento.** Gratis, de 7 a 21 días. Da 2,5 puntos por día a una bestia de potencial 50; crece con el potencial. La rutina manda primero a las de mayor potencial visible. Pueden ir juveniles; mientras está fuera, la bestia no corre ni cría.
 - **Carrera.** Nota = media de (atributos × pesos del perfil) × experiencia (hasta +5 %) × ejecución. Cada categoría pide una nota fija (20, 30, 40, 50, 60, 70); por defecto la formación se inscribe en la más alta que supera. Carga = intensidad × duración/30 min; el programa libre gasta la mitad.
 - **Rango visible.** La rutina automática elige con el centro del rango visible, no con el valor real.
 
@@ -53,7 +54,10 @@ Al importar una corrida no se copian los datos: se vuelve a calcular desde la se
 Tras la primera prueba de uso: categorías recalibradas, llegadas independientes de la rutina, campamento sin coste y abierto a juveniles, reparto automático de puntos, motivos y fechas cuando una bestia no está disponible, y asistente. Las corridas guardadas en 0.1 conservan sus condiciones y empiezan de cero; los valores por defecto antiguos pasan a los nuevos. Las cifras de la 0.1 no son comparables con las de la 0.2.
 
 ## Cambios de la 0.2 a la 0.3
-Progresión pedida por Mafer: 3,5 sesiones por semana, potencial completo en 12 a 14 semanas, retiro hacia la 16 y nivel 70 en la 26, con las cuatro mecánicas de arriba. Escenarios nuevos: *Progresión objetivo* (compras cada 6 semanas y crías que recortan la mitad de la distancia entre sus progenitores y el tope) y *Compras cada 3 semanas*, para comparar. La prueba T28 vigila las metas.
+Progresión pedida por Mafer: 3,5 sesiones por semana, potencial completo en 12 a 14 semanas, retiro hacia la 16 y nivel 70 en la 26, con las cuatro mecánicas de arriba. Escenarios nuevos: *Progresión objetivo* (compras cada 6 semanas y crías que recortan parte de la distancia entre sus progenitores y el tope) y *Compras cada 3 semanas*, para comparar. La prueba T28 vigila las metas.
+
+## Cambios de la 0.3.1 a la 0.4
+Meta nueva de Mafer: 90 % de madurez en la semana 52. Desarrollo libre de 90 a 95 %, campamento de 1,5 a 2,5 puntos por día y proporcional al potencial, tope de mejora de 88 a 94. En *Progresión objetivo*, la mejora de compras baja de 45 a 30 % y la de crías de 50 a 30 %, para que la subida dure todo el año. La página muestra la madurez y T28 también la vigila. Las corridas guardadas conservan lo que se cambió a mano y empiezan de cero.
 
 ## Limitaciones
 - El simulador exploratorio v0.1 no se recibió. El importador reconoce nombres de parámetros probables y muestra los que no entiende; falta probarlo con un archivo real.

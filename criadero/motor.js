@@ -32,6 +32,10 @@ export const semanaDe = (dia) => Math.floor(dia / 7) + 1;
 export const disponibles = (s) => s.bestias.filter((b) => estado(s, b) === 'disponible');
 export const nivel = (b) => G.media(ATRIBUTOS.map((k) => b.actual[k]));
 export const nivelPotencial = (b) => G.media(ATRIBUTOS.map((k) => b.potencial[k]));
+/** Nivel más alto que permite la escala: con todo al techo, la compensación entre opuestos resta. Con los valores actuales, 91,4 y no 100. */
+export const techoEscala = (p) => p.techo - (G.OPUESTOS_N * (p.correlacion / 100) * Math.max(0, p.techo - p.correlacionDesde)) / ATRIBUTOS.length;
+/** Madurez del juego (0–1): nivel medio de las mejores bestias, tantas como lleva una formación, frente al techo de la escala. */
+export const madurez = (s) => { const n = s.config.p.formacion, v = s.bestias.filter((b) => b.retiro == null).map(nivel).sort((a, b) => b - a).slice(0, n); return v.reduce((a, x) => a + x, 0) / n / techoEscala(s.config.p); };
 export const familiaDe = (s, b) => { const f = new Set(Object.keys(b.asc).map((e) => s.config.especies[e].familia)); return f.size === 1 ? [...f][0] : 'mixta'; };
 export const nombreAsc = (s, asc) => Object.entries(asc).sort((a, b) => b[1] - a[1] || (a[0] < b[0] ? -1 : 1)).map(([e, w]) => (w === 1 ? '' : Math.round(w * 100) + ' % ') + s.config.especies[e].nombre).join(' + ');
 export const bonoExp = (p, b) => 1 + (p.experienciaMax / 100) * (1 - Math.exp(-b.experiencia / p.experienciaRitmo));
@@ -341,12 +345,14 @@ function enviarCampamento(s, id, foco, dias) {
 /** Candidata a campamento: juveniles primero (no pueden hacer otra cosa) y luego las que sobran de la formación. */
 export function candidataCampamento(s) {
   const p = s.config.p; if (campPlazasLibres(s) <= 0) return null;
-  const verdes = s.bestias.filter((b) => !noPuedeCampamento(s, b) && !procesoDe(s, b.id) && nivel(b) / nivelPotencial(b) < p.umbralGeneral / 100 - 0.02), por = (xs) => xs.sort((a, b) => nivel(a) / nivelPotencial(a) - nivel(b) / nivelPotencial(b) || a.n - b.n)[0];
+  const verdes = s.bestias.filter((b) => !noPuedeCampamento(s, b) && !procesoDe(s, b.id) && nivel(b) / nivelPotencial(b) < p.umbralGeneral / 100 - 0.02), visto = (b) => G.media(Object.values(estimado(b))), por = (xs) => xs.sort((a, b) => visto(b) - visto(a) || a.n - b.n)[0];
   return por(verdes.filter((b) => estado(s, b) === 'juvenil')) || (disponibles(s).length > p.formacion ? por(verdes) : null) || null;
 }
 function autoCampamento(s) { if (!s.config.p.campAuto) return; for (let b; (b = candidataCampamento(s));) enviarCampamento(s, b.id, 'general', s.config.p.campDias); }
+/** Puntos que da un campamento. Igual que correr, rinde más cuanto mayor es el potencial. */
+export const campamentoRinde = (s, b, dias) => (s.config.p.campGanancia * dias * nivelPotencial(b)) / 50;
 function volverCampamento(s, c) {
-  const p = s.config.p, b = bestia(s, c.bestia), tot = p.campGanancia * (c.fin - c.inicio); c.hecho = true;
+  const p = s.config.p, b = bestia(s, c.bestia), tot = campamentoRinde(s, b, c.fin - c.inicio); c.hecho = true;
   c.ganancia = c.foco === 'general' ? ATRIBUTOS.reduce((a, k) => a + desarrollar(p, b, k, tot / ATRIBUTOS.length), 0) : desarrollar(p, b, c.foco, tot);
   b.baseDesde = s.dia; evento(s, 'regreso', { bestia: b.id, ganancia: c.ganancia });
 }
@@ -389,7 +395,7 @@ export function resumen(s) {
   return {
     dia: s.dia, semana: Math.round(s.dia / 7), total: B.length, vivas: vivas.length, nacidas: B.filter((b) => b.origen === 'nacida').length, adquiridas: B.filter((b) => b.origen === 'adquirida').length, estados: est,
     gestaciones: s.cruces.filter((c) => c.estado === 'gestacion').length, puras: puras.length, hibridas: B.length - puras.length, especies: new Set(B.flatMap((b) => Object.keys(b.asc))).size, familias: new Set(B.flatMap((b) => Object.keys(b.asc).map((e) => s.config.especies[e].familia))).size,
-    nivel: G.media(vivas.map(nivel)), mejorNivel: Math.max(0, ...vivas.map(nivel)), sobre70: vivas.filter((b) => nivel(b) >= 70).length, legendarias: s.legendarias ? 1 : 0, potencial: G.media(vivas.map(nivelPotencial)), mejorPotencial: B.length ? Math.max(...B.map(nivelPotencial)) : 0, actualAtr: mediaAtr(vivas, 'actual'), potencialAtr: mediaAtr(vivas, 'potencial'), hist,
+    nivel: G.media(vivas.map(nivel)), mejorNivel: Math.max(0, ...vivas.map(nivel)), madurez: madurez(s), sobre70: vivas.filter((b) => nivel(b) >= 70).length, legendarias: s.legendarias ? 1 : 0, potencial: G.media(vivas.map(nivelPotencial)), mejorPotencial: B.length ? Math.max(...B.map(nivelPotencial)) : 0, actualAtr: mediaAtr(vivas, 'actual'), potencialAtr: mediaAtr(vivas, 'potencial'), hist,
     top, plantel, supera, categoria: cat, banca: prof, reservas: res, vidaTop: d.length ? G.media([...d].sort((a, b) => puntos(s, b, s.config.p.objetivo) - puntos(s, a, s.config.p.objetivo)).slice(0, n).map((b) => vidaRestante(b) / b.vida)) : null,
     futuro: G.media(vivas.map((b) => ponderar(b.potencial, pesosDe(s, s.config.p.objetivo))).sort((a, b) => b - a).slice(0, n)),
     F: G.media(vivas.map((b) => b.F)), estabilidad: G.media(vivas.map((b) => b.estabilidad)), generacion: Math.max(0, ...B.map((b) => b.gen)),
