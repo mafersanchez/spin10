@@ -239,6 +239,8 @@ export function sesionDelDia(cfg, dia) {
   const progs = Object.keys(cfg.programas), larga = p.largaCada > 0 && (sem + 1) % p.largaCada === 0 && i === ns - 1;
   return { programa: p.programaAuto === 'mixto' ? progs[(antes + i) % progs.length] : p.programaAuto, duracion: larga ? p.duracionLarga : p.duracionEstandar, competicion: i < p.competicionesSemana };
 }
+/** Días que hay que avanzar para que se corra la próxima sesión del calendario; null si no hay ninguna en 90 días. */
+export function diasHastaCarrera(s) { if (s.dia === 0 && !s.arranque && !s.carreras.length && sesionDelDia(s.config, 0)) return 1; for (let d = 1; d <= 90; d++) if (sesionDelDia(s.config, s.dia + d)) return d; return null; }
 function autoCarrera(s) {
   const x = sesionDelDia(s.config, s.dia); if (!x) return;
   const f = elegirFormacion(s, x.programa); // si faltan bestias para el tamaño pedido se corre con las que haya, mínimo 4
@@ -446,6 +448,7 @@ const ACC = {
   },
   retirar(s, a) { const b = bestia(s, a.bestia); if (!b || estado(s, b) !== 'disponible') throw new Error('Solo se retira una bestia disponible.'); retirar(s, b, 'voluntario'); },
   premio: (s, a) => darPremio(s, a.bestia),
+  administrador(s, a) { s.config = K.conAdministrador(s.config, a.id); evento(s, 'administrador', { id: a.id, nombre: K.ADMINISTRADORES[a.id].nombre }); },
   parametro(s, a) { const c = K.clonar(s.config); if (!Object.hasOwn(K.PARAM, a.clave)) throw new Error('Parámetro desconocido.'); c.p[a.clave] = a.valor; const e = K.validarConfig(c); if (e.length) throw new Error(e[0].mensaje); s.config = c; evento(s, 'parametro', { clave: a.clave, valor: a.valor }); },
 };
 /** Ejecuta y registra una acción. Si no es válida lanza un error y no cambia nada. */

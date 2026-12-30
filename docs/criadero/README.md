@@ -1,6 +1,6 @@
 # Laboratorio de criadero · guía técnica
 
-Página: `/criadero.html`. Modelo `criadero-lab-0.6`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
+Página: `/criadero.html`. Modelo `criadero-lab-0.7`. Construido a partir de *Laboratorio de criadero · Especificación funcional v0.1* y *GDD · Criadero y sistema biológico v0.1* (28-dic-2026).
 
 **Objetivo:** comprobar si crecer, entrenar, elegir, reproducir, especializar y renovar bestias produce decisiones valiosas durante meses. Es un instrumento para medir reglas, no el juego.
 
@@ -64,6 +64,9 @@ Correr desarrolla unas 4 veces más que el campamento (antes, 0,8 veces): gananc
 
 ## Cambios de la 0.5 a la 0.6
 Campamento con recuperación de vida deportiva y bono de juvenil. Políticas nuevas: a quién envía la rutina a campamento y qué especie llega al comprar. Siete escenarios «Historia», uno por estrategia, y `npm run estrategias-criadero`, que las compara. Pruebas T30 y T31.
+
+## Cambios de la 0.6 a la 0.7
+Cuatro administradores de crianza (`ADMINISTRADORES` en `catalogo.js`): cada uno fija todas las decisiones. La página abre en «Mi criadero», una vista simple con un botón para correr la próxima carrera, lo que mejoró cada bestia y las novedades (`criadero/diario.js`). El resto de las pestañas está en «Abrir laboratorio completo». En el escenario objetivo los puntos de retiro ahora los reparte el administrador. Pruebas T32 y `tests/administradores.test.mjs`.
 
 ## Limitaciones
 - El simulador exploratorio v0.1 no se recibió. El importador reconoce nombres de parámetros probables y muestra los que no entiende; falta probarlo con un archivo real.

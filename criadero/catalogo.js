@@ -2,7 +2,7 @@
 // Origen de cada dato: 'acuerdo' (GDD), 'referencia' (valor de prueba que dan los documentos) o 'propuesta'
 // (lo puso ingeniería porque los documentos lo dejan abierto). Los nombres y perfiles de especie son provisionales.
 
-export const MODELO = 'criadero-lab-0.6';
+export const MODELO = 'criadero-lab-0.7';
 export const ATRIBUTOS = ['fuerza', 'velocidad', 'aceleracion', 'agilidad', 'energia', 'resistencia', 'recuperacion'];
 export const NOMBRE_ATR = { fuerza: 'Fuerza', velocidad: 'Velocidad', aceleracion: 'Aceleración', agilidad: 'Agilidad', energia: 'Capacidad energética', resistencia: 'Resistencia', recuperacion: 'Recuperación' };
 export const CORTO_ATR = { fuerza: 'FUE', velocidad: 'VEL', aceleracion: 'ACE', agilidad: 'AGI', energia: 'ENE', resistencia: 'RES', recuperacion: 'REC' };
@@ -248,6 +248,18 @@ export function validarConfig(c) {
 /* ---------------- Escenarios listos ---------------- */
 const esc = (id, nombre, descripcion, p = {}) => ({ id, nombre, descripcion, p });
 const META = { regaloSemana: 1, compraCada: 6, mejoraAdquisicion: 30, mejoraCria: 30, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true };
+/** Administradores de crianza: cada uno toma todas las decisiones del criadero. Ninguno gana en todo (tests/administradores.test.mjs). */
+const DECISIONES = { politicaFormacion: 'mixta', constancia: 60, politicaCria: 'cuidada', naturalActiva: true, mejoraCria: 30, campAuto: true, politicaCampamento: 'mixta', compraCada: 6, politicaCompra: 'nueva', politicaRecursos: 'formacion', premioAuto: true };
+const adm = (nombre, lema, fuerte, debil, p) => ({ nombre, lema, fuerte, debil, p: { ...DECISIONES, ...p } });
+export const ADMINISTRADORES = {
+  equilibrado: adm('Equilibrado', 'Mitad estrellas, mitad promesas. Cría, compra y entrena sin descuidar nada.', 'El nivel más alto al final del año.', 'No destaca en nada antes.', {}),
+  competitivo: adm('Competitivo', 'Pocas bestias y todas a ganar. No cría: compra a la mejor y le da todos los puntos.', 'Llega antes a las legendarias.', 'Casi no tiene relevo: el equipo baja cuando se retira una estrella.', { constancia: 120, politicaCria: 'ninguna', naturalActiva: false, politicaCampamento: 'veteranas', politicaCompra: 'objetivo', politicaRecursos: 'mejor' }),
+  cantera: adm('Cantera', 'Corren las jóvenes con más futuro. Nadie se gasta.', 'El equipo nunca retrocede y tiene muchas bestias fuertes.', 'Es el que más tarda en abrir las legendarias.', { politicaFormacion: 'desarrollo', politicaCompra: 'estable' }),
+  linaje: adm('Linaje', 'Una sola familia, generación tras generación. No compra y sus crías mejoran más.', 'No necesita comprar: cada generación supera a la anterior.', 'Ninguna legendaria llega al criadero, y termina el año algo por debajo.', { compraCada: 0, mejoraCria: 50 }),
+};
+/** Administrador que corresponde a unos parámetros, o null si alguien cambió una decisión a mano. */
+export const administradorDe = (p) => Object.keys(ADMINISTRADORES).find((k) => Object.entries(ADMINISTRADORES[k].p).every(([c, v]) => p[c] === v)) || null;
+export function conAdministrador(cfg, id) { if (!Object.hasOwn(ADMINISTRADORES, id)) throw new Error('Administrador desconocido.'); const c = clonar(cfg); Object.assign(c.p, ADMINISTRADORES[id].p); return c; }
 /** Estrategias de juego sobre la progresión objetivo: quién corre, quién entrena, quién cría y a quién se compra. */
 const est = (id, nombre, descripcion, p) => esc(id, 'Historia · ' + nombre, descripcion, { ...META, semanas: 52, premioAuto: true, ...p });
 export const ESTRATEGIAS = [
@@ -260,7 +272,7 @@ export const ESTRATEGIAS = [
   est('H-DESCANSADAS', 'Nadie se gasta', 'Corren siempre las menos gastadas, para no perder a ninguna.', { politicaFormacion: 'rotar' }),
 ];
 export const PRESETS = [
-  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada 6 semanas y crías que mejoran a sus progenitores. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26, 90 % de madurez en la 52.', { ...META }),
+  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada 6 semanas y crías que mejoran a sus progenitores. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26, 90 % de madurez en la 52.', { ...META, premioAuto: true }),
   esc('COMPRAS-3', 'Compras cada 3 semanas (comparación)', 'La misma progresión sostenida solo con compras: criar casi no aporta.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
   esc('REFERENCIA', 'Referencia: cuatro bestias, sin crianza asistida', 'Población mínima con reproducción natural activa. Sirve de control.'),
   esc('EXPLORATORIO', 'Exploratorio: regalo y compras', 'Regalo en la semana 1 y compra cada 3 semanas, como el simulador exploratorio.', { regaloSemana: 1, compraCada: 3 }),

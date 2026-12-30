@@ -37,3 +37,13 @@ progress{width:220px;accent-color:var(--green)}
 .asistente{margin-bottom:14px}.asistente ul{list-style:none;margin:0;padding:0}.asistente li{display:flex;gap:16px;align-items:center;justify-content:space-between;padding:12px 0;border-top:1px solid var(--line)}.asistente li:first-child{border-top:0}.asistente li p{margin:4px 0 0;color:var(--muted);font-size:14px}.asistente li button{flex:none}.asistente .hacer .est{color:var(--green);border-color:var(--green)}.asistente .aviso .est{color:#8a5a1f;border-color:var(--amber)}
 .motivos{margin:0;padding-left:18px;font-size:14px}.motivos li{padding:3px 0}
 @media(max-width:600px){.asistente li{flex-direction:column;align-items:stretch}}
+.modo-vista{margin-left:auto;background:transparent;color:#dbe6d5;border-color:#4b6656}
+.simple .tabs,.simple .reloj{display:none}
+.juego{display:grid;gap:14px;max-width:1080px;margin:0 auto}.juego .panel+.panel{margin-top:0}
+.cab{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.cab h2{margin:0;font-size:28px}.cab .nota{margin:4px 0 0}.cab .botones{margin:0}.grande-b{min-height:52px;font-size:17px;padding:0 22px}
+.equipo{list-style:none;margin:8px 0 0;padding:0}.equipo li{display:grid;grid-template-columns:110px minmax(0,1fr) 76px 76px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.prog{height:10px;background:#e9ecdf;border-radius:5px;overflow:hidden}.prog i{display:block;height:100%;background:var(--green)}.sube{color:var(--green);font-weight:650;text-align:right}
+.motivos .f-hito,.motivos .f-aviso{font-weight:650}
+.admins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.admin{display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;text-align:left;padding:14px;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;white-space:normal;font-weight:400}.admin b{font-size:17px}.admin small{color:var(--muted);font-size:13px}.admin em{font-style:normal;font-weight:650;color:var(--ink)}.admin.on,.admin.on:hover{color:var(--ink);border:2px solid var(--green);padding:13px;background:#f1f5ea}
+@media(max-width:900px){.admins{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.admins{grid-template-columns:1fr}.equipo li{grid-template-columns:80px minmax(0,1fr) 62px 62px;gap:8px}.cab .botones,.cab .botones button{width:100%}.modo-vista{margin-left:0}}

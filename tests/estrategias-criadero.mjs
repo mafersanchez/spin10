@@ -16,6 +16,7 @@ export const CASOS = [
   e('Quién cría', 'Nadie', sinCria), e('Quién cría', 'Las mejores, sin mirar parentesco', { politicaCria: 'mejores' }), e('Quién cría', 'Mezcla de especies', { politicaCria: 'diversidad' }), e('Quién cría', 'Entre parientes', { politicaCria: 'consanguinea' }),
   e('A quién compras', 'A nadie', { compraCada: 0, regaloSemana: 0 }), e('A quién compras', 'La mejor para el objetivo', { politicaCompra: 'objetivo' }), e('A quién compras', 'La de vida más larga', { politicaCompra: 'longeva' }), e('A quién compras', 'La más estable', { politicaCompra: 'estable' }),
   ...K.ESTRATEGIAS.map((x) => e('Partidas completas', x.nombre.replace('Historia · ', ''), x.p)),
+  ...Object.values(K.ADMINISTRADORES).map((x) => e('Administradores', x.nombre, x.p)),
 ];
 export const configDe = (p, semilla) => { const c = K.configDe('PROGRESION'); c.semilla = semilla; Object.assign(c.p, { semanas: SEM, premioAuto: true }, p); return c; };
 const med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];

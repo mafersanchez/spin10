@@ -103,5 +103,10 @@ export const PRUEBAS = [
     const una = (pol) => { const s = M.crear(quieto({ compraCada: 1, politicaCompra: pol })); dias(s, 7); return [s.config.especies[Object.keys(s.bestias[4].asc)[0]], s]; };
     const abiertas = (s) => { const t = new Set(s.bestias.slice(0, 4).flatMap((b) => Object.keys(b.asc))); return Object.values(s.config.especies).filter((e) => ['comun', 'poco'].includes(e.rareza) && !t.has(e.id)); };
     const [l, s] = una('longeva'); exige(l.vida === Math.max(...abiertas(s).map((e) => e.vida)), 'longeva'); const [o] = una('objetivo'); exige(G.media(o.rangos.fuerza) >= 50, `objetivo: ${o.nombre}`); una('estable'); }],
+  ['T32', 'Administradores: toman todas las decisiones, se pueden cambiar a mitad y se nota si algo se cambió a mano', () => {
+    const s = M.crear(K.configDe('PROGRESION')); exige(K.administradorDe(s.config.p) === 'equilibrado', 'el escenario objetivo no es el equilibrado'); dias(s, 28, true);
+    M.hacer(s, { tipo: 'administrador', id: 'competitivo' }); const nac = s.cruces.length; dias(s, 28, true); exige(s.cruces.length === nac, 'el competitivo cruzó'); exige(s.semanas.length === 9, 'perdió el avance');
+    M.hacer(s, { tipo: 'administrador', id: 'linaje' }); const ad = s.bestias.filter((b) => b.origen === 'adquirida').length; dias(s, 70, true); exige(s.bestias.filter((b) => b.origen === 'adquirida').length === ad, 'el linaje compró'); exige(s.cruces.length > nac, 'el linaje no crió'); exige(!s.premios.length, 'dejó puntos de retiro sin entregar');
+    M.hacer(s, { tipo: 'parametro', clave: 'compraCada', valor: 5 }); exige(K.administradorDe(s.config.p) === null, 'no notó el cambio a mano'); falla(() => M.hacer(s, { tipo: 'administrador', id: 'toString' }), 'aceptó uno inexistente'); }],
 ];
 export function validar(alTerminar) { return PRUEBAS.map(([id, nombre, f]) => { let r; try { f(); r = { id, nombre, ok: true }; } catch (e) { r = { id, nombre, ok: false, error: e.message }; } alTerminar?.(r); return r; }); }

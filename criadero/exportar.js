@@ -112,6 +112,8 @@ const PROGRESION_03 = { mejoraAdquisicion: 45, mejoraCria: 50 };
 export function migrar(c, modelo = K.MODELO) {
   const base = K.configBase(), avisos = [], p = { ...base.p }, v = ANTES[modelo], x = { ...base, ...c, id: String(c?.id || 'IMPORTADO'), nombre: String(c?.nombre || c?.id || 'Importado'), descripcion: String(c?.descripcion || ''), p };
   for (const [k, y] of Object.entries(c?.p || {})) if (!Object.hasOwn(K.PARAM, k)) avisos.push(`Parámetro desconocido: ${k}`); else if (!(v && Object.hasOwn(v.p, k) && v.p[k] === y)) p[k] = y;
+  // hasta la 0.6 la persona repartía los puntos de retiro en este escenario; ahora lo hace el administrador
+  if (x.id === 'PROGRESION' && /^criadero-lab-0\.[3-6]/.test(modelo) && p.premioAuto === false) p.premioAuto = true;
   if (x.id === 'PROGRESION' && ['criadero-lab-0.3', 'criadero-lab-0.3.1'].includes(modelo)) { const n = K.configDe('PROGRESION').p; for (const [k, y] of Object.entries(PROGRESION_03)) if (p[k] === y) p[k] = n[k]; }
   for (const y of K.PARAMS) if (!Object.hasOwn(c?.p || {}, y.clave)) avisos.push(`Falta "${y.nombre}": se usa ${y.def === '' ? 'vacío' : y.def === true ? 'sí' : y.def === false ? 'no' : y.def}`);
   if (v && JSON.stringify(x.categorias) === JSON.stringify(v.categorias)) x.categorias = [...base.categorias];

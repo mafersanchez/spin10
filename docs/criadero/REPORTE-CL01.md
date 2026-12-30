@@ -1,6 +1,6 @@
 # Laboratorio de criadero CL01 · Reporte para los diseñadores
 
-30 de diciembre de 2026 · modelo `criadero-lab-0.6` · entregables CL01-A, B y C integrados. Sustituye a los reportes anteriores: la progresión se recalibró con metas concretas y se repitieron todos los experimentos.
+30 de diciembre de 2026 · modelo `criadero-lab-0.7` · entregables CL01-A, B y C integrados. Sustituye a los reportes anteriores: la progresión se recalibró con metas concretas y se repitieron todos los experimentos.
 
 ## Resultado principal
 **Las metas de progresión se cumplen con una bestia adquirida cada 6 semanas y crías que mejoran a sus progenitores.** Mafer eligió este ritmo el 29 de diciembre. Con compras cada 3 semanas las metas también se cumplían, pero criar no servía de nada.
@@ -71,6 +71,19 @@ Frenaba el entrenamiento, no el potencial. Qué pasa al cambiar un solo valor (2
 | Tope de mejora 88 | 93 % | 24 de 24 |
 | Sin campamentos | 94 % | 21 de 24 |
 
+### Administradores de crianza
+Las carreras son el centro del juego y el criadero es secundario (Mafer, 30 de diciembre). La persona elige un administrador y él decide quién corre, quién entrena, quién cría, qué se compra y a quién van los puntos. Se puede cambiar en cualquier momento. Mediana de 24 corridas:
+
+| Administrador | Madurez sem. 26 | sem. 52 | Legendarias | Mayor caída | Bestias sobre nivel 70 al año |
+|---|---|---|---|---|---|
+| Equilibrado | 81 % | 95 % | semana 23 | 2 puntos | 9 |
+| Competitivo | 81 % | 93 % | semana 18 | 7 puntos | 4 |
+| Cantera | 81 % | 92 % | semana 37 | 0 puntos | 16 |
+| Linaje | 83 % | 93 % | semana 21 | 3 puntos | 6 |
+
+- Linaje tiene una regla propia: sus crías recortan 50 % de la distancia al tope, en vez de 30 %. Sin ella terminaba en 86 % y ningún motivo llevaba a elegirlo.
+- El equilibrado es el más seguro. Para que los otros tienten hace falta que el juego premie lo suyo: legendarias pronto, un equipo profundo o una familia propia.
+
 ## Otros hallazgos
 1. **Un criadero cerrado avanza, pero más lento.** Con crías que mejoran, sin compras llega a 71 % de madurez en la semana 26 y 86 % al año. Todas abren las legendarias, hacia la semana 34.
 2. **El retiro deja 30 puntos** (decisión de Mafer; antes 8). Suben 4,3 niveles a la bestia elegida, frente a 1,1 con 8. El equipo casi no cambia: la nota al año es 90 en ambos casos (24 semillas).
@@ -111,4 +124,4 @@ Los puntos 6, 7 y 8 se midieron con compras cada 3 semanas. Tabla completa: `evi
 - **Matriz de compatibilidad** propuesta. Los Quitinomorfos no cruzan con Teramorfos ni Velomorfos, para probar casos de 0 %.
 
 ## Pruebas
-41 pruebas del criadero pasan: 31 controladas (también se ejecutan desde la página) y 10 de catálogo, archivos, asistente y puente con el Race Lab. Siguen pasando las 54 del laboratorio de carreras. La página se probó en Chromium a tamaños de tablet y teléfono; falta abrirla en la tablet real.
+45 pruebas del criadero pasan: 32 controladas (también se ejecutan desde la página) y 13 de catálogo, archivos, asistente y puente con el Race Lab. Siguen pasando las 54 del laboratorio de carreras. La página se probó en Chromium a tamaños de tablet y teléfono; falta abrirla en la tablet real.

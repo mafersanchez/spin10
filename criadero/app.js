@@ -6,6 +6,7 @@ import * as X from './exportar.js';
 import * as C from './carreras.js';
 import { METRICAS, repetir, diferencias } from './comparar.js';
 import { consejos, queHaceLaRutina } from './asistente.js';
+import { diario } from './diario.js';
 import { validar } from './validacion.js';
 import { lineas, apiladas, barras } from './graficas.js';
 
@@ -24,7 +25,7 @@ const archivo = (f) => f.text().then((t) => { try { return JSON.parse(t); } catc
 const pausa = () => new Promise((r) => setTimeout(r, 0));
 
 /* ================= Estado ================= */
-let s, borrador, tab = 'criadero', selId = null, real = false, corriendo = false, parar = false;
+let s, borrador, tab = 'juego', simple = leer('chimera.criadero.vista.v1', 'simple') !== 'completa', desdeEv = 0, selId = null, real = false, corriendo = false, parar = false;
 const filtro = { estado: 'activas', especie: '', familia: '', pureza: '', origen: '' };
 let ultimaCarrera = null, circuito = 'F01-FUERZA', tiempoLab = null, comp = null, pruebas = null;
 // los escenarios propios de la versión anterior se adaptan; no se descartan
@@ -32,7 +33,7 @@ let propios = leer(CLAVE_ESC, []).map((c) => (!Object.hasOwn(c?.p || {}, 'premio
 const cfgDe = (v) => (v === 'actual' ? K.clonar(s.config) : propios.find((c) => 'p:' + c.id === v) ? K.clonar(propios.find((c) => 'p:' + c.id === v)) : K.configDe(v));
 const opEsc = (sel, actual = true) => (actual ? `<option value="actual" ${sel === 'actual' ? 'selected' : ''}>Corrida actual: ${h(s.config.nombre)}</option>` : '') + `<optgroup label="Listos">${K.PRESETS.map((p) => `<option value="${p.id}" ${sel === p.id ? 'selected' : ''}>${h(p.nombre)}</option>`).join('')}</optgroup>` + (propios.length ? `<optgroup label="Míos">${propios.map((p) => `<option value="p:${h(p.id)}" ${sel === 'p:' + p.id ? 'selected' : ''}>${h(p.nombre)}</option>`).join('')}</optgroup>` : '');
 const guardar = () => guardarLS(CLAVE, { modelo: K.MODELO, configInicial: s.configInicial, acciones: s.acciones });
-function nueva(config) { s = M.crear(config); borrador = K.clonar(s.config); selId = s.bestias[0].id; ultimaCarrera = null; tiempoLab = null; formSel = null; fuentes = ['', '']; guardar(); }
+function nueva(config) { s = M.crear(config); borrador = K.clonar(s.config); selId = s.bestias[0].id; ultimaCarrera = null; tiempoLab = null; formSel = null; fuentes = ['', '']; desdeEv = 0; guardar(); }
 let avisoInicial = '';
 function cargar() {
   const g = leer(CLAVE, null);
@@ -69,7 +70,7 @@ $('bCarrera').onclick = () => {
 const textoCarrera = (r) => `${K.PROGRAMAS[r.programa].nombre}: nota ${n(r.nota, 1)}` + (r.competicion ? `; la categoría ${r.categoria} pedía ${n(r.exige)}. ${r.gana ? 'Superada.' : 'No superada.'}` : ', programa libre.');
 
 /* ================= Pestañas ================= */
-const VISTAS = { escenario: vEscenario, criadero: vCriadero, carrera: vCarrera, cria: vCria, entrenar: vEntrenar, acceso: vAcceso, analitica: vAnalitica, comparar: vComparar, archivos: vArchivos };
+const VISTAS = { juego: vJuego, escenario: vEscenario, criadero: vCriadero, carrera: vCarrera, cria: vCria, entrenar: vEntrenar, acceso: vAcceso, analitica: vAnalitica, comparar: vComparar, archivos: vArchivos };
 function pintar() { pintarReloj(); VISTAS[tab](); }
 document.querySelectorAll('.tabs button').forEach((b) => (b.onclick = () => { tab = b.dataset.tab; document.querySelectorAll('.tabs button').forEach((x) => x.classList.toggle('on', x === b)); document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x.id === 'tab-' + tab)); $('globo').hidden = true; pintar(); }));
 const irA = (t) => document.querySelector(`.tabs button[data-tab=${t}]`).click();
@@ -87,9 +88,27 @@ const EV = {
   adquisicion: (e) => `Llegó ${nom(e.bestia)} (${s.config.especies[e.especie]?.nombre ?? ''})`, cruce: (e) => `Cruce ${e.modo === 'natural' ? 'natural' : 'asistido'}: ${e.fuentes.map(nom).join(' y ')}`, nacimiento: (e) => `Nació ${nom(e.bestia)}`, fallo: (e) => `${e.cruce} terminó sin cría: ${e.causa === 'inviable' ? 'no fue viable' : 'pérdida por riesgo'}`, retraso: (e) => `${e.cruce} se retrasa ${e.dias} días`,
   desbloqueo: (e) => `Superaste una carrera de nota ${n(e.nota)}: legendarias desbloqueadas`, premio: (e) => `${nom(e.bestia)} recibió +${n(e.puntos, 1)} por el retiro de ${nom(e.de)}`,
   madurez: (e) => `${nom(e.bestia)} ya es madura`, liberacion: (e) => `${nom(e.bestia)} vuelve a estar libre`, retiro: (e) => `${nom(e.bestia)} se retira${e.causa === 'voluntario' ? ' por decisión' : ''}`, carrera: (e) => `${K.PROGRAMAS[e.programa].nombre}, ${e.competicion ? (e.gana ? 'competición superada' : 'competición no superada') : 'programa libre'}`, omitida: (e) => `Sesión omitida: solo ${e.disponibles} disponibles`,
-  campamento: (e) => `${nom(e.bestia)} va a campamento ${e.dias} días`, regreso: (e) => `${nom(e.bestia)} vuelve del campamento con +${n(e.ganancia, 1)}${e.vida >= 0.05 ? ` y ${n(e.vida, 1)} de vida recuperada` : ''}`, muestra: (e) => `Se compró la muestra ${e.muestra}`, asignacion: (e) => `${nom(e.bestia)}: +${n(e.puntos, 1)} en ${K.NOMBRE_ATR[e.atributo].toLowerCase()}`, parametro: (e) => `Cambió "${K.PARAM[e.clave].nombre}"`,
+  campamento: (e) => `${nom(e.bestia)} va a campamento ${e.dias} días`, regreso: (e) => `${nom(e.bestia)} vuelve del campamento con +${n(e.ganancia, 1)}${e.vida >= 0.05 ? ` y ${n(e.vida, 1)} de vida recuperada` : ''}`, muestra: (e) => `Se compró la muestra ${e.muestra}`, asignacion: (e) => `${nom(e.bestia)}: +${n(e.puntos, 1)} en ${K.NOMBRE_ATR[e.atributo].toLowerCase()}`, parametro: (e) => `Cambió "${K.PARAM[e.clave].nombre}"`, administrador: (e) => `Administrador: ${h(e.nombre)}`,
 };
 const eventos = (k = 40) => `<div class="lista-ev">${[...s.eventos].slice(-k).reverse().map((e) => `<div><span>Día ${e.dia}</span>${EV[e.tipo](e)}</div>`).join('')}</div>`;
+
+/* ================= Mi criadero (vista simple) ================= */
+function ponerVista() { document.body.classList.toggle('simple', simple); $('bModo').textContent = simple ? 'Abrir laboratorio completo' : 'Volver a la vista simple'; }
+$('bModo').onclick = () => { simple = !simple; guardarLS('chimera.criadero.vista.v1', simple ? 'simple' : 'completa'); ponerVista(); irA(simple ? 'juego' : 'criadero'); };
+function vJuego() {
+  const ad = K.administradorDe(s.config.p), d = diario(s, desdeEv), r = d.carreras.at(-1), res = M.resumen(s), falta = M.diasHastaCarrera(s), L = M.proximasLlegadas(s)[0];
+  const fila = (x) => `<li><b>${h(x.nombre)}</b><span class="prog" title="Nivel ${n(x.nivel)} de un potencial de ${n(x.potencial)}"><i style="width:${Math.min(100, x.nivel)}%"></i></span><span>Nivel ${n(x.nivel)}</span><span class="sube">${x.retirada ? 'se retiró' : x.mejora >= 0.05 ? `+${n(x.mejora, 1)}` : 'al máximo'}</span></li>`;
+  $('tab-juego').innerHTML = `<div class="juego"><div class="panel principal"><div class="cab"><div><h2>Semana ${M.semanaDe(s.dia)}</h2><p class="nota">Madurez ${pct(res.madurez)} · ${n(res.sesiones)} ${res.sesiones === 1 ? "carrera" : "carreras"} · ${s.legendarias ? 'Legendarias abiertas' : `Mejor bestia: nivel ${n(res.mejorNivel)}`}</p></div>
+  <div class="botones"><button class="go grande-b" id="jCorrer" ${falta == null ? 'disabled' : ''}>Correr la próxima carrera</button><button id="jSemana">Pasar una semana</button></div></div>
+  ${r ? `<h3>${d.carreras.length > 1 ? `Última de ${d.carreras.length} carreras` : 'Última carrera'}: ${h(K.PROGRAMAS[r.programa].nombre)}</h3><p>${r.competicion ? (r.gana ? `Superaste la categoría ${r.categoria}: pedía ${n(r.exige)} y tu equipo sacó ${n(r.nota)}.` : `No superaste la categoría ${r.categoria}: pedía ${n(r.exige)} y tu equipo sacó ${n(r.nota)}.`) : `Programa libre. Tu equipo sacó nota ${n(r.nota)}.`}</p><ul class="equipo">${r.corrieron.map(fila).join('')}</ul>` : `<p>${s.carreras.length ? 'Corre la próxima carrera para ver cómo mejora tu equipo.' : 'Elige un administrador y corre tu primera carrera. Él se encarga del resto.'}</p>`}
+  <h3>En el criadero</h3>${d.frases.length ? `<ul class="motivos">${d.frases.slice(0, 6).map((f) => `<li class="f-${f.tipo}">${h(f.texto)}</li>`).join('')}${d.frases.length > 6 ? `<li>Y ${d.frases.length - 6} novedades más en Inventario.</li>` : ''}</ul>` : '<p class="nota">Sin novedades.</p>'}${L ? `<p class="nota">${L.via === 'regalo' ? 'El regalo' : 'La próxima compra'} llega en la semana ${M.semanaDe(L.dia)}.</p>` : ''}</div>
+  <div class="panel"><h2>Tu administrador</h2><p class="nota">${ad ? 'Decide quién corre, quién entrena, quién cría y qué se compra. Puedes cambiarlo cuando quieras.' : 'Hay decisiones cambiadas a mano. Elige un administrador para que vuelva a encargarse de todo.'}</p><div class="admins" role="radiogroup" aria-label="Administrador de crianza">${Object.entries(K.ADMINISTRADORES).map(([k, a]) => `<button role="radio" aria-checked="${k === ad}" class="admin ${k === ad ? 'on' : ''}" data-admin="${k}"><b>${h(a.nombre)}</b><span>${h(a.lema)}</span><small><em>A favor:</em> ${h(a.fuerte)}</small><small><em>En contra:</em> ${h(a.debil)}</small></button>`).join('')}</div></div></div>`;
+}
+function avanzarJuego(dias) { desdeEv = s.eventos.length; if (s.dia === 0 && !s.carreras.length) desdeEv = s.eventos.filter((e) => e.tipo === 'adquisicion' && e.via === 'inicio').length; hacer({ tipo: 'avanzar', dias, auto: true }); }
+$('tab-juego').addEventListener('click', (e) => {
+  const a = e.target.closest('[data-admin]')?.dataset.admin; if (a) { if (a !== K.administradorDe(s.config.p)) { hacer({ tipo: 'administrador', id: a }, `${K.ADMINISTRADORES[a].nombre} se encarga desde ahora.`); borrador = K.clonar(s.config); } return; }
+  if (e.target.id === 'jCorrer') avanzarJuego(M.diasHastaCarrera(s)); if (e.target.id === 'jSemana') avanzarJuego(7);
+});
 
 /* ================= Asistente ================= */
 function asistente() {
@@ -332,4 +351,4 @@ function vArchivos() {
 }
 $('tab-archivos').addEventListener('click', (e) => { const k = e.target.dataset?.exp; if (!k) return; const [ext, txt, tipo] = EXP[k][2](); descargar(`criadero-${k}-${s.config.id}-s${s.config.semilla}-d${s.dia}-${sello()}.${ext}`, txt, tipo); });
 
-cargar(); $('nSem').value = 12; pintar(); if (avisoInicial) { aviso(avisoInicial, true); $('aviso').classList.remove('mal'); }
+cargar(); $('nSem').value = 12; ponerVista(); pintar(); if (avisoInicial) { aviso(avisoInicial, true); $('aviso').classList.remove('mal'); }

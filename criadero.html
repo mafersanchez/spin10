@@ -9,10 +9,11 @@
 </head>
 <body>
 <header class="top">
-  <div class="marca"><b>CHIMERA</b><span>Laboratorio de criadero · criadero-lab-0.6</span></div>
+  <div class="marca"><b>CHIMERA</b><span>Laboratorio de criadero · criadero-lab-0.7</span></div>
   <nav class="tabs" role="tablist">
+    <button data-tab="juego" class="on">Mi criadero</button>
     <button data-tab="escenario">Escenario</button>
-    <button data-tab="criadero" class="on">Criadero</button>
+    <button data-tab="criadero">Inventario</button>
     <button data-tab="carrera">Carrera</button>
     <button data-tab="cria">Reproducción</button>
     <button data-tab="entrenar">Entrenamiento</button>
@@ -21,6 +22,7 @@
     <button data-tab="comparar">Comparar A/B</button>
     <button data-tab="archivos">Exportar y pruebas</button>
   </nav>
+  <button id="bModo" class="modo-vista"></button>
   <span class="exp" title="Cifras virtuales para diseñar el juego: no miden a una persona real">Datos experimentales</span>
 </header>
 <div class="reloj">
@@ -36,8 +38,9 @@
 </div>
 <div id="aviso" class="aviso" role="status" hidden></div>
 <main>
+  <section id="tab-juego" class="tab on"></section>
   <section id="tab-escenario" class="tab"></section>
-  <section id="tab-criadero" class="tab on"></section>
+  <section id="tab-criadero" class="tab"></section>
   <section id="tab-carrera" class="tab"></section>
   <section id="tab-cria" class="tab"></section>
   <section id="tab-entrenar" class="tab"></section>

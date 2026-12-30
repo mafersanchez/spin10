@@ -1,6 +1,6 @@
 # Estrategias de juego del criadero
 
-Modelo criadero-lab-0.6. Generado con `npm run estrategias-criadero`. Escenario PROGRESION, 52 semanas, 24 semillas por fila, mediana salvo que se indique. Madurez = nivel medio de las cuatro mejores frente al máximo de la escala.
+Modelo criadero-lab-0.7. Generado con `npm run estrategias-criadero`. Escenario PROGRESION, 52 semanas, 24 semillas por fila, mediana salvo que se indique. Madurez = nivel medio de las cuatro mejores frente al máximo de la escala.
 
 ## Una decisión cada vez
 
@@ -55,3 +55,12 @@ Modelo criadero-lab-0.6. Generado con `npm run estrategias-criadero`. Escenario 
 | Las veteranas | 63 % | 65 % | 83 % | 71 % | 1 de 24 | 34 | 0 | 14 | 0 | 8 % | 78 |
 | El linaje propio | 55 % | 71 % | 86 % | 80 % | 0 de 24 | 34 | 0 | 2 | 0 | 97 % | 66 |
 | Nadie se gasta | 53 % | 59 % | 62 % | 59 % | 0 de 24 | nunca | 24 | 0 | 0 | 91 % | 91 |
+
+## Administradores
+
+| Estrategia | Madurez sem. 12 | sem. 26 | sem. 52 | Peor corrida | Llegan al 90 % | Legendarias (semana) | Sin legendarias | Mayor caída | Sesiones perdidas | Puestos de crías | Activas |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Equilibrado | 62 % | 81 % | 95 % | 92 % | 24 de 24 | 23 | 0 | 2 | 0 | 38 % | 83 |
+| Competitivo | 62 % | 81 % | 93 % | 91 % | 24 de 24 | 18 | 0 | 7 | 0 | 0 % | 7 |
+| Cantera | 61 % | 81 % | 92 % | 92 % | 24 de 24 | 37 | 1 | 0 | 0 | 67 % | 88 |
+| Linaje | 63 % | 83 % | 93 % | 88 % | 22 de 24 | 21 | 0 | 3 | 0 | 98 % | 73 |
