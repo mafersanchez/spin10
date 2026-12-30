@@ -94,5 +94,14 @@ export const PRUEBAS = [
   ['T29', 'Correr desarrolla al menos el triple que el campamento, partiendo de lo mismo', () => {
     let co = 0, ca = 0; for (let i = 1; i <= 3; i++) { const c = quieto({ campPlazas: 4 }); c.semilla = i; const x = M.crear(c), y = M.crear(c), n0 = x.bestias.map(M.nivel); dias(x, 14, true); for (const b of y.bestias) M.hacer(y, { tipo: 'campamento', bestia: b.id, foco: 'general', dias: 14 }); dias(y, 15); x.bestias.forEach((b, j) => { co += M.nivel(b) - n0[j]; }); y.bestias.forEach((b, j) => { ca += M.nivel(b) - n0[j]; }); }
     exige(ca > 0 && co >= 3 * ca, `corriendo ${co}, campamento ${ca}`); }],
+  ['T30', 'Campamento: devuelve vida gastada hasta su tope y da el bono a las juveniles', () => {
+    const c = quieto({ campPlazas: 4, campVidaTope: 30 }), s = M.crear(c), b = s.bestias[0], v = b.vida; b.carga = v * 0.6; const camp = (d) => { M.hacer(s, { tipo: 'campamento', bestia: b.id, foco: 'general', dias: d }); dias(s, d); };
+    camp(14); exige(Math.abs(b.carga - v * 0.4) < 1e-6, `devolvió ${v * 0.6 - b.carga}`); camp(14); exige(Math.abs(b.carga - v * 0.3) < 1e-6, 'pasó del tope'); camp(7); exige(Math.abs(b.carga - v * 0.3) < 1e-6, 'el tope no es de toda la carrera');
+    const n = s.bestias[1]; M.hacer(s, { tipo: 'campamento', bestia: n.id, foco: 'general', dias: 7 }); dias(s, 7); exige(n.carga === 0, 'vida sin gastar');
+    exige(Math.abs(M.campamentoRinde(s, b, 7, true) / M.campamentoRinde(s, b, 7, false) - 2) < 1e-9, 'bono'); }],
+  ['T31', 'La compra sigue la política elegida y todas mejoran igual', () => {
+    const una = (pol) => { const s = M.crear(quieto({ compraCada: 1, politicaCompra: pol })); dias(s, 7); return [s.config.especies[Object.keys(s.bestias[4].asc)[0]], s]; };
+    const abiertas = (s) => { const t = new Set(s.bestias.slice(0, 4).flatMap((b) => Object.keys(b.asc))); return Object.values(s.config.especies).filter((e) => ['comun', 'poco'].includes(e.rareza) && !t.has(e.id)); };
+    const [l, s] = una('longeva'); exige(l.vida === Math.max(...abiertas(s).map((e) => e.vida)), 'longeva'); const [o] = una('objetivo'); exige(G.media(o.rangos.fuerza) >= 50, `objetivo: ${o.nombre}`); una('estable'); }],
 ];
 export function validar(alTerminar) { return PRUEBAS.map(([id, nombre, f]) => { let r; try { f(); r = { id, nombre, ok: true }; } catch (e) { r = { id, nombre, ok: false, error: e.message }; } alTerminar?.(r); return r; }); }

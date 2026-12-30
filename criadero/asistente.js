@@ -50,7 +50,7 @@ export function consejos(s) {
   }
 
   const c = M.candidataCampamento(s);
-  if (c) di('campamento', 'hacer', `Hay ${nn(M.campPlazasLibres(s), 'plaza libre', 'plazas libres')} de campamento.`, M.estado(s, c) === 'juvenil' ? `${c.nombre} es juvenil: no puede correr hasta el día ${c.madura}, pero sí entrenar en campamento.` : `${c.nombre} es de las menos desarrolladas y no la necesitas para completar una formación.`, { boton: `Enviar a ${c.nombre} ${p.campDias} días`, accion: { hacer: { tipo: 'campamento', bestia: c.id, foco: 'general', dias: p.campDias } } });
+  if (c) di('campamento', 'hacer', `Hay ${nn(M.campPlazasLibres(s), 'plaza libre', 'plazas libres')} de campamento.`, M.estado(s, c) === 'juvenil' ? `${c.nombre} es juvenil: no puede correr hasta el día ${c.madura}, pero sí entrenar en campamento.` : M.campamentoRecupera(s, c, p.campDias) >= 0.05 * c.vida ? `${c.nombre} ha gastado el ${Math.round((100 * c.carga) / c.vida)} % de su vida deportiva: ${p.campDias} días le devuelven el ${Math.round((100 * M.campamentoRecupera(s, c, p.campDias)) / c.vida)} %, y no la necesitas para completar una formación.` : `${c.nombre} todavía puede crecer y no la necesitas para completar una formación.`, { boton: `Enviar a ${c.nombre} ${p.campDias} días`, accion: { hacer: { tipo: 'campamento', bestia: c.id, foco: 'general', dias: p.campDias } } });
 
   const cerca = vivas.filter((b) => s.dia >= b.madura && M.vidaRestante(b) / b.vida < 0.15);
   if (cerca.length === 1) di('retiro', 'aviso', `${cerca[0].nombre} está por retirarse.`, 'Le queda menos del 15 % de vida deportiva. Retirada ya no corre, pero puede criar.');

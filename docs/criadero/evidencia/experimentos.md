@@ -1,6 +1,6 @@
 # Experimentos del laboratorio de criadero
 
-Modelo criadero-lab-0.5. Generado con `npm run experimentos-criadero`. Rutina automática, objetivo perfil fuerza, 12 semillas por fila (6 en tres años). Salvo lo que dice cada fila: 3,5 sesiones por semana, regalo en la semana 1, una compra cada 3 semanas y una plaza asistida.
+Modelo criadero-lab-0.6. Generado con `npm run experimentos-criadero`. Rutina automática, objetivo perfil fuerza, 12 semillas por fila (6 en tres años). Salvo lo que dice cada fila: 3,5 sesiones por semana, regalo en la semana 1, una compra cada 3 semanas y una plaza asistida.
 
 Nota = media de las cuatro mejores maduras en el perfil fuerza. Potencial = media de las cuatro con más potencial en ese perfil. Categoría = la más alta que supera esa nota (media). "(n/12)" = corridas que aún tenían cuatro bestias maduras.
 
@@ -8,21 +8,21 @@ Nota = media de las cuatro mejores maduras en el perfil fuerza. Potencial = medi
 
 | Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Buen manejo: rota, cría y campamentos | 55,4 | 74,0 | 88,6 | 87,6 | 55,7 | 90,5 | 76,8 | 0,0 | 6,0 | 78,0 | 1,00 | 0,065 | 80,2 | 5,8 |
-| Buen manejo, sin ninguna cría | 52,2 | 75,0 | 88,0 (9/12) | 88,0 (9/12) | 55,7 | 90,3 | 4,0 | 31,4 | 6,0 (9/12) | 80,4 | 1,00 | 0,000 | 82,8 | 0,0 |
-| Siempre las mismas, con cría y campamentos | 54,3 | 64,9 | 75,9 | 75,7 | 55,7 | 90,5 | 66,9 | 0,0 | 5,8 | 73,1 | 1,00 | 0,064 | 79,2 | 5,3 |
+| Buen manejo: rota, cría y campamentos | 58,1 | 77,3 | 89,6 | 89,0 | 55,7 | 90,5 | 83,0 | 0,0 | 6,0 | 78,6 | 1,00 | 0,069 | 78,9 | 6,4 |
+| Buen manejo, sin ninguna cría | 57,8 | 72,6 | 85,5 (9/12) | 85,9 (9/12) | 55,7 | 88,4 | 4,6 | 4,5 | 6,0 (9/12) | 81,4 | 1,00 | 0,000 | 84,8 | 0,0 |
+| Siempre las mismas, con cría y campamentos | 57,5 | 62,9 | 84,0 | 83,8 | 55,7 | 90,5 | 76,0 | 0,0 | 6,0 | 72,2 | 1,00 | 0,065 | 78,2 | 6,3 |
 | Siempre las mismas, sin cría ni campamentos | 57,0 | 71,7 | 89,1 (10/12) | 88,4 (10/12) | 55,7 | 90,4 | 4,1 | 28,2 | 6,0 (10/12) | 81,4 | 1,00 | 0,000 | 82,8 | 0,0 |
-| Buen manejo, sin compras | 52,4 | 64,9 | 78,6 | 75,9 | 51,3 | 86,3 | 60,4 | 1,0 | 6,0 | 65,7 | 0,92 | 0,141 | 79,4 | 8,0 |
-| Sin puntos de retiro | 55,4 | 73,8 | 87,5 | 86,4 | 55,7 | 90,4 | 75,8 | 0,0 | 6,0 | 77,7 | 1,00 | 0,065 | 80,1 | 5,9 |
-| 8 puntos de retiro | 55,4 | 73,9 | 88,5 | 87,3 | 55,7 | 90,4 | 76,1 | 0,0 | 6,0 | 77,7 | 1,00 | 0,066 | 80,0 | 5,9 |
+| Buen manejo, sin compras | 53,2 | 69,7 | 84,5 | 81,9 | 51,3 | 88,2 | 68,8 | 0,0 | 6,0 | 70,8 | 1,00 | 0,163 | 82,0 | 9,9 |
+| Sin puntos de retiro | 58,1 | 76,9 | 89,4 | 88,7 | 55,7 | 90,5 | 82,3 | 0,0 | 6,0 | 78,3 | 1,00 | 0,068 | 79,0 | 6,3 |
+| 8 puntos de retiro | 58,1 | 76,9 | 89,7 | 89,1 | 55,7 | 90,5 | 82,4 | 0,0 | 6,0 | 78,4 | 1,00 | 0,069 | 79,0 | 6,3 |
 
 ## Cuándo importa criar
 
 | Condición | Nota sem. 12 | Nota sem. 26 | Nota final | Final, 4 perfiles | Potencial inicial | Potencial final | Activas | Omitidas | Categoría | Mejor nivel sem. 26 | Legendarias al final | Parentesco | Estabilidad | Generación |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Compras cada 3 semanas, con cría | 57,3 | 83,0 | 91,0 | 90,4 | 55,2 | 90,5 | 96,4 | 0,0 | 6,0 | 83,2 | 1,00 | 0,043 | 82,3 | 4,5 |
-| Compras cada 3 semanas, sin ninguna cría | 52,0 | 76,8 | 91,0 | 91,2 | 55,2 | 90,5 | 15,0 | 1,2 | 6,0 | 80,0 | 1,00 | 0,000 | 88,0 | 0,0 |
-| Compras cada 6 semanas, crías que no mejoran | 54,5 | 69,9 | 86,6 | 85,9 | 55,7 | 90,2 | 75,8 | 0,0 | 6,0 | 78,8 | 1,00 | 0,064 | 80,4 | 4,8 |
+| Compras cada 3 semanas, con cría | 63,5 | 84,9 | 91,1 | 90,7 | 55,2 | 90,5 | 101,8 | 0,0 | 6,0 | 84,5 | 1,00 | 0,041 | 82,1 | 4,6 |
+| Compras cada 3 semanas, sin ninguna cría | 62,9 | 84,3 | 91,3 | 90,9 | 55,2 | 90,5 | 18,9 | 0,0 | 6,0 | 84,1 | 1,00 | 0,000 | 89,1 | 0,0 |
+| Compras cada 6 semanas, crías que no mejoran | 57,3 | 72,7 | 87,9 | 87,6 | 55,7 | 90,4 | 82,4 | 0,0 | 6,0 | 80,0 | 1,00 | 0,067 | 79,1 | 5,3 |
 
 ## Fuentes de bestias
 
@@ -79,8 +79,8 @@ Nota = media de las cuatro mejores maduras en el perfil fuerza. Potencial = medi
 | Desarrollo libre 100 % | 64,9 | 83,6 | 89,0 | 89,3 | 55,2 | 90,5 | 73,3 | 0,0 | 6,0 | 85,6 | 1,00 | 0,059 | 83,2 | 4,5 |
 | Sin límite avanzado | 65,5 | 85,8 | 91,0 | 90,7 | 55,2 | 90,5 | 73,8 | 0,0 | 6,0 | 85,9 | 1,00 | 0,057 | 83,2 | 4,3 |
 | Ganancia por sesión doble | 72,2 | 88,3 | 90,7 | 90,5 | 55,2 | 90,5 | 76,9 | 0,0 | 6,0 | 87,8 | 1,00 | 0,050 | 83,4 | 4,4 |
-| Campamentos automáticos | 63,5 | 83,1 | 90,5 | 90,1 | 55,2 | 90,5 | 74,8 | 0,0 | 6,0 | 83,2 | 1,00 | 0,054 | 83,6 | 4,0 |
-| Campamentos automáticos, solo maduras | 58,8 | 81,1 | 90,7 | 90,4 | 55,2 | 90,5 | 74,9 | 0,0 | 6,0 | 82,3 | 1,00 | 0,055 | 83,1 | 4,4 |
+| Campamentos automáticos | 63,6 | 84,4 | 90,1 | 89,4 | 55,2 | 90,5 | 75,0 | 0,0 | 6,0 | 83,8 | 1,00 | 0,059 | 83,5 | 4,3 |
+| Campamentos automáticos, solo maduras | 63,0 | 83,8 | 91,2 | 90,7 | 55,2 | 90,5 | 77,3 | 0,0 | 6,0 | 83,3 | 1,00 | 0,051 | 83,5 | 4,3 |
 | Puntos a la de mejor futuro | 67,6 | 84,7 | 86,9 | 84,7 | 55,2 | 90,5 | 73,8 | 0,0 | 6,0 | 82,2 | 1,00 | 0,054 | 83,2 | 4,3 |
 | Puntos a la menos desarrollada | 62,3 | 79,3 | 84,0 | 83,8 | 55,2 | 90,5 | 72,2 | 0,0 | 5,9 | 82,4 | 1,00 | 0,056 | 83,5 | 4,1 |
 

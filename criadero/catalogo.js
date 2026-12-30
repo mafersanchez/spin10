@@ -2,7 +2,7 @@
 // Origen de cada dato: 'acuerdo' (GDD), 'referencia' (valor de prueba que dan los documentos) o 'propuesta'
 // (lo puso ingeniería porque los documentos lo dejan abierto). Los nombres y perfiles de especie son provisionales.
 
-export const MODELO = 'criadero-lab-0.5';
+export const MODELO = 'criadero-lab-0.6';
 export const ATRIBUTOS = ['fuerza', 'velocidad', 'aceleracion', 'agilidad', 'energia', 'resistencia', 'recuperacion'];
 export const NOMBRE_ATR = { fuerza: 'Fuerza', velocidad: 'Velocidad', aceleracion: 'Aceleración', agilidad: 'Agilidad', energia: 'Capacidad energética', resistencia: 'Resistencia', recuperacion: 'Recuperación' };
 export const CORTO_ATR = { fuerza: 'FUE', velocidad: 'VEL', aceleracion: 'ACE', agilidad: 'AGI', energia: 'ENE', resistencia: 'RES', recuperacion: 'REC' };
@@ -102,6 +102,7 @@ export const PARAMS = [
   n('compraCada', 'Adquisición', 'Compra cada', 0, 0, 52, 'semanas', 'referencia', '0 = sin compras. Llega al empezar cada tercera semana si pones 3, con o sin rutina automática.', E),
   n('mejoraAdquisicion', 'Adquisición', 'Cada adquisición mejora', 25, 0, 100, '% de lo que falta', 'propuesta', 'Cada bestia adquirida tiene más potencial que todas las anteriores: recorta esta parte de la distancia hasta el tope. 0 = apagado.'),
   n('topeAdquisicion', 'Adquisición', 'Tope de esa mejora', 94, 1, 100, 'potencial', 'propuesta', 'Las legendarias no lo tienen: apuntan a 100.'),
+  op('politicaCompra', 'Adquisición', 'Qué especie llega', 'nueva', { nueva: 'Una que no tengas, al azar', objetivo: 'La mejor para el objetivo de crianza', longeva: 'La de vida deportiva más larga', estable: 'La más estable, para criar' }, 'propuesta', 'Entre las que no tienes, mientras queden. Una legendaria recién desbloqueada siempre va primero.'),
   si('llegaMadura', 'Adquisición', 'Las adquiridas llegan maduras', true, 'propuesta'),
   si('mercadoRaras', 'Adquisición', 'Mercado de raras abierto', false, 'acuerdo'),
   si('mercadoExcepcionales', 'Adquisición', 'Legendarias abiertas desde el inicio', false, 'acuerdo', 'Si está apagado, se abren al superar una carrera de la nota acordada.'),
@@ -185,7 +186,11 @@ export const PARAMS = [
   n('campDias', 'Campamento', 'Duración por defecto', 14, 7, 21, 'días', 'acuerdo', 'De 7 a 21 días.', E),
   n('campGanancia', 'Campamento', 'Ganancia por día', 0.8, 0, 10, 'puntos', 'propuesta', 'Correr debe desarrollar bastante más: con estos valores, unas 4 veces por semana. Para una bestia de potencial 50; crece con el potencial. Repartida en general; toda al foco si es específica.'),
   si('campJuvenil', 'Campamento', 'Las juveniles pueden ir', true, 'propuesta', 'No pueden correr ni criar hasta madurar, pero sí entrenar.'),
+  n('campBonoJuvenil', 'Campamento', 'Bono de las juveniles', 100, 0, 400, '% más', 'propuesta', 'Se suma a la ganancia si la bestia todavía no había madurado al entrar.'),
+  n('campVida', 'Campamento', 'Vida deportiva que recupera', 10, 0, 100, '% de su vida por semana', 'propuesta', 'Solo devuelve vida ya gastada.'),
+  n('campVidaTope', 'Campamento', 'Tope de vida recuperada', 15, 0, 300, '% de su vida', 'propuesta', 'En toda la carrera de la bestia. Con 30, el equipo aguanta sin criar y las crías dejan de hacer falta.'),
   si('campAuto', 'Campamento', 'Enviar automáticamente', false, 'referencia'),
+  op('politicaCampamento', 'Campamento', 'A quién envía la rutina', 'mixta', { mixta: 'Juveniles y luego las mejores gastadas', juveniles: 'Solo juveniles', veteranas: 'Solo las mejores gastadas', desarrollo: 'Juveniles y luego las menos desarrolladas' }, 'propuesta'),
 
   n('factorVida', 'Vida deportiva', 'Duración de la vida deportiva', 0.65, 0.1, 5, '× especie', 'propuesta', 'Con 3,5 sesiones por semana, 0,65 retira hacia la semana 16 a la que corre siempre.'),
   n('premioRetiro', 'Vida deportiva', 'Puntos al retirarse una bestia', 30, 0, 200, 'puntos', 'acuerdo', 'Van a la bestia que elijas.'),
@@ -242,8 +247,20 @@ export function validarConfig(c) {
 
 /* ---------------- Escenarios listos ---------------- */
 const esc = (id, nombre, descripcion, p = {}) => ({ id, nombre, descripcion, p });
+const META = { regaloSemana: 1, compraCada: 6, mejoraAdquisicion: 30, mejoraCria: 30, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true };
+/** Estrategias de juego sobre la progresión objetivo: quién corre, quién entrena, quién cría y a quién se compra. */
+const est = (id, nombre, descripcion, p) => esc(id, 'Historia · ' + nombre, descripcion, { ...META, semanas: 52, premioAuto: true, ...p });
+export const ESTRATEGIAS = [
+  est('H-EQUILIBRIO', 'El criadero equilibrado', 'Corren dos de las mejores y dos promesas, entrenan juveniles y veteranas, cría cuidada y compras variadas.', {}),
+  est('H-ESTRELLAS', 'La cuadra de estrellas', 'Corren siempre las mismas. Nadie entrena ni cría.', { politicaFormacion: 'fijas', politicaCria: 'ninguna', naturalActiva: false, campAuto: false }),
+  est('H-COMPRADORA', 'El equipo comprado', 'Corren las mejores, van a campamento las gastadas, nadie cría y se compra la mejor para el objetivo.', { politicaFormacion: 'mejores', politicaCria: 'ninguna', naturalActiva: false, politicaCampamento: 'veteranas', politicaCompra: 'objetivo' }),
+  est('H-VIVERO', 'El vivero', 'Corren las promesas, entrenan solo juveniles, cría cuidada y se compran especies estables.', { politicaFormacion: 'desarrollo', politicaCampamento: 'juveniles', politicaCompra: 'estable' }),
+  est('H-VETERANAS', 'Las veteranas', 'Corren las mejores, van a campamento las gastadas y se compran especies de vida larga.', { politicaFormacion: 'mejores', politicaCampamento: 'veteranas', politicaCompra: 'longeva' }),
+  est('H-LINAJE', 'El linaje propio', 'Sin regalo ni compras: todo sale de las cuatro primeras.', { regaloSemana: 0, compraCada: 0 }),
+  est('H-DESCANSADAS', 'Nadie se gasta', 'Corren siempre las menos gastadas, para no perder a ninguna.', { politicaFormacion: 'rotar' }),
+];
 export const PRESETS = [
-  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada 6 semanas y crías que mejoran a sus progenitores. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26, 90 % de madurez en la 52.', { regaloSemana: 1, compraCada: 6, mejoraAdquisicion: 30, mejoraCria: 30, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
+  esc('PROGRESION', 'Progresión objetivo', '3,5 sesiones por semana, compras cada 6 semanas y crías que mejoran a sus progenitores. Metas: potencial en 12 a 14 semanas, retiro hacia la 16, nivel 70 en la 26, 90 % de madurez en la 52.', { ...META }),
   esc('COMPRAS-3', 'Compras cada 3 semanas (comparación)', 'La misma progresión sostenida solo con compras: criar casi no aporta.', { regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, compatFamilia: 70, campPlazas: 5, campAuto: true }),
   esc('REFERENCIA', 'Referencia: cuatro bestias, sin crianza asistida', 'Población mínima con reproducción natural activa. Sirve de control.'),
   esc('EXPLORATORIO', 'Exploratorio: regalo y compras', 'Regalo en la semana 1 y compra cada 3 semanas, como el simulador exploratorio.', { regaloSemana: 1, compraCada: 3 }),
@@ -252,5 +269,6 @@ export const PRESETS = [
   esc('ENDOGAMIA', 'Criadero cerrado entre parientes', 'Sin compras y buscando parientes.', { politicaCria: 'consanguinea', asistidaPlazas: 2, semanas: 52 }),
   esc('CORTA', 'Vida deportiva corta (35)', 'Todas duran 35 de carga.', { vidaUnica: 35, regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2, semanas: 52 }),
   esc('AUSENCIA', 'Un mes sin entrenar', 'Semanas 9 a 12 sin actividad.', { semanasInactivas: '9,10,11,12', regaloSemana: 1, compraCada: 3, politicaCria: 'cuidada', asistidaPlazas: 2 }),
+  ...ESTRATEGIAS,
 ];
 export const configDe = (id) => { const x = PRESETS.find((q) => q.id === id) || PRESETS.find((q) => q.id === 'REFERENCIA'); return configBase(clonar(x)); };

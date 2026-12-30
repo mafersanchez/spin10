@@ -63,7 +63,7 @@ const maduracionDe = (cfg, asc) => Math.round(cfg.p.factorMaduracion * Object.en
 function nuevaBestia(s, o, desarrollo) {
   const n = ++s.contador, p = s.config.p, id = 'B' + n;
   const b = { id, n, nombre: nombre(n), ...o, actual: Object.fromEntries(ATRIBUTOS.map((k) => [k, (o.potencial[k] * desarrollo) / 100])), visible: rangoVisible(p, o.potencial, rngDe(s, id + '|visible')),
-    avanzadoUsado: 0, experiencia: 0, carga: 0, vida: vidaDe(s.config, o.asc), bloqueoHasta: 0, baseDesde: s.dia, descansoHasta: 0, retiro: null, victorias: 0 };
+    avanzadoUsado: 0, experiencia: 0, carga: 0, vida: vidaDe(s.config, o.asc), recuperado: 0, bloqueoHasta: 0, baseDesde: s.dia, descansoHasta: 0, retiro: null, victorias: 0 };
   if (desarrollo > p.umbralGeneral) b.avanzadoUsado = ATRIBUTOS.reduce((a, k) => a + Math.max(0, b.actual[k] - (b.potencial[k] * p.umbralGeneral) / 100), 0);
   s.bestias.push(b); return b;
 }
@@ -280,10 +280,12 @@ export function motivoAdquirir(s, especie, tipo) {
   if (tipo === 'muestra' && s.muestras.filter((m) => m.estado !== 'consumida').length >= p.capacidadMuestras) return 'No queda espacio para muestras.';
   return null;
 }
+/** Cómo valora cada política de compra a una especie; sin entrada = al azar. */
+const VALOR_COMPRA = { objetivo: (s, e) => ponderar(Object.fromEntries(ATRIBUTOS.map((k) => [k, G.media(e.rangos[k])])), pesosDe(s, s.config.p.objetivo)), longeva: (s, e) => e.vida, estable: (s, e) => e.estabilidad };
 /** Regalo y compras programadas. No dependen de la rutina automática: también llegan al avanzar día a día. */
 function llegadas(s) {
   const p = s.config.p, sem = semanaDe(s.dia);
-  const una = (via) => { const cat = catalogoAbierto(s, 'ejemplar'), tengo = new Set(s.bestias.flatMap((b) => Object.keys(b.asc))), sin = cat.filter((e) => !tengo.has(e.id)), leg = sin.filter((e) => e.rareza === 'excepcional' && s.legendarias), nuevas = leg.length ? leg : sin; adquirir(s, rngDe(s, `compra|${sem}|${via}`).elige(nuevas.length ? nuevas : cat).id, via); };
+  const una = (via) => { const cat = catalogoAbierto(s, 'ejemplar'), tengo = new Set(s.bestias.flatMap((b) => Object.keys(b.asc))), sin = cat.filter((e) => !tengo.has(e.id)), leg = sin.filter((e) => e.rareza === 'excepcional' && s.legendarias), nuevas = leg.length ? leg : sin, ops = nuevas.length ? nuevas : cat, val = VALOR_COMPRA[p.politicaCompra], tope = val && Math.max(...ops.map((e) => val(s, e))); adquirir(s, rngDe(s, `compra|${sem}|${via}`).elige(val ? ops.filter((e) => val(s, e) === tope) : ops).id, via); };
   // si el regalo se programa para una semana que ya empezó, llega al día siguiente
   if (p.regaloSemana > 0 && sem >= p.regaloSemana && s.regaloDado !== p.regaloSemana) { s.regaloDado = p.regaloSemana; una('regalo'); }
   if (s.dia % 7 === 0 && p.compraCada > 0 && sem % p.compraCada === 0) una('compra');
@@ -340,26 +342,32 @@ function enviarCampamento(s, id, foco, dias) {
   const b = bestia(s, id), m = noPuedeCampamento(s, b); if (m) throw new Error(m);
   if (!Number.isInteger(dias) || dias < 7 || dias > 21) throw new Error('El campamento dura de 7 a 21 días.');
   if (foco !== 'general' && !ATRIBUTOS.includes(foco)) throw new Error('Foco desconocido.');
-  s.campamentos.push({ id: 'K' + (s.campamentos.length + 1), bestia: id, inicio: s.dia, fin: s.dia + dias, foco, hecho: false, ganancia: 0 }); evento(s, 'campamento', { bestia: id, foco, dias });
+  s.campamentos.push({ id: 'K' + (s.campamentos.length + 1), bestia: id, inicio: s.dia, fin: s.dia + dias, foco, juvenil: estado(s, b) === 'juvenil', hecho: false, ganancia: 0 }); evento(s, 'campamento', { bestia: id, foco, dias });
 }
-/** Candidata a campamento: juveniles primero (no pueden hacer otra cosa) y luego las que sobran de la formación. */
+/** Vida deportiva que recuperaría en un campamento: solo la ya gastada y hasta un tope en toda su carrera. */
+export function campamentoRecupera(s, b, dias) { const p = s.config.p; return Math.max(0, Math.min((b.vida * p.campVida * dias) / 700, (b.vida * p.campVidaTope) / 100 - b.recuperado, b.carga)); }
+/** Candidata a campamento: juveniles primero (no pueden hacer otra cosa) y luego, si sobran de la formación, las mejores con vida gastada o las menos desarrolladas, según la política. */
 export function candidataCampamento(s) {
   const p = s.config.p; if (campPlazasLibres(s) <= 0) return null;
   const verdes = s.bestias.filter((b) => !noPuedeCampamento(s, b) && !procesoDe(s, b.id) && nivel(b) / nivelPotencial(b) < p.umbralGeneral / 100 - 0.02), visto = (b) => G.media(Object.values(estimado(b))), por = (xs) => xs.sort((a, b) => visto(b) - visto(a) || a.n - b.n)[0];
-  return por(verdes.filter((b) => estado(s, b) === 'juvenil')) || (disponibles(s).length > p.formacion ? por(verdes) : null) || null;
+  const pol = p.politicaCampamento, juv = pol === 'veteranas' ? null : por(verdes.filter((b) => estado(s, b) === 'juvenil')); if (juv) return juv;
+  if (pol === 'juveniles' || disponibles(s).length <= p.formacion) return null;
+  if (pol === 'desarrollo') return por(verdes) || null;
+  // gastadas: han usado al menos el 40 % de su vida y el campamento completo les devuelve algo que merece la pena
+  return por(s.bestias.filter((b) => !noPuedeCampamento(s, b) && b.carga >= 0.4 * b.vida && campamentoRecupera(s, b, p.campDias) >= 0.05 * b.vida)) || null;
 }
 function autoCampamento(s) { if (!s.config.p.campAuto) return; for (let b; (b = candidataCampamento(s));) enviarCampamento(s, b.id, 'general', s.config.p.campDias); }
 /** Puntos que da un campamento. Igual que correr, rinde más cuanto mayor es el potencial. */
-export const campamentoRinde = (s, b, dias) => (s.config.p.campGanancia * dias * nivelPotencial(b)) / 50;
+export const campamentoRinde = (s, b, dias, juvenil = estado(s, b) === 'juvenil') => ((s.config.p.campGanancia * dias * nivelPotencial(b)) / 50) * (juvenil ? 1 + s.config.p.campBonoJuvenil / 100 : 1);
 /** Puntos que ganaría la misma bestia corriendo todas las sesiones en esos días (media de los programas, competiciones de duración estándar, formación completa). Para comparar con el campamento. */
 export function carreraRinde(s, b, dias) {
   const p = s.config.p, ses = (p.sesionesSemana * dias) / 7, porCorrer = G.media(Object.values(s.config.programas).map((P) => ATRIBUTOS.reduce((a, k) => a + ((P.peso[k] ?? p.gananciaOtros) * b.potencial[k]) / 50, 0))) * p.gananciaSesion;
   return ses * (porCorrer + (p.politicaRecursos === 'formacion' ? p.recursosSesion / p.formacion : 0));
 }
 function volverCampamento(s, c) {
-  const p = s.config.p, b = bestia(s, c.bestia), tot = campamentoRinde(s, b, c.fin - c.inicio); c.hecho = true;
+  const p = s.config.p, b = bestia(s, c.bestia), tot = campamentoRinde(s, b, c.fin - c.inicio, c.juvenil), v = campamentoRecupera(s, b, c.fin - c.inicio); c.hecho = true; c.vida = v; b.carga -= v; b.recuperado += v;
   c.ganancia = c.foco === 'general' ? ATRIBUTOS.reduce((a, k) => a + desarrollar(p, b, k, tot / ATRIBUTOS.length), 0) : desarrollar(p, b, c.foco, tot);
-  b.baseDesde = s.dia; evento(s, 'regreso', { bestia: b.id, ganancia: c.ganancia });
+  b.baseDesde = s.dia; evento(s, 'regreso', { bestia: b.id, ganancia: c.ganancia, vida: v });
 }
 /** Un día. Orden fijo (especificación §4): vencimientos, liberaciones, adquisiciones, carrera, natural, asistida, foto. */
 function pasarDia(s, auto) {

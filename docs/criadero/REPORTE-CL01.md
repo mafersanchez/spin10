@@ -1,6 +1,6 @@
 # Laboratorio de criadero CL01 · Reporte para los diseñadores
 
-30 de diciembre de 2026 · modelo `criadero-lab-0.5` · entregables CL01-A, B y C integrados. Sustituye a los reportes anteriores: la progresión se recalibró con metas concretas y se repitieron todos los experimentos.
+30 de diciembre de 2026 · modelo `criadero-lab-0.6` · entregables CL01-A, B y C integrados. Sustituye a los reportes anteriores: la progresión se recalibró con metas concretas y se repitieron todos los experimentos.
 
 ## Resultado principal
 **Las metas de progresión se cumplen con una bestia adquirida cada 6 semanas y crías que mejoran a sus progenitores.** Mafer eligió este ritmo el 29 de diciembre. Con compras cada 3 semanas las metas también se cumplían, pero criar no servía de nada.
@@ -10,23 +10,23 @@ Son simulaciones con rutina automática y números propuestos por el desarrollo.
 ### Metas y resultado (3,5 sesiones por semana, 24 semillas)
 | Meta | Resultado simulado |
 |---|---|
-| Una bestia alcanza su potencial en 12 a 14 semanas | 12 rotando con el equipo; 8 si corre siempre |
+| Una bestia alcanza su potencial en 12 a 14 semanas | 11 rotando con el equipo; 8 si corre siempre |
 | Usando siempre las mismas, se retiran hacia la semana 16 | Primeros retiros en la 15 o 16; depende de la especie |
 | Mal manejo: algunas semanas de regresión | 5 semanas por debajo de su mejor nota, caída de 7 puntos |
-| Semana 26: bestias sobre nivel 70 | Mejor bestia en 77; se cumple en 24 de 24 corridas |
-| Superar una carrera de nota 70 abre las legendarias | Hacia la semana 27; todas lo logran en el año (la última, en la 31) |
-| Semana 52: 90 % de madurez | 93 %; se cumple en 22 de 24 corridas (la peor, 88 %) |
+| Semana 26: bestias sobre nivel 70 | Mejor bestia en 79; se cumple en 24 de 24 corridas |
+| Superar una carrera de nota 70 abre las legendarias | Hacia la semana 23; todas lo logran en el año (la última, en la 30) |
+| Semana 52: 90 % de madurez | 95 %; se cumple en 24 de 24 corridas (la peor, 92 %) |
 
-Mal manejo = siempre las mismas, sin criar ni campamentos. Con buen manejo también hay retrocesos: 3 semanas, caída de 4 puntos.
+Mal manejo = siempre las mismas, sin criar ni campamentos. Con buen manejo también hay retrocesos: 5 semanas, caída de 5 puntos.
 
 ### Qué aporta criar (24 semillas)
 | Condición | Puestos de carrera ocupados por crías | Corridas sin formación al año | Sesiones perdidas en el año |
 |---|---|---|---|
 | Compras cada 6 semanas, con cría | 38 % | 0 de 24 | 0 |
-| Compras cada 6 semanas, sin cría | 0 % | 5 de 24 | 32 |
-| Compras cada 3 semanas, con cría | 11 % | 0 de 24 | 0 |
+| Compras cada 6 semanas, sin cría | 0 % | 4 de 24 | 0 |
+| Compras cada 3 semanas, con cría | 15 % | 0 de 24 | 0 |
 
-Criar da continuidad, no más nivel: con o sin cría la madurez típica es 93 %, pero sin cría 5 de 24 corridas acaban sin equipo y se pierden 32 sesiones.
+Criar da seguridad, no más nivel: la corrida típica llega a 95 % con o sin cría, pero sin ella solo 16 de 24 alcanzan el 90 % (la peor, 66 %).
 
 ### Correr frente a campamento
 Criterio de Mafer (30 de diciembre): lo aprendido en carreras de verdad debe desarrollar mucho más rápido. Hasta la 0.4 pasaba lo contrario. Niveles ganados por semana por las mismas bestias desde el mismo punto (primeras dos semanas, 3,5 sesiones por semana):
@@ -36,10 +36,25 @@ Criterio de Mafer (30 de diciembre): lo aprendido en carreras de verdad debe des
 | 0.3.1 | 1,9 | 1,5 | 1,3 | sin medir |
 | 0.4 | 1,9 | 2,5 | 0,8 | 72 % |
 | 0.5 | 3,2 | 0,8 | 4,0 | 34 % |
+| 0.6 | 3,2 | 0,8 (juveniles, el doble) | 4,0 | 43 % |
 
 Además, solo las competiciones dan experiencia (hasta +5 % en la nota). Dos consecuencias:
-- **La bestia que corre siempre completa su desarrollo en 8 semanas.** Las que rotan con el equipo tardan 12, dentro de la meta.
-- **El campamento pasa a ser opcional.** Sin él la madurez al año es la misma (94 %). Sirve para adelantar a juveniles y a las que no corren, pero hoy no decide nada.
+- **La bestia que corre siempre completa su desarrollo en 8 semanas.** Las que rotan con el equipo tardan 11, casi en la meta de 12 a 14.
+- **El campamento tiene un papel propio desde la 0.6** (pedido de Mafer): devuelve 10 % de la vida deportiva por semana, hasta 15 % en toda la carrera de cada bestia, y rinde el doble en juveniles (1,6 niveles por semana). Con campamentos, 24 de 24 corridas llegan al 90 %; sin ellos, 21 de 24. Con un tope de 30 % el equipo aguantaba sin criar, por eso quedó en 15 %.
+
+### Estrategias de juego (24 semillas cada una)
+| Decisión | Mejor resultado | Peor resultado |
+|---|---|---|
+| Quién corre | Mitad mejores y mitad promesas: 95 %, 24 de 24 | Las menos gastadas: 62 %, ninguna; nunca abren las legendarias |
+| Quién entrena | Juveniles y las mejores gastadas: 24 de 24 | Solo juveniles: 20 de 24 |
+| Quién cría | Cualquier pareja: 24 de 24 | Nadie: 16 de 24 |
+| A quién compras | Cualquier especie: 24 de 24 | A nadie: 86 %, ninguna |
+
+- **Quién corre es la decisión que más pesa.** Repartir las carreras entre todas para que nadie se gaste es lo peor.
+- **Con quién cruzas y qué especie compras casi no cambia nada.** Importa hacerlo, no elegir bien. Es el hueco de diseño más claro.
+- **Nunca se pierde una carrera.** La formación se inscribe sola en la categoría que ya supera.
+
+Tabla completa: `evidencia/estrategias.md` y `.csv`. Cada estrategia es un escenario «Historia».
 
 ### Madurez en la semana 52
 **Madurez** = nivel medio de las cuatro mejores bestias frente al máximo de la escala, que es 91,4 y no 100, porque la compensación entre atributos opuestos resta. Es una definición del desarrollo, pendiente de confirmar.
@@ -48,20 +63,20 @@ Frenaba el entrenamiento, no el potencial. Qué pasa al cambiar un solo valor (2
 
 | Condición | Madurez típica | Llegan al 90 % |
 |---|---|---|
-| Valores actuales | 93 % | 22 de 24 |
-| Ganancia por sesión 0,8 (antes) | 80 % | 2 de 24 |
-| Desarrollo general libre 90 % | 90 % | 12 de 24 |
-| Desarrollo general libre 80 % | 82 % | 0 de 24 |
-| Desarrollo general libre 70 % | 75 % | 0 de 24 |
-| Tope de mejora 88 | 90 % | 11 de 24 |
+| Valores actuales | 95 % | 24 de 24 |
+| Ganancia por sesión 0,8 | 85 % | 4 de 24 |
+| Desarrollo general libre 90 % | 91 % | 20 de 24 |
+| Desarrollo general libre 80 % | 84 % | 0 de 24 |
+| Desarrollo general libre 70 % | 76 % | 0 de 24 |
+| Tope de mejora 88 | 93 % | 24 de 24 |
 | Sin campamentos | 94 % | 21 de 24 |
 
 ## Otros hallazgos
-1. **Un criadero cerrado avanza, pero más lento.** Con crías que mejoran, sin compras llega a nota 66 en la semana 26 y 77 al año (81 % de madurez). 23 de 24 corridas abren las legendarias en el año, hacia la semana 39.
-2. **El retiro deja 30 puntos** (decisión de Mafer; antes 8). Suben 4,3 niveles a la bestia elegida, frente a 1,1 con 8. El equipo casi no cambia: la nota al año es 89 con 30 y 88 con 8 (24 semillas).
+1. **Un criadero cerrado avanza, pero más lento.** Con crías que mejoran, sin compras llega a 71 % de madurez en la semana 26 y 86 % al año. Todas abren las legendarias, hacia la semana 34.
+2. **El retiro deja 30 puntos** (decisión de Mafer; antes 8). Suben 4,3 niveles a la bestia elegida, frente a 1,1 con 8. El equipo casi no cambia: la nota al año es 90 en ambos casos (24 semillas).
 3. **La mejora se agota.** Las compras tienen un tope de 94 de potencial, y la escala permite 91,4. Se acercan a él hacia el año. Después, solo las legendarias dan algo nuevo.
-4. **La población no tiene freno.** En el escenario objetivo hay unas 77 activas al año. Falta una salida: vender, ceder o una capacidad máxima.
-5. **La frecuencia de ejercicio decide el ritmo.** Con 2 sesiones por semana todas abren las legendarias, hacia la semana 32, y 6 de 24 llegan al 90 % de madurez.
+4. **La población no tiene freno.** En el escenario objetivo hay más de 80 activas al año. Falta una salida: vender, ceder o una capacidad máxima.
+5. **La frecuencia de ejercicio decide el ritmo.** Con 2 sesiones por semana todas abren las legendarias, hacia la semana 29, y 8 de 24 llegan al 90 % de madurez.
 6. **La vida deportiva sostiene la renovación.** Con vida 120 la nota al año sube a 91,7; con vida 35 se queda en 71,7.
 7. **Riesgo, estabilidad y parentesco casi no mueven el resultado.**
 8. **La alteración pierde sentido** si las compras ya mejoran solas: tres años alterando no suben la nota.
@@ -69,7 +84,7 @@ Frenaba el entrenamiento, no el potencial. Qué pasa al cambiar un solo valor (2
 Los puntos 6, 7 y 8 se midieron con compras cada 3 semanas. Tabla completa: `evidencia/experimentos.md` y `.csv`.
 
 ## Decisiones que necesitamos
-1. ¿Para qué sirve el campamento ahora que correr desarrolla mucho más? Opciones: entrenar un atributo concreto, recuperar vida deportiva o solo adelantar juveniles.
+1. ¿Qué hace que importe a quién cruzas y qué especie compras? Hoy da casi igual. Opciones: que las carreras pidan perfiles distintos por temporada, o que la afinidad de terreno afecte la nota.
 2. ¿Qué premio da criar, además de no quedarse sin equipo? Con compras cada 3 semanas, criar no mejora el resultado.
 3. ¿Cómo se paga el desarrollo de una cría? Opciones para probar: entrenar a toda la base con cada sesión o puntos que crezcan con el criadero. Que nazca más desarrollada, por sí solo, no cambió nada.
 4. ¿Qué hace el jugador con las bestias que sobran?
@@ -96,4 +111,4 @@ Los puntos 6, 7 y 8 se midieron con compras cada 3 semanas. Tabla completa: `evi
 - **Matriz de compatibilidad** propuesta. Los Quitinomorfos no cruzan con Teramorfos ni Velomorfos, para probar casos de 0 %.
 
 ## Pruebas
-39 pruebas del criadero pasan: 29 controladas (también se ejecutan desde la página) y 10 de catálogo, archivos, asistente y puente con el Race Lab. Siguen pasando las 54 del laboratorio de carreras. La página se probó en Chromium a tamaños de tablet y teléfono; falta abrirla en la tablet real.
+41 pruebas del criadero pasan: 31 controladas (también se ejecutan desde la página) y 10 de catálogo, archivos, asistente y puente con el Race Lab. Siguen pasando las 54 del laboratorio de carreras. La página se probó en Chromium a tamaños de tablet y teléfono; falta abrirla en la tablet real.
