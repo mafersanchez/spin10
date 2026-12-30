@@ -81,6 +81,7 @@ Las carreras son el centro del juego y el criadero es secundario (Mafer, 30 de d
 | Cantera | 81 % | 92 % | semana 37 | 0 puntos | 16 |
 | Linaje | 83 % | 93 % | semana 21 | 3 puntos | 6 |
 
+- **Criterio para la versión final (Mafer, 30 de diciembre): dos niveles.** En la pestaña general solo se escoge el estilo. Quien lo prefiera puede entrar a un segundo nivel y personalizar las decisiones.
 - Linaje tiene una regla propia: sus crías recortan 50 % de la distancia al tope, en vez de 30 %. Sin ella terminaba en 86 % y ningún motivo llevaba a elegirlo.
 - El equilibrado es el más seguro. Para que los otros tienten hace falta que el juego premie lo suyo: legendarias pronto, un equipo profundo o una familia propia.
 
